@@ -159,10 +159,17 @@ export type Testimonial = {
 
 export type ProductGridSource =
   | { kind: "featured" }
-  | { kind: "category"; slug: string }
+  /** `path` is the category's full path, for linking to it. */
+  | { kind: "category"; slug: string; path: string[] }
   | { kind: "collection"; slug: string };
 
-type SectionBase = { id: string };
+/**
+ * A section's background colour. The colour pairs for each tone live in
+ * globals.css; components/ui/section-tones.ts lists the same four.
+ */
+export type SectionTone = "cream" | "blush" | "maroon" | "plum";
+
+type SectionBase = { id: string; tone: SectionTone };
 
 export type HeroSection = SectionBase & {
   type: "hero";
@@ -211,9 +218,11 @@ export type WhatsAppCalloutSection = SectionBase & {
   heading: string;
   body: string | null;
   buttonLabel: string;
+  /** Typed into WhatsApp for them when they tap the button. */
+  prefillMessage: string;
 };
 
-/** Discriminated on `type`; one renderer per member (Phase 3). */
+/** Discriminated on `type`; one renderer per member (components/sections). */
 export type Section =
   | HeroSection
   | ProductGridSection

@@ -490,7 +490,8 @@
               "id": "img-story"
             }
           },
-          "imageSide": "right"
+          "imageSide": "right",
+          "tone": "plum"
         }
       },
       {
@@ -586,7 +587,8 @@
         "fields": {
           "heading": "Order on WhatsApp",
           "body": "Tell us what you need and when.",
-          "buttonLabel": "Message us"
+          "buttonLabel": "Message us",
+          "prefillMessage": "Hello Ruhi, I would like to order thank-you pouches."
         }
       },
       {

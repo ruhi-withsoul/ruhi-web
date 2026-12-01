@@ -13,6 +13,7 @@ import {
   mapPage,
   mapProduct,
   mapProducts,
+  mapSection,
   mapSiteSettings,
   rupeesToPaise,
 } from "./mappers";
@@ -314,7 +315,11 @@ describe("mapPage", () => {
         limit: 8,
       }),
       expect.objectContaining({
-        source: { kind: "category", slug: "thank-you-pouches" },
+        source: {
+          kind: "category",
+          slug: "thank-you-pouches",
+          path: ["gifting", "thank-you-pouches"],
+        },
       }),
     ]);
   });
@@ -346,9 +351,54 @@ describe("mapPage", () => {
     expect(sections.find((s) => s.type === "whatsAppCallout")).toEqual({
       type: "whatsAppCallout",
       id: "wa",
+      tone: "maroon",
       heading: "Order on WhatsApp",
       body: "Tell us what you need and when.",
       buttonLabel: "Message us",
+      prefillMessage: "Hello Ruhi, I would like to order thank-you pouches.",
+    });
+  });
+
+  it("gives each section its picked tone, or its type's default", () => {
+    expect(home()?.sections.map((s) => `${s.type}:${s.tone}`)).toEqual([
+      "hero:cream",
+      "productGrid:cream",
+      "productGrid:cream",
+      "productGrid:cream",
+      "collectionGrid:blush",
+      "story:plum",
+      "testimonials:blush",
+      "whatsAppCallout:maroon",
+    ]);
+  });
+
+  it("skips a section with a tone that isn't one of the four", () => {
+    const entry = {
+      sys: {
+        id: "odd",
+        type: "Entry" as const,
+        contentType: { sys: { id: "sectionStory" } },
+      },
+      fields: { heading: "Hello", body: "Text.", tone: "gold" },
+    };
+    const ctx = createMapContext(load(pageHomeJson), categories());
+    expect(mapSection(entry, ctx)).toBeNull();
+    expect(errors).toHaveBeenCalledWith(expect.stringContaining("tone"));
+  });
+
+  it("pre-fills the default WhatsApp message when the field is empty", () => {
+    const entry = {
+      sys: {
+        id: "wa-plain",
+        type: "Entry" as const,
+        contentType: { sys: { id: "sectionWhatsAppCallout" } },
+      },
+      fields: { heading: "Talk to us", buttonLabel: "Message us" },
+    };
+    const ctx = createMapContext(load(pageHomeJson), categories());
+    expect(mapSection(entry, ctx)).toMatchObject({
+      prefillMessage: "Hello Ruhi, I would like to ask about an order.",
+      tone: "maroon",
     });
   });
 });
