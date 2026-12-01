@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ruhi — website
 
-## Getting Started
+Storefront for **Ruhi** ("of the soul"), _Crafted with Soul_.
 
-First, run the development server:
+Ruhi starts with thank-you pouches, gift boxes and wedding favours (chocolates, cashews,
+flowers), and will grow into clothing, accessories and jewellery. Delivery is Kerala first
+(Kochi, Thrissur). Customers build a cart and send the order over WhatsApp. Online payments
+come later.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Brand, architecture and code rules live in [CLAUDE.md](./CLAUDE.md). Read it before
+contributing.
+
+## Stack
+
+- [Next.js](https://nextjs.org) (App Router) with React Server Components
+- TypeScript (strict, `noUncheckedIndexedAccess`)
+- Tailwind CSS v4
+- Contentful (CMS, from Phase 2)
+- zod for validating env and CMS data
+- Vitest for unit tests, Prettier and ESLint for code style
+- pnpm, deployed on Vercel
+
+## Setup
+
+Requirements: Node 26 (see [.nvmrc](./.nvmrc)) and pnpm (the version is pinned in
+`packageManager`; `corepack enable` picks it up).
+
+```sh
+nvm use                     # or install Node 26 another way
+corepack enable
+pnpm install
+cp .env.example .env.local  # then fill in the values
+pnpm dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script              | What it does                                      |
+| ------------------- | ------------------------------------------------- |
+| `pnpm dev`          | Start the dev server                              |
+| `pnpm build`        | Production build                                  |
+| `pnpm start`        | Serve the production build                        |
+| `pnpm lint`         | ESLint                                            |
+| `pnpm typecheck`    | Generate Next.js route types, then `tsc --noEmit` |
+| `pnpm test`         | Run Vitest once                                   |
+| `pnpm test:watch`   | Run Vitest in watch mode                          |
+| `pnpm format`       | Format all files with Prettier                    |
+| `pnpm format:check` | Check formatting without writing (used in CI)     |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+All variables are validated with zod in [src/config/env.ts](./src/config/env.ts). The build
+fails with a clear message if a required one is missing or malformed. See
+[.env.example](./.env.example) for the template.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable                       | Required | Notes                                                      |
+| ------------------------------ | -------- | ---------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | Yes      | Public site URL, e.g. `https://example.com`                |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | Yes      | Digits only with country code, no `+`, e.g. `9198xxxxxxxx` |
+| `CONTENTFUL_SPACE_ID`          | Phase 2  | Contentful space                                           |
+| `CONTENTFUL_ACCESS_TOKEN`      | Phase 2  | Delivery API token (server-only)                           |
+| `CONTENTFUL_PREVIEW_TOKEN`     | Phase 2  | Preview API token (server-only)                            |
+| `CONTENTFUL_ENVIRONMENT`       | No       | Defaults to `master`                                       |
+| `CONTENTFUL_REVALIDATE_SECRET` | Phase 2  | Shared secret for the Contentful revalidate webhook        |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Never commit `.env.local`. Production secrets are set in Vercel project settings only.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Branch workflow
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `main` is production and deploys to Vercel.
+- Work on `feat/<phase>-<name>` branches (for example `feat/phase-1-brand-ui`) and open a PR
+  into `main`.
+- Use [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `chore:`,
+  `refactor:`, `docs:`, `ci:`.
+- Before every commit, run `pnpm lint && pnpm typecheck && pnpm test`.
+- CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
+  typecheck, tests and a build on every PR and on pushes to `main`.
