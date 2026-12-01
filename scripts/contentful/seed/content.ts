@@ -153,6 +153,8 @@ type ProductSeed = {
   availability: "inStock" | "madeToOrder" | "soldOut";
   featured?: boolean;
   variants?: { id: string; label: string; priceInr?: number; sku: string }[];
+  /** More views after the main image, for the product gallery. */
+  moreViews?: string[];
 };
 
 const products: ProductSeed[] = [
@@ -180,6 +182,7 @@ const products: ProductSeed[] = [
       { id: "cashew-100g", label: "100 g", sku: "RUHI-CTP-100" },
       { id: "cashew-200g", label: "200 g", priceInr: 650, sku: "RUHI-CTP-200" },
     ],
+    moreViews: ["the cashews"],
   },
   {
     slug: "chocolate-thank-you-pouch",
@@ -242,6 +245,7 @@ const products: ProductSeed[] = [
     customisable: true,
     availability: "inStock",
     featured: true,
+    moreViews: ["opened", "the card"],
   },
   {
     slug: "celebration-box",
@@ -403,7 +407,14 @@ export function seedContent(whatsappNumber: string): {
       priceInr: p.priceInr,
       compareAtPriceInr: p.compareAtPriceInr,
       priceOnRequest: p.priceOnRequest ?? false,
-      images: [asset(image(`product-${p.slug}`, p.name, PORTRAIT))],
+      images: [
+        asset(image(`product-${p.slug}`, p.name, PORTRAIT)),
+        ...(p.moreViews ?? []).map((view, i) =>
+          asset(
+            image(`product-${p.slug}-${i + 2}`, `${p.name}, ${view}`, PORTRAIT),
+          ),
+        ),
+      ],
       contents: p.contents,
       minOrderQty: p.minOrderQty ?? 1,
       leadTimeDays: p.leadTimeDays,

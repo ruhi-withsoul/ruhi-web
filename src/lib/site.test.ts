@@ -11,6 +11,7 @@ const category = (slug: string, name: string): CategoryNode => ({
   description: null,
   image: null,
   order: 0,
+  updatedAt: null,
   children: [],
 });
 

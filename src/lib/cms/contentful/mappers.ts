@@ -279,12 +279,21 @@ const MAX_CATEGORY_DEPTH = 8;
  */
 export function mapCategories(response: EntryCollection): Category[] {
   const resolve = createResolver(response);
-  type Parsed = z.infer<typeof categoryFields> & { id: string };
+  type Parsed = z.infer<typeof categoryFields> & {
+    id: string;
+    updatedAt: string | null;
+  };
   const parsed = new Map<string, Parsed>();
   for (const entry of response.items) {
     if (!isType(entry, CONTENT_TYPE.category)) continue;
     const fields = parseFields(categoryFields, entry, "category");
-    if (fields) parsed.set(entry.sys.id, { ...fields, id: entry.sys.id });
+    if (fields) {
+      parsed.set(entry.sys.id, {
+        ...fields,
+        id: entry.sys.id,
+        updatedAt: entry.sys.updatedAt ?? null,
+      });
+    }
   }
 
   const pathOf = (start: Parsed): string[] | null => {
@@ -333,6 +342,7 @@ export function mapCategories(response: EntryCollection): Category[] {
         description: category.description?.trim() || null,
         image: mapImage(resolve.asset(category.image)),
         order: category.order ?? 0,
+        updatedAt: category.updatedAt,
       },
     ];
   });
@@ -504,6 +514,8 @@ export function mapProduct(entry: RawEntry, ctx: MapContext): Product | null {
       .map(mapVariant)
       .filter(nonNull),
     seo: resolveSeo(fields.seo, ctx),
+    createdAt: entry.sys.createdAt ?? null,
+    updatedAt: entry.sys.updatedAt ?? null,
   };
 }
 

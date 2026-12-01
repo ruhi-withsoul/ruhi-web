@@ -20,6 +20,8 @@ export type CdaEntry = {
     id: string;
     type: "Entry";
     contentType: { sys: { id: string } };
+    createdAt: string;
+    updatedAt: string;
   };
   fields: Record<string, unknown>;
 };
@@ -40,17 +42,28 @@ function toLink(value: FieldValue): unknown {
   return value;
 }
 
+/**
+ * Fixed timestamps, one day apart in seed order, so "newest" sorting and
+ * sitemap dates are the same on every run.
+ */
+const SEED_EPOCH = Date.UTC(2026, 0, 1);
+const DAY_MS = 86_400_000;
+const seedTimestamp = (index: number) =>
+  new Date(SEED_EPOCH + index * DAY_MS).toISOString();
+
 export function seedAsCda(whatsappNumber: string): {
   entries: CdaEntry[];
   assets: CdaAsset[];
 } {
   const { entries, assets } = seedContent(whatsappNumber);
   return {
-    entries: entries.map((e) => ({
+    entries: entries.map((e, index) => ({
       sys: {
         id: e.id,
         type: "Entry",
         contentType: { sys: { id: e.contentType } },
+        createdAt: seedTimestamp(index),
+        updatedAt: seedTimestamp(index),
       },
       fields: Object.fromEntries(
         Object.entries(e.fields).flatMap(([k, v]) =>
