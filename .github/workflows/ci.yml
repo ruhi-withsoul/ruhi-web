@@ -69,10 +69,10 @@ jobs:
 
       - run: pnpm test:e2e
 
-      # Home page, mobile. Warns only (lighthouserc.json): performance ≥ 90,
+      # Home and a product page, mobile. Warns only (lighthouserc.json): performance ≥ 90,
       # accessibility 100, CLS < 0.1. Never fails the build; the scores are
       # in the step log and the uploaded reports.
-      - name: Lighthouse (home, mobile)
+      - name: Lighthouse (home + product, mobile)
         continue-on-error: true
         run: pnpm dlx @lhci/cli@0.16.1 autorun
       - if: always()
