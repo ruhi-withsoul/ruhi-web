@@ -1,0 +1,583 @@
+import { CONTENT_TYPE } from "../../../src/lib/cms/contentful/content-types.ts";
+
+/**
+ * Starter content for a fresh space. Copy follows the voice rules in
+ * CLAUDE.md: short, warm, names the thing, says thank you plainly.
+ * Prices are whole rupees, as editors type them. Every image is a
+ * generated placeholder (see placeholder.ts): no stock photos.
+ *
+ * IDs are fixed so the seed can run again without making duplicates.
+ */
+
+export type Ref = { ref: string };
+export type AssetRef = { asset: string };
+type RichTextDocument = {
+  nodeType: "document";
+  data: object;
+  content: object[];
+};
+export type FieldValue =
+  | string
+  | number
+  | boolean
+  | string[]
+  | Ref
+  | AssetRef
+  | (Ref | AssetRef)[]
+  | RichTextDocument;
+
+export type SeedEntry = {
+  id: string;
+  contentType: string;
+  fields: Record<string, FieldValue | undefined>;
+};
+
+export type SeedAsset = {
+  id: string;
+  title: string;
+  /** Becomes the image's alt text on the site. */
+  description: string;
+  /** Text drawn on the placeholder. */
+  label: string;
+  width: number;
+  height: number;
+};
+
+const ref = (id: string): Ref => ({ ref: id });
+const asset = (id: string): AssetRef => ({ asset: id });
+
+/** A rich text document of plain paragraphs. */
+function paragraphs(...texts: string[]): RichTextDocument {
+  return {
+    nodeType: "document",
+    data: {},
+    content: texts.map((value) => ({
+      nodeType: "paragraph",
+      data: {},
+      content: [{ nodeType: "text", value, marks: [], data: {} }],
+    })),
+  };
+}
+
+// --- Images ------------------------------------------------------------
+
+const PORTRAIT = { width: 1200, height: 1500 }; // 4:5, product and story photos
+const WIDE = { width: 1600, height: 1000 }; // hero
+const BANNER = { width: 1600, height: 900 }; // collection header
+const SHARE = { width: 1200, height: 630 }; // link previews
+
+const assets: SeedAsset[] = [];
+
+/** Register a placeholder image and return its ID. */
+function image(
+  id: string,
+  label: string,
+  size: { width: number; height: number },
+): string {
+  assets.push({
+    id: `seed-img-${id}`,
+    title: `Placeholder · ${label}`,
+    description: `Placeholder image for ${label}`,
+    label,
+    ...size,
+  });
+  return `seed-img-${id}`;
+}
+
+// --- Categories --------------------------------------------------------
+
+type CategorySeed = {
+  slug: string;
+  name: string;
+  description: string;
+  parent?: string;
+  order: number;
+};
+
+const categories: CategorySeed[] = [
+  {
+    slug: "gifting",
+    name: "Gifting",
+    description:
+      "Small things, made with care, for the moments you want to say thank you.",
+    order: 1,
+  },
+  {
+    slug: "thank-you-pouches",
+    name: "Thank-you Pouches",
+    description:
+      "A pouch of something good, tied by hand. For teachers, neighbours and the friend who showed up.",
+    parent: "gifting",
+    order: 1,
+  },
+  {
+    slug: "gift-boxes",
+    name: "Gift Boxes",
+    description:
+      "Chocolates, cashews and flowers, boxed and ribboned. For the bigger thank-yous.",
+    parent: "gifting",
+    order: 2,
+  },
+  {
+    slug: "wedding-favours",
+    name: "Wedding Favours",
+    description:
+      "Favours for your guests, made to order with your names and date.",
+    parent: "gifting",
+    order: 3,
+  },
+];
+
+const categoryId = (slug: string) => `seed-category-${slug}`;
+
+// --- Products ----------------------------------------------------------
+
+type ProductSeed = {
+  slug: string;
+  name: string;
+  category: string;
+  collections: string[];
+  shortDescription: string;
+  description: string[];
+  priceInr?: number;
+  compareAtPriceInr?: number;
+  priceOnRequest?: boolean;
+  contents: string[];
+  minOrderQty?: number;
+  leadTimeDays?: number;
+  customisable?: boolean;
+  availability: "inStock" | "madeToOrder" | "soldOut";
+  featured?: boolean;
+  variants?: { id: string; label: string; priceInr?: number; sku: string }[];
+};
+
+const products: ProductSeed[] = [
+  {
+    slug: "cashew-thank-you-pouch",
+    name: "Cashew Thank-you Pouch",
+    category: "thank-you-pouches",
+    collections: ["thank-you"],
+    shortDescription: "Roasted Kerala cashews in a cotton pouch, tied by hand.",
+    description: [
+      "Whole Kerala cashews, slow-roasted and lightly salted, in a cotton pouch tied with ribbon.",
+      "A small way to say thank you. We add a card with your words, written by hand.",
+    ],
+    priceInr: 350,
+    contents: [
+      "100 g roasted Kerala cashews",
+      "A handwritten thank-you card",
+      "Cotton pouch with ribbon",
+    ],
+    leadTimeDays: 1,
+    customisable: true,
+    availability: "inStock",
+    featured: true,
+    variants: [
+      { id: "cashew-100g", label: "100 g", sku: "RUHI-CTP-100" },
+      { id: "cashew-200g", label: "200 g", priceInr: 650, sku: "RUHI-CTP-200" },
+    ],
+  },
+  {
+    slug: "chocolate-thank-you-pouch",
+    name: "Chocolate Thank-you Pouch",
+    category: "thank-you-pouches",
+    collections: ["thank-you"],
+    shortDescription:
+      "Six handmade chocolates and a card, in a pouch tied by hand.",
+    description: [
+      "Six small-batch chocolates: dark, milk and one with cardamom.",
+      "Packed on the day we send them, so they arrive as they should.",
+    ],
+    priceInr: 420,
+    contents: ["6 handmade chocolates", "A handwritten thank-you card"],
+    leadTimeDays: 1,
+    customisable: true,
+    availability: "inStock",
+    featured: true,
+  },
+  {
+    slug: "rose-and-cashew-pouch",
+    name: "Rose and Cashew Pouch",
+    category: "thank-you-pouches",
+    collections: ["thank-you"],
+    shortDescription:
+      "Roasted cashews with dried rose petals. Quiet and fragrant.",
+    description: [
+      "Roasted cashews with a scatter of dried rose petals, in a blush cotton pouch.",
+      "We make these to order, so allow us two days.",
+    ],
+    priceInr: 450,
+    contents: [
+      "75 g roasted cashews",
+      "Dried rose petals",
+      "A handwritten thank-you card",
+    ],
+    leadTimeDays: 2,
+    availability: "madeToOrder",
+  },
+  {
+    slug: "the-ruhi-box",
+    name: "The Ruhi Box",
+    category: "gift-boxes",
+    collections: ["thank-you"],
+    shortDescription:
+      "Chocolates and cashews in a keepsake box. Our thank you, in full.",
+    description: [
+      "Twelve handmade chocolates and a pouch of roasted cashews, in a box you will want to keep.",
+      "Tied with ribbon, with a card written by hand.",
+    ],
+    priceInr: 1250,
+    compareAtPriceInr: 1400,
+    contents: [
+      "12 handmade chocolates",
+      "200 g roasted Kerala cashews",
+      "A handwritten card",
+      "Keepsake box with ribbon",
+    ],
+    leadTimeDays: 1,
+    customisable: true,
+    availability: "inStock",
+    featured: true,
+  },
+  {
+    slug: "celebration-box",
+    name: "Celebration Box",
+    category: "gift-boxes",
+    collections: ["wedding-favours"],
+    shortDescription:
+      "Chocolates, cashews and fresh flowers, for the bigger days.",
+    description: [
+      "Sixteen chocolates, roasted cashews and fresh jasmine or roses, picked on the day.",
+      "Tell us the occasion and the colours. We make each one to order.",
+    ],
+    priceInr: 2400,
+    contents: [
+      "16 handmade chocolates",
+      "250 g roasted cashews",
+      "Fresh jasmine or roses",
+      "A handwritten card",
+    ],
+    leadTimeDays: 3,
+    customisable: true,
+    availability: "madeToOrder",
+  },
+  {
+    slug: "rose-and-chocolate-box",
+    name: "Rose and Chocolate Box",
+    category: "gift-boxes",
+    collections: ["thank-you"],
+    shortDescription: "A dozen roses and nine chocolates, boxed together.",
+    description: [
+      "Fresh roses and handmade chocolates in one box.",
+      "Back soon. Message us and we will tell you when.",
+    ],
+    priceInr: 1850,
+    contents: ["9 handmade chocolates", "12 fresh roses", "A handwritten card"],
+    availability: "soldOut",
+  },
+  {
+    slug: "wedding-favour-pouch",
+    name: "Wedding Favour Pouch",
+    category: "wedding-favours",
+    collections: ["wedding-favours"],
+    shortDescription:
+      "Cashews or chocolates for each guest, with your names on the tag.",
+    description: [
+      "A small pouch for every guest, in your colours, with your names and date on the tag.",
+      "Price depends on the filling and the number of guests. Message us and we will send a quote.",
+    ],
+    priceOnRequest: true,
+    contents: [
+      "50 g roasted cashews or 3 chocolates",
+      "Names and date on the tag",
+      "Cotton pouch in your colours",
+    ],
+    minOrderQty: 25,
+    leadTimeDays: 10,
+    customisable: true,
+    availability: "madeToOrder",
+  },
+  {
+    slug: "wedding-favour-box",
+    name: "Wedding Favour Box",
+    category: "wedding-favours",
+    collections: ["wedding-favours"],
+    shortDescription:
+      "Four chocolates in a small box, with your names on the lid.",
+    description: [
+      "Four handmade chocolates in a small box, finished with your names and date.",
+      "From 50 boxes. Allow us two weeks.",
+    ],
+    priceInr: 180,
+    contents: ["4 handmade chocolates", "Names and date on the lid"],
+    minOrderQty: 50,
+    leadTimeDays: 14,
+    customisable: true,
+    availability: "madeToOrder",
+    featured: true,
+  },
+];
+
+const productId = (slug: string) => `seed-product-${slug}`;
+
+// --- Collections -------------------------------------------------------
+
+const collections = [
+  {
+    slug: "thank-you",
+    title: "Thank-you",
+    description: "Ways to say thank you, plainly and well.",
+  },
+  {
+    slug: "wedding-favours",
+    title: "Wedding Favours",
+    description:
+      "For the people who came to celebrate with you. Made to order, from 25 pieces.",
+  },
+];
+
+const collectionId = (slug: string) => `seed-collection-${slug}`;
+
+// --- Build -------------------------------------------------------------
+
+/** Everything the seed creates, in a safe creation order. */
+export function seedContent(whatsappNumber: string): {
+  assets: SeedAsset[];
+  entries: SeedEntry[];
+} {
+  assets.length = 0;
+  const entries: SeedEntry[] = [];
+  const add = (
+    id: string,
+    contentType: string,
+    fields: SeedEntry["fields"],
+  ) => {
+    entries.push({ id, contentType, fields });
+    return id;
+  };
+
+  const seo = (
+    id: string,
+    title: string,
+    description: string,
+    ogImage?: string,
+  ) =>
+    add(`seed-seo-${id}`, CONTENT_TYPE.seo, {
+      title,
+      description,
+      ogImage: ogImage ? asset(ogImage) : undefined,
+      noindex: false,
+    });
+
+  for (const c of categories) {
+    add(categoryId(c.slug), CONTENT_TYPE.category, {
+      name: c.name,
+      slug: c.slug,
+      parent: c.parent ? ref(categoryId(c.parent)) : undefined,
+      description: c.description,
+      image: asset(image(`category-${c.slug}`, c.name, PORTRAIT)),
+      order: c.order,
+    });
+  }
+
+  for (const p of products) {
+    const variants = (p.variants ?? []).map((v) =>
+      add(`seed-variant-${v.id}`, CONTENT_TYPE.productVariant, {
+        label: v.label,
+        priceInr: v.priceInr,
+        sku: v.sku,
+      }),
+    );
+    add(productId(p.slug), CONTENT_TYPE.product, {
+      name: p.name,
+      slug: p.slug,
+      category: ref(categoryId(p.category)),
+      collections: p.collections.map((slug) => ref(collectionId(slug))),
+      shortDescription: p.shortDescription,
+      description: paragraphs(...p.description),
+      priceInr: p.priceInr,
+      compareAtPriceInr: p.compareAtPriceInr,
+      priceOnRequest: p.priceOnRequest ?? false,
+      images: [asset(image(`product-${p.slug}`, p.name, PORTRAIT))],
+      contents: p.contents,
+      minOrderQty: p.minOrderQty ?? 1,
+      leadTimeDays: p.leadTimeDays,
+      customisable: p.customisable ?? false,
+      availability: p.availability,
+      featured: p.featured ?? false,
+      variants: variants.length > 0 ? variants.map(ref) : undefined,
+    });
+  }
+
+  for (const c of collections) {
+    add(collectionId(c.slug), CONTENT_TYPE.collection, {
+      title: c.title,
+      slug: c.slug,
+      description: c.description,
+      heroImage: asset(image(`collection-${c.slug}`, c.title, BANNER)),
+      // Collection order is what the site shows; keep it in the order above.
+      products: products
+        .filter((p) => p.collections.includes(c.slug))
+        .map((p) => ref(productId(p.slug))),
+      seo: ref(seo(`collection-${c.slug}`, `${c.title} · Ruhi`, c.description)),
+    });
+  }
+
+  // Links and pages. Pages link to each other through Link entries.
+  const link = (
+    id: string,
+    label: string,
+    target: { internal: string } | { url: string },
+  ) =>
+    add(`seed-link-${id}`, CONTENT_TYPE.link, {
+      label,
+      internal: "internal" in target ? ref(target.internal) : undefined,
+      url: "url" in target ? target.url : undefined,
+    });
+
+  const homeId = "seed-page-home";
+  const storyPageId = "seed-page-our-story";
+  const contactPageId = "seed-page-contact";
+
+  const whatsAppCallout = add(
+    "seed-section-whatsapp",
+    CONTENT_TYPE.sectionWhatsAppCallout,
+    {
+      heading: "Order on WhatsApp",
+      body: "Tell us what you need and when. We will reply, confirm the details and the delivery day.",
+      buttonLabel: "Message us on WhatsApp",
+    },
+  );
+
+  const homeSections = [
+    add("seed-section-home-hero", CONTENT_TYPE.sectionHero, {
+      eyebrow: "Crafted with Soul",
+      heading: "A thank you, made with care",
+      body: "Chocolates, cashews and flowers, packed by hand in Kerala. For the people who made the day.",
+      image: asset(image("hero-home", "A thank you, made with care", WIDE)),
+      ctas: [
+        ref(
+          link("home-thank-you", "See the thank-you collection", {
+            internal: collectionId("thank-you"),
+          }),
+        ),
+        ref(link("home-our-story", "Our story", { internal: storyPageId })),
+      ],
+    }),
+    add("seed-section-home-featured", CONTENT_TYPE.sectionProductGrid, {
+      eyebrow: "Made with care",
+      heading: "Ready to send",
+      source: "featured",
+      limit: 4,
+    }),
+    add("seed-section-home-collections", CONTENT_TYPE.sectionCollectionGrid, {
+      eyebrow: "Collections",
+      heading: "For every kind of thank you",
+      collections: collections.map((c) => ref(collectionId(c.slug))),
+    }),
+    add("seed-section-home-story", CONTENT_TYPE.sectionStory, {
+      eyebrow: "Our story",
+      heading: "Ruhi means “of the soul”",
+      body: [
+        "We began with a simple wish: to help people say thank you well.",
+        "Every pouch and box is filled and tied by hand. We choose what goes inside with care. Kerala cashews, small-batch chocolates, flowers on the day.",
+        "It is a small thing. We think small things matter.",
+      ].join("\n\n"),
+      image: asset(image("story-home", "Ruhi means of the soul", PORTRAIT)),
+      imageSide: "right",
+    }),
+    whatsAppCallout,
+  ];
+
+  add(homeId, CONTENT_TYPE.page, {
+    title: "Home",
+    slug: "home",
+    sections: homeSections.map(ref),
+    seo: ref(
+      seo(
+        "home",
+        "Ruhi — Crafted with Soul",
+        "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
+      ),
+    ),
+  });
+
+  add(storyPageId, CONTENT_TYPE.page, {
+    title: "Our Story",
+    slug: "our-story",
+    sections: [
+      add("seed-section-story-hero", CONTENT_TYPE.sectionHero, {
+        eyebrow: "Our story",
+        heading: "Made with care, for you",
+        body: "Ruhi is a small studio in Kerala. We make thoughtful things for the moments that matter.",
+        image: asset(image("hero-our-story", "Made with care, for you", WIDE)),
+      }),
+      add("seed-section-story-making", CONTENT_TYPE.sectionStory, {
+        eyebrow: "How we work",
+        heading: "Filled and tied by hand",
+        body: [
+          "Each order is packed by hand, in small batches. We roast the cashews, choose the chocolates and pick the flowers on the day we send them.",
+          "When you order, we talk on WhatsApp. We confirm what goes inside, the words on the card and the delivery day.",
+        ].join("\n\n"),
+        image: asset(
+          image("story-making", "Filled and tied by hand", PORTRAIT),
+        ),
+        imageSide: "left",
+      }),
+      whatsAppCallout,
+    ].map(ref),
+    seo: ref(
+      seo(
+        "our-story",
+        "Our Story · Ruhi",
+        "Ruhi means “of the soul”. A small Kerala studio making thoughtful things by hand.",
+      ),
+    ),
+  });
+
+  add(contactPageId, CONTENT_TYPE.page, {
+    title: "Contact",
+    slug: "contact",
+    sections: [
+      add(
+        "seed-section-contact-whatsapp",
+        CONTENT_TYPE.sectionWhatsAppCallout,
+        {
+          heading: "Talk to us",
+          body: "WhatsApp is the quickest way to reach us. We deliver across Kochi and Thrissur.",
+          buttonLabel: "Message us on WhatsApp",
+        },
+      ),
+    ].map(ref),
+    seo: ref(
+      seo(
+        "contact",
+        "Contact · Ruhi",
+        "Message Ruhi on WhatsApp. We deliver across Kochi and Thrissur.",
+      ),
+    ),
+  });
+
+  add("seed-site-settings", CONTENT_TYPE.siteSettings, {
+    tagline: "Crafted with Soul",
+    whatsappNumber,
+    deliveryNote:
+      "We deliver across Kochi and Thrissur. Order on WhatsApp and we will confirm the day with you.",
+    navLinks: [
+      link("nav-shop", "Shop", { url: "/shop" }),
+      link("nav-collections", "Collections", { url: "/collections" }),
+      link("nav-our-story", "Our Story", { internal: storyPageId }),
+      link("nav-contact", "Contact", { internal: contactPageId }),
+    ].map(ref),
+    defaultSeo: ref(
+      seo(
+        "default",
+        "Ruhi — Crafted with Soul",
+        "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
+        image("share-default", "Ruhi · Crafted with Soul", SHARE),
+      ),
+    ),
+  });
+
+  return { assets: [...assets], entries };
+}

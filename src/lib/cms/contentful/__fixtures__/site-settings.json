@@ -1,0 +1,490 @@
+{
+  "sys": {
+    "type": "Array"
+  },
+  "total": 1,
+  "skip": 0,
+  "limit": 100,
+  "items": [
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "settings",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "siteSettings"
+          }
+        }
+      },
+      "fields": {
+        "tagline": "Crafted with Soul",
+        "whatsappNumber": "919812345678",
+        "deliveryNote": "We deliver across Kochi and Thrissur.",
+        "navLinks": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "nav-shop"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "nav-collections"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "nav-story"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "nav-cat"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "nav-bad"
+            }
+          }
+        ],
+        "defaultSeo": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "seo-default"
+          }
+        }
+      }
+    }
+  ],
+  "includes": {
+    "Entry": [
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "nav-shop",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "link"
+            }
+          }
+        },
+        "fields": {
+          "label": "Shop",
+          "url": "/shop"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "nav-collections",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "link"
+            }
+          }
+        },
+        "fields": {
+          "label": "Collections",
+          "url": "/collections"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "nav-story",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "link"
+            }
+          }
+        },
+        "fields": {
+          "label": "Our Story",
+          "internal": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "page-story"
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "nav-cat",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "link"
+            }
+          }
+        },
+        "fields": {
+          "label": "Pouches",
+          "internal": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "cat-pouches"
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "nav-bad",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "link"
+            }
+          }
+        },
+        "fields": {
+          "label": "Neither"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "page-story",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "page"
+            }
+          }
+        },
+        "fields": {
+          "title": "Our story",
+          "slug": "our-story"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "cat-pouches",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "category"
+            }
+          }
+        },
+        "fields": {
+          "name": "Thank-you Pouches",
+          "slug": "thank-you-pouches",
+          "parent": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "cat-gifting"
+            }
+          }
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "seo-default",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "seo"
+            }
+          }
+        },
+        "fields": {
+          "title": "Ruhi — Crafted with Soul",
+          "ogImage": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-og"
+            }
+          }
+        }
+      }
+    ],
+    "Asset": [
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-og",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "OG",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-og/a1b2c3/img-og.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 630
+              }
+            },
+            "fileName": "img-og.png",
+            "contentType": "image/png"
+          },
+          "description": "Ruhi"
+        }
+      }
+    ]
+  }
+}

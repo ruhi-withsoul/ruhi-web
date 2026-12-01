@@ -1,0 +1,218 @@
+import type { IFieldOptions } from "contentful-migration";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  buildCategoryTree,
+  createMapContext,
+  mapCategories,
+  mapPage,
+  mapProducts,
+  mapSiteSettings,
+} from "../../src/lib/cms/contentful/mappers.ts";
+import { entryCollectionSchema } from "../../src/lib/cms/contentful/raw.ts";
+import { contentModel } from "./model-recorder.ts";
+import { seedContent, type FieldValue } from "./seed/content.ts";
+
+const { assets, entries } = seedContent("919812345678");
+const model = contentModel();
+
+let errors: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+/** Check one value against a field's Contentful validations. */
+function problems(field: IFieldOptions, value: FieldValue): string[] {
+  const out: string[] = [];
+  const items = Array.isArray(value) ? value : [value];
+  for (const v of field.validations ?? []) {
+    if (v.size?.max !== undefined) {
+      const length =
+        typeof value === "string" || Array.isArray(value) ? value.length : 0;
+      if (length > v.size.max) out.push(`longer than ${v.size.max}`);
+    }
+    if (v.in && !(v.in as unknown[]).includes(value))
+      out.push(`not one of ${v.in.join(", ")}`);
+    if (
+      v.regexp &&
+      typeof value === "string" &&
+      !new RegExp(v.regexp.pattern).test(value)
+    ) {
+      out.push(`doesn't match ${String(v.regexp.pattern)}`);
+    }
+    if (v.range && typeof value === "number") {
+      if (v.range.min !== undefined && value < v.range.min)
+        out.push(`below ${v.range.min}`);
+      if (v.range.max !== undefined && value > v.range.max)
+        out.push(`above ${v.range.max}`);
+    }
+  }
+  // Array item validations (e.g. which content types a reference may point to).
+  for (const v of field.items?.validations ?? []) {
+    if (!v.linkContentType) continue;
+    for (const item of items) {
+      if (typeof item === "object" && "ref" in item) {
+        const target = entries.find((e) => e.id === item.ref);
+        if (!target || !v.linkContentType.includes(target.contentType))
+          out.push(`links to ${item.ref}`);
+      }
+    }
+  }
+  return out;
+}
+
+describe("seed content", () => {
+  it("only fills fields the model has, with valid values, and every required one", () => {
+    const found: string[] = [];
+    for (const entry of entries) {
+      const fields = model.get(entry.contentType)?.fields;
+      expect(fields, entry.contentType).toBeDefined();
+      for (const [id, field] of fields ?? []) {
+        const value = entry.fields[id];
+        if (value === undefined) {
+          if (field.required) found.push(`${entry.id}.${id}: required`);
+          continue;
+        }
+        found.push(
+          ...problems(field, value).map((p) => `${entry.id}.${id}: ${p}`),
+        );
+      }
+      for (const id of Object.keys(entry.fields)) {
+        if (!fields?.has(id)) found.push(`${entry.id}.${id}: not in the model`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it("has unique IDs within Contentful's limits", () => {
+    const ids = [...entries.map((e) => e.id), ...assets.map((a) => a.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-zA-Z0-9._-]{1,64}$/);
+  });
+
+  it("is about eight products with mixed availability and one price-on-request favour", () => {
+    const products = entries.filter((e) => e.contentType === "product");
+    expect(products.length).toBe(8);
+    expect(new Set(products.map((p) => p.fields.availability))).toEqual(
+      new Set(["inStock", "madeToOrder", "soldOut"]),
+    );
+    const onRequest = products.filter((p) => p.fields.priceOnRequest === true);
+    expect(onRequest.map((p) => [p.fields.slug, p.fields.minOrderQty])).toEqual(
+      [["wedding-favour-pouch", 25]],
+    );
+  });
+
+  it("never says “gift shop” and uses at most one exclamation mark per page", () => {
+    const text = JSON.stringify(entries);
+    expect(text).not.toMatch(/gift shop/i);
+    expect(text.match(/!/g) ?? []).toHaveLength(0);
+  });
+});
+
+describe("seed content through the site's mappers", () => {
+  // Shape the seed like a CDA response: flat fields, links in includes.
+  const toLink = (value: FieldValue): unknown => {
+    if (Array.isArray(value)) return value.map(toLink);
+    if (typeof value === "object" && "ref" in value) {
+      return { sys: { type: "Link", linkType: "Entry", id: value.ref } };
+    }
+    if (typeof value === "object" && "asset" in value) {
+      return { sys: { type: "Link", linkType: "Asset", id: value.asset } };
+    }
+    return value;
+  };
+  const cdaEntries = entries.map((e) => ({
+    sys: {
+      id: e.id,
+      type: "Entry",
+      contentType: { sys: { id: e.contentType } },
+    },
+    fields: Object.fromEntries(
+      Object.entries(e.fields).flatMap(([k, v]) =>
+        v === undefined ? [] : [[k, toLink(v)]],
+      ),
+    ),
+  }));
+  const cdaAssets = assets.map((a) => ({
+    sys: { id: a.id, type: "Asset" },
+    fields: {
+      title: a.title,
+      description: a.description,
+      file: {
+        url: `//images.ctfassets.net/space/${a.id}/hash/${a.id}.png`,
+        contentType: "image/png",
+        details: { image: { width: a.width, height: a.height } },
+      },
+    },
+  }));
+  const response = (type: string) =>
+    entryCollectionSchema.parse({
+      total: 0,
+      skip: 0,
+      limit: 1000,
+      items: cdaEntries.filter((e) => e.sys.contentType.sys.id === type),
+      includes: { Entry: cdaEntries, Asset: cdaAssets },
+    });
+
+  const categories = mapCategories(response("category"));
+
+  it("builds Gifting › Thank-you Pouches, Gift Boxes, Wedding Favours", () => {
+    const tree = buildCategoryTree(categories);
+    expect(
+      tree.map((n) => [n.slug, n.children.map((c) => c.path.join("/"))]),
+    ).toEqual([
+      [
+        "gifting",
+        [
+          "gifting/thank-you-pouches",
+          "gifting/gift-boxes",
+          "gifting/wedding-favours",
+        ],
+      ],
+    ]);
+  });
+
+  it("maps every product without skipping any", () => {
+    const products = response("product");
+    const mapped = mapProducts(
+      products.items,
+      createMapContext(products, categories),
+    );
+    expect(mapped).toHaveLength(8);
+    expect(errors).not.toHaveBeenCalled();
+    expect(mapped.find((p) => p.slug === "the-ruhi-box")).toMatchObject({
+      price: 125000,
+      compareAtPrice: 140000,
+    });
+  });
+
+  it("maps the home page sections in order", () => {
+    const pages = response("page");
+    const home = pages.items.find((p) => p.fields.slug === "home");
+    if (!home) throw new Error("no home page");
+    const page = mapPage(home, createMapContext(pages, categories));
+    expect(page?.sections.map((s) => s.type)).toEqual([
+      "hero",
+      "productGrid",
+      "collectionGrid",
+      "story",
+      "whatsAppCallout",
+    ]);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("maps site settings with the four nav links", () => {
+    const settings = response("siteSettings");
+    const [entry] = settings.items;
+    if (!entry) throw new Error("no settings");
+    expect(
+      mapSiteSettings(entry, createMapContext(settings, categories))?.navLinks,
+    ).toEqual([
+      { label: "Shop", href: "/shop", external: false },
+      { label: "Collections", href: "/collections", external: false },
+      { label: "Our Story", href: "/our-story", external: false },
+      { label: "Contact", href: "/contact", external: false },
+    ]);
+  });
+});

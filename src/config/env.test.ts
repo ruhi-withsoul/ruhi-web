@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "./env";
+import { parseEnv, parsePublicEnv } from "./env";
 
 const valid = {
   NEXT_PUBLIC_SITE_URL: "https://ruhi.example/",
   NEXT_PUBLIC_WHATSAPP_NUMBER: "919812345678",
+  CONTENTFUL_SPACE_ID: "space",
+  CONTENTFUL_ACCESS_TOKEN: "delivery-token",
+  CONTENTFUL_PREVIEW_TOKEN: "preview-token",
+  CONTENTFUL_REVALIDATE_SECRET: "revalidate-secret-0123",
+  CONTENTFUL_PREVIEW_SECRET: "preview-secret-01234",
 };
 
 describe("parseEnv", () => {
@@ -11,17 +16,45 @@ describe("parseEnv", () => {
     const env = parseEnv(valid);
     expect(env.NEXT_PUBLIC_SITE_URL).toBe("https://ruhi.example");
     expect(env.CONTENTFUL_ENVIRONMENT).toBe("master");
-    expect(env.CONTENTFUL_SPACE_ID).toBeUndefined();
   });
 
   it("treats empty strings as unset", () => {
-    const env = parseEnv({
-      ...valid,
-      CONTENTFUL_SPACE_ID: "",
-      CONTENTFUL_ENVIRONMENT: "",
+    expect(parseEnv({ ...valid, CONTENTFUL_ENVIRONMENT: "" })).toMatchObject({
+      CONTENTFUL_ENVIRONMENT: "master",
     });
-    expect(env.CONTENTFUL_SPACE_ID).toBeUndefined();
-    expect(env.CONTENTFUL_ENVIRONMENT).toBe("master");
+    expect(() => parseEnv({ ...valid, CONTENTFUL_SPACE_ID: "" })).toThrow(
+      /CONTENTFUL_SPACE_ID/,
+    );
+  });
+
+  it.each([
+    "CONTENTFUL_SPACE_ID",
+    "CONTENTFUL_ACCESS_TOKEN",
+    "CONTENTFUL_PREVIEW_TOKEN",
+    "CONTENTFUL_REVALIDATE_SECRET",
+    "CONTENTFUL_PREVIEW_SECRET",
+  ])("requires %s", (name) => {
+    expect(() => parseEnv({ ...valid, [name]: undefined })).toThrow(
+      new RegExp(name),
+    );
+  });
+
+  it("rejects short secrets", () => {
+    expect(() =>
+      parseEnv({ ...valid, CONTENTFUL_PREVIEW_SECRET: "short" }),
+    ).toThrow(/CONTENTFUL_PREVIEW_SECRET/);
+  });
+
+  it("validates only public vars for the browser", () => {
+    expect(
+      parsePublicEnv({
+        NEXT_PUBLIC_SITE_URL: valid.NEXT_PUBLIC_SITE_URL,
+        NEXT_PUBLIC_WHATSAPP_NUMBER: valid.NEXT_PUBLIC_WHATSAPP_NUMBER,
+      }),
+    ).toEqual({
+      NEXT_PUBLIC_SITE_URL: "https://ruhi.example",
+      NEXT_PUBLIC_WHATSAPP_NUMBER: "919812345678",
+    });
   });
 
   it.each(["+919812345678", "98 1234 5678", "12345", "0919812345678"])(

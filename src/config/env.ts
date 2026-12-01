@@ -1,30 +1,39 @@
 import { z } from "zod";
+import { WHATSAPP_NUMBER_PATTERN } from "./patterns";
 
 /** Treat `FOO=` (empty, as copied from .env.example) the same as unset. */
 const blankAsUnset = (value: unknown) => (value === "" ? undefined : value);
-
-const optionalString = z.preprocess(blankAsUnset, z.string().optional());
 
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
   NEXT_PUBLIC_WHATSAPP_NUMBER: z
     .string()
     .regex(
-      /^[1-9]\d{9,14}$/,
+      WHATSAPP_NUMBER_PATTERN,
       "Digits only, with country code and no +, e.g. 919812345678",
     ),
 });
 
-// Contentful is optional until it is wired in (Phase 2), but already typed.
+const requiredString = z.preprocess(blankAsUnset, z.string());
+
+// Shared secrets travel in URLs and headers; too short is guessable.
+const secret = z.preprocess(
+  blankAsUnset,
+  z.string().min(16, "Use at least 16 random characters"),
+);
+
+// Server-only. CONTENTFUL_MANAGEMENT_TOKEN is deliberately absent: only the
+// scripts in scripts/contentful use it, and app code must never see it.
 const serverSchema = z.object({
-  CONTENTFUL_SPACE_ID: optionalString,
-  CONTENTFUL_ACCESS_TOKEN: optionalString,
-  CONTENTFUL_PREVIEW_TOKEN: optionalString,
+  CONTENTFUL_SPACE_ID: requiredString,
+  CONTENTFUL_ACCESS_TOKEN: requiredString,
+  CONTENTFUL_PREVIEW_TOKEN: requiredString,
   CONTENTFUL_ENVIRONMENT: z.preprocess(
     blankAsUnset,
     z.string().default("master"),
   ),
-  CONTENTFUL_REVALIDATE_SECRET: optionalString,
+  CONTENTFUL_REVALIDATE_SECRET: secret,
+  CONTENTFUL_PREVIEW_SECRET: secret,
   // Set by Vercel; unset locally. Used to hide dev-only routes in production.
   VERCEL_ENV: z.preprocess(
     blankAsUnset,
@@ -51,13 +60,20 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
-/**
- * Validated env. Each var is read by its literal name because Next.js only
- * inlines `process.env.NEXT_PUBLIC_*` into client bundles when written out
- * in full. Server-only values are undefined in the browser; only use them
- * from server code.
- */
-export const env: Env = parseEnv({
+/** Validate only the public vars (what a browser bundle can see). */
+export function parsePublicEnv(
+  source: Record<string, string | undefined>,
+): PublicEnv {
+  const result = publicSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(
+      `Invalid environment variables:\n${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
+}
+
+const source = {
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
   CONTENTFUL_SPACE_ID: process.env.CONTENTFUL_SPACE_ID,
@@ -65,5 +81,21 @@ export const env: Env = parseEnv({
   CONTENTFUL_PREVIEW_TOKEN: process.env.CONTENTFUL_PREVIEW_TOKEN,
   CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
   CONTENTFUL_REVALIDATE_SECRET: process.env.CONTENTFUL_REVALIDATE_SECRET,
+  CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
   VERCEL_ENV: process.env.VERCEL_ENV,
-});
+};
+
+/**
+ * Validated env. Each var is read by its literal name because Next.js only
+ * inlines `process.env.NEXT_PUBLIC_*` into client bundles when written out
+ * in full.
+ *
+ * In the browser only the public vars are validated (server vars are never
+ * sent there), so the server-only fields are undefined at runtime despite
+ * the type. Only read them from server code.
+ */
+export const env: Env =
+  typeof window === "undefined"
+    ? parseEnv(source)
+    : // Cast is the documented trade-off above: one import for both sides.
+      (parsePublicEnv(source) as Env);

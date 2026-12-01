@@ -15,7 +15,7 @@ contributing.
 - [Next.js](https://nextjs.org) (App Router) with React Server Components
 - TypeScript (strict, `noUncheckedIndexedAccess`)
 - Tailwind CSS v4
-- Contentful (CMS, from Phase 2)
+- Contentful (CMS), read through a small fetch client in `src/lib/cms`
 - zod for validating env and CMS data
 - Vitest for unit tests, Prettier and ESLint for code style
 - pnpm, deployed on Vercel
@@ -46,6 +46,9 @@ pnpm dev                    # http://localhost:3000
 | `pnpm test:watch`   | Run Vitest in watch mode                          |
 | `pnpm format`       | Format all files with Prettier                    |
 | `pnpm format:check` | Check formatting without writing (used in CI)     |
+| `pnpm check:brand`  | Fail on hex colours, shadows or gradients in src/ |
+| `pnpm cms:migrate`  | Apply new content-model migrations to Contentful  |
+| `pnpm cms:seed`     | Fill an empty space with starter content          |
 
 ## Environment variables
 
@@ -57,11 +60,13 @@ fails with a clear message if a required one is missing or malformed. See
 | ------------------------------ | -------- | ---------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`         | Yes      | Public site URL, e.g. `https://example.com`                |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`  | Yes      | Digits only with country code, no `+`, e.g. `9198xxxxxxxx` |
-| `CONTENTFUL_SPACE_ID`          | Phase 2  | Contentful space                                           |
-| `CONTENTFUL_ACCESS_TOKEN`      | Phase 2  | Delivery API token (server-only)                           |
-| `CONTENTFUL_PREVIEW_TOKEN`     | Phase 2  | Preview API token (server-only)                            |
+| `CONTENTFUL_SPACE_ID`          | Yes      | Contentful space                                           |
+| `CONTENTFUL_ACCESS_TOKEN`      | Yes      | Delivery API token (server-only)                           |
+| `CONTENTFUL_PREVIEW_TOKEN`     | Yes      | Preview API token (server-only)                            |
 | `CONTENTFUL_ENVIRONMENT`       | No       | Defaults to `master`                                       |
-| `CONTENTFUL_REVALIDATE_SECRET` | Phase 2  | Shared secret for the Contentful revalidate webhook        |
+| `CONTENTFUL_REVALIDATE_SECRET` | Yes      | Webhook secret, 16+ characters (server-only)               |
+| `CONTENTFUL_PREVIEW_SECRET`    | Yes      | Secret in Contentful's preview URLs, 16+ characters        |
+| `CONTENTFUL_MANAGEMENT_TOKEN`  | Scripts  | Local only, for `cms:*` scripts. Never set it in Vercel    |
 
 Never commit `.env.local`. Production secrets are set in Vercel project settings only.
 
@@ -75,3 +80,66 @@ Never commit `.env.local`. Production secrets are set in Vercel project settings
 - Before every commit, run `pnpm lint && pnpm typecheck && pnpm test`.
 - CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
   typecheck, tests and a build on every PR and on pushes to `main`.
+
+## Content (Contentful)
+
+The site reads Contentful through [src/lib/cms](./src/lib/cms) only. Routes and components
+import from `@/lib/cms`; ESLint blocks imports of its internals and of the Contentful SDKs.
+
+### Content model and starter content
+
+The content model is code: numbered migrations in
+[scripts/contentful/migrations](./scripts/contentful/migrations). With
+`CONTENTFUL_SPACE_ID` and `CONTENTFUL_MANAGEMENT_TOKEN` (a personal access token) in
+`.env.local`:
+
+```sh
+pnpm cms:migrate --dry-run   # show what would be applied
+pnpm cms:migrate             # apply new migrations, once each
+pnpm cms:seed --dry-run      # write placeholder images to scripts/contentful/.cache, no API calls
+pnpm cms:seed                # create starter content in an empty space
+```
+
+- `cms:migrate` first makes `en-IN` the default locale (only while the space is empty), then
+  applies each pending migration and records it in a "Website setup (do not edit)" entry, so
+  re-runs only apply new files. To change the model, add a new `NNNN-name.ts`; never edit
+  one that has run.
+- `cms:seed` is safe to re-run: every entry has a fixed ID, and anything that already exists
+  is left untouched. Images are generated placeholders (blush, gold lotus, "PLACEHOLDER").
+  Replace them with real photos in Contentful, and write a Description on each image: it is
+  the alt text.
+
+### Content updates (revalidation)
+
+Pages are cached and tagged; a Contentful webhook tells the site what changed. In
+Contentful: **Settings → Webhooks → Add webhook**:
+
+| Setting      | Value                                                                    |
+| ------------ | ------------------------------------------------------------------------ |
+| URL          | `POST https://<site>/api/revalidate`                                     |
+| Triggers     | Entry: publish, unpublish, delete. Asset: publish, unpublish, delete     |
+| Filters      | Environment ID equals `master`                                           |
+| Headers      | Secret header `x-revalidate-secret` = the `CONTENTFUL_REVALIDATE_SECRET` |
+| Content type | `application/json`, default payload                                      |
+
+How a change maps to cache tags is in
+[src/lib/cms/contentful/webhook.ts](./src/lib/cms/contentful/webhook.ts) (unit-tested). If a
+webhook is ever missed, cached content still refreshes daily.
+
+### Previewing drafts
+
+`/api/draft` turns on Next.js draft mode (the Preview API, no caching) and opens the entry's
+page. `/api/draft/disable?redirect=/path` turns it off. In Contentful: **Settings → Content
+preview → Add preview platform** ("Ruhi website"), and set these URLs, with `<site>` as the
+production or a Vercel preview domain (or `http://localhost:3000`) and `<secret>` as
+`CONTENTFUL_PREVIEW_SECRET`:
+
+| Content type | Preview URL                                                                         |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Page         | `https://<site>/api/draft?secret=<secret>&type=page&slug={entry.fields.slug}`       |
+| Product      | `https://<site>/api/draft?secret=<secret>&type=product&slug={entry.fields.slug}`    |
+| Category     | `https://<site>/api/draft?secret=<secret>&type=category&slug={entry.fields.slug}`   |
+| Collection   | `https://<site>/api/draft?secret=<secret>&type=collection&slug={entry.fields.slug}` |
+
+The route checks the entry exists and builds the redirect itself, so it can't be used to
+send people elsewhere.

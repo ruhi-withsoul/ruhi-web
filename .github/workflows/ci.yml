@@ -22,6 +22,13 @@ jobs:
       # Placeholders so env validation passes at build. Real values live in Vercel.
       NEXT_PUBLIC_SITE_URL: https://example.com
       NEXT_PUBLIC_WHATSAPP_NUMBER: "910000000000"
+      # Contentful placeholders: nothing is fetched from Contentful at build
+      # (CMS-backed routes render at request time until Phase 3 wires real pages).
+      CONTENTFUL_SPACE_ID: ci-placeholder
+      CONTENTFUL_ACCESS_TOKEN: ci-placeholder
+      CONTENTFUL_PREVIEW_TOKEN: ci-placeholder
+      CONTENTFUL_REVALIDATE_SECRET: ci-placeholder-secret
+      CONTENTFUL_PREVIEW_SECRET: ci-placeholder-secret
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7

@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils/cn";
 import { MotifSvg, useSvgId } from "./motif-svg";
 
 // One 48 × 64 tile: a pointed arch outline, open at the bottom so tiles
-// stack into a quiet arcade. NEW DRAWING — not from the brand kit; pending approval.
+// stack into a quiet arcade.
 const TILE_W = 48;
 const TILE_H = 64;
 const TILE_ARCH = "M8 64V28C8 18 16 11 24 6C32 11 40 18 40 28V64";
