@@ -33,6 +33,16 @@ describe("parseEnv", () => {
     },
   );
 
+  it("accepts known VERCEL_ENV values and rejects others", () => {
+    expect(parseEnv({ ...valid, VERCEL_ENV: "production" }).VERCEL_ENV).toBe(
+      "production",
+    );
+    expect(parseEnv({ ...valid, VERCEL_ENV: "" }).VERCEL_ENV).toBeUndefined();
+    expect(() => parseEnv({ ...valid, VERCEL_ENV: "staging" })).toThrow(
+      /VERCEL_ENV/,
+    );
+  });
+
   it("rejects a missing or malformed site URL", () => {
     expect(() =>
       parseEnv({ ...valid, NEXT_PUBLIC_SITE_URL: undefined }),
