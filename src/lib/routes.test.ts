@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routes } from "./routes";
+import { hrefFor, opensInNewTab, resolveLink, routes } from "./routes";
 
 describe("routes", () => {
   it("serves the home page at /", () => {
@@ -16,5 +16,71 @@ describe("routes", () => {
   it("builds product and collection paths", () => {
     expect(routes.product("cashew-pouch")).toBe("/products/cashew-pouch");
     expect(routes.collection("thank-you")).toBe("/collections/thank-you");
+  });
+});
+
+describe("hrefFor", () => {
+  it("links every kind of entity", () => {
+    expect(hrefFor({ kind: "page", slug: "home" })).toBe("/");
+    expect(hrefFor({ kind: "page", slug: "contact" })).toBe("/contact");
+    expect(hrefFor({ kind: "category", path: ["gifting"] })).toBe(
+      "/shop/gifting",
+    );
+    expect(
+      hrefFor({ kind: "category", path: ["clothing", "women", "sarees"] }),
+    ).toBe("/shop/clothing/women/sarees");
+    expect(hrefFor({ kind: "collection", slug: "thank-you" })).toBe(
+      "/collections/thank-you",
+    );
+    expect(hrefFor({ kind: "product", slug: "the-ruhi-box" })).toBe(
+      "/products/the-ruhi-box",
+    );
+  });
+});
+
+describe("resolveLink", () => {
+  it("resolves internal targets through hrefFor", () => {
+    expect(
+      resolveLink({
+        label: "Our Story",
+        target: { kind: "page", slug: "our-story" },
+      }),
+    ).toEqual({ label: "Our Story", href: "/our-story", external: false });
+    expect(
+      resolveLink({
+        label: "Gift Boxes",
+        target: { kind: "category", path: ["gifting", "gift-boxes"] },
+      }),
+    ).toEqual({
+      label: "Gift Boxes",
+      href: "/shop/gifting/gift-boxes",
+      external: false,
+    });
+  });
+
+  it("keeps site paths typed as URLs internal", () => {
+    expect(
+      resolveLink({ label: "Shop", target: { kind: "url", url: "/shop" } }),
+    ).toEqual({ label: "Shop", href: "/shop", external: false });
+  });
+
+  it("marks off-site URLs external", () => {
+    for (const url of [
+      "https://instagram.com/ruhi",
+      "mailto:hello@example.com",
+      "tel:+919812345678",
+    ]) {
+      expect(
+        resolveLink({ label: "Out", target: { kind: "url", url } }).external,
+      ).toBe(true);
+    }
+  });
+});
+
+describe("opensInNewTab", () => {
+  it("is true only for web addresses", () => {
+    expect(opensInNewTab("https://instagram.com/ruhi")).toBe(true);
+    expect(opensInNewTab("mailto:hello@example.com")).toBe(false);
+    expect(opensInNewTab("/shop")).toBe(false);
   });
 });

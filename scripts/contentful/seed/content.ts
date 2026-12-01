@@ -30,6 +30,11 @@ export type SeedEntry = {
   id: string;
   contentType: string;
   fields: Record<string, FieldValue | undefined>;
+  /**
+   * Fields added by a later migration. On a space seeded before that, the
+   * seed fills these in on the existing entry, but only while they are empty.
+   */
+  backfill?: string[];
 };
 
 export type SeedAsset = {
@@ -351,8 +356,9 @@ export function seedContent(whatsappNumber: string): {
     id: string,
     contentType: string,
     fields: SeedEntry["fields"],
+    backfill?: string[],
   ) => {
-    entries.push({ id, contentType, fields });
+    entries.push({ id, contentType, fields, ...(backfill && { backfill }) });
     return id;
   };
 
@@ -558,26 +564,56 @@ export function seedContent(whatsappNumber: string): {
     ),
   });
 
-  add("seed-site-settings", CONTENT_TYPE.siteSettings, {
-    tagline: "Crafted with Soul",
-    whatsappNumber,
-    deliveryNote:
-      "We deliver across Kochi and Thrissur. Order on WhatsApp and we will confirm the day with you.",
-    navLinks: [
-      link("nav-shop", "Shop", { url: "/shop" }),
-      link("nav-collections", "Collections", { url: "/collections" }),
-      link("nav-our-story", "Our Story", { internal: storyPageId }),
-      link("nav-contact", "Contact", { internal: contactPageId }),
-    ].map(ref),
-    defaultSeo: ref(
-      seo(
-        "default",
-        "Ruhi — Crafted with Soul",
-        "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
-        image("share-default", "Ruhi · Crafted with Soul", SHARE),
-      ),
+  // Footer columns. "Help" starts empty (the site hides it) and is ready for
+  // delivery and care pages when they exist.
+  const linkGroup = (id: string, title: string, links: string[]) =>
+    add(`seed-link-group-${id}`, CONTENT_TYPE.linkGroup, {
+      title,
+      links: links.length > 0 ? links.map(ref) : undefined,
+    });
+  const footerLinkGroups = [
+    linkGroup(
+      "shop",
+      "Shop",
+      categories
+        .filter((c) => c.parent)
+        .map((c) =>
+          link(`footer-${c.slug}`, c.name, { internal: categoryId(c.slug) }),
+        ),
     ),
-  });
+    linkGroup("ruhi", "Ruhi", [
+      link("footer-our-story", "Our Story", { internal: storyPageId }),
+      link("footer-contact", "Contact", { internal: contactPageId }),
+    ]),
+    linkGroup("help", "Help", []),
+  ];
+
+  add(
+    "seed-site-settings",
+    CONTENT_TYPE.siteSettings,
+    {
+      tagline: "Crafted with Soul",
+      whatsappNumber,
+      deliveryNote:
+        "We deliver across Kochi and Thrissur. Order on WhatsApp and we will confirm the day with you.",
+      navLinks: [
+        link("nav-shop", "Shop", { url: "/shop" }),
+        link("nav-collections", "Collections", { url: "/collections" }),
+        link("nav-our-story", "Our Story", { internal: storyPageId }),
+        link("nav-contact", "Contact", { internal: contactPageId }),
+      ].map(ref),
+      defaultSeo: ref(
+        seo(
+          "default",
+          "Ruhi — Crafted with Soul",
+          "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
+          image("share-default", "Ruhi · Crafted with Soul", SHARE),
+        ),
+      ),
+      footerLinkGroups: footerLinkGroups.map(ref),
+    },
+    ["footerLinkGroups"],
+  );
 
   return { assets: [...assets], entries };
 }

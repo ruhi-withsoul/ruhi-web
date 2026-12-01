@@ -15,20 +15,21 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, typecheck, test, build
+    name: Lint, typecheck, test, build, e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       # Placeholders so env validation passes at build. Real values live in Vercel.
       NEXT_PUBLIC_SITE_URL: https://example.com
       NEXT_PUBLIC_WHATSAPP_NUMBER: "910000000000"
-      # Contentful placeholders: nothing is fetched from Contentful at build
-      # (CMS-backed routes render at request time until Phase 3 wires real pages).
+      # Contentful placeholders: CI never calls Contentful. CMS_SOURCE=fixtures
+      # serves the seed content from memory for the build and e2e tests.
       CONTENTFUL_SPACE_ID: ci-placeholder
       CONTENTFUL_ACCESS_TOKEN: ci-placeholder
       CONTENTFUL_PREVIEW_TOKEN: ci-placeholder
       CONTENTFUL_REVALIDATE_SECRET: ci-placeholder-secret
       CONTENTFUL_PREVIEW_SECRET: ci-placeholder-secret
+      CMS_SOURCE: fixtures
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7
@@ -49,3 +50,26 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+      # Browsers are cached by Playwright version.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - run: pnpm test:e2e
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

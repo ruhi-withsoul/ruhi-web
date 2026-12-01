@@ -88,7 +88,37 @@
             "linkType": "Entry",
             "id": "seo-default"
           }
-        }
+        },
+        "footerLinkGroups": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "group-shop"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "group-ruhi"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "group-help"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "group-broken"
+            }
+          }
+        ]
       }
     }
   ],
@@ -303,6 +333,189 @@
         },
         "fields": {
           "label": "Neither"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "group-shop",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "linkGroup"
+            }
+          }
+        },
+        "fields": {
+          "title": "Shop",
+          "links": [
+            {
+              "sys": {
+                "type": "Link",
+                "linkType": "Entry",
+                "id": "nav-cat"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "group-ruhi",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "linkGroup"
+            }
+          }
+        },
+        "fields": {
+          "title": "Ruhi",
+          "links": [
+            {
+              "sys": {
+                "type": "Link",
+                "linkType": "Entry",
+                "id": "nav-story"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "group-help",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "linkGroup"
+            }
+          }
+        },
+        "fields": {
+          "title": "Help"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "group-broken",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "linkGroup"
+            }
+          }
+        },
+        "fields": {
+          "title": "Later",
+          "links": [
+            {
+              "sys": {
+                "type": "Link",
+                "linkType": "Entry",
+                "id": "nav-bad"
+              }
+            }
+          ]
         }
       },
       {

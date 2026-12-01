@@ -23,12 +23,29 @@ export type Seo = {
   noindex: boolean;
 };
 
-/** A resolved link: internal links are already turned into site paths. */
+/**
+ * Where a link points. Internal targets name the entity, not its URL: the
+ * URL scheme lives in @/lib/routes (hrefFor / resolveLink), so the CMS
+ * layer never builds paths for links.
+ */
+export type LinkTarget =
+  | { kind: "page"; slug: string }
+  | { kind: "category"; path: string[] }
+  | { kind: "collection"; slug: string }
+  | { kind: "product"; slug: string }
+  /** What an editor typed: https://…, mailto:, tel: or a site path ("/shop"). */
+  | { kind: "url"; url: string };
+
+/** A CMS link entry. Render it through resolveLink from @/lib/routes. */
 export type Link = {
   label: string;
-  href: string;
-  /** True for off-site URLs (open with rel="noopener"). */
-  external: boolean;
+  target: LinkTarget;
+};
+
+/** A titled list of links, e.g. a footer column. May be empty. */
+export type LinkGroup = {
+  title: string;
+  links: Link[];
 };
 
 // ---------------------------------------------------------------------------
@@ -221,8 +238,12 @@ export type SiteSettings = {
   whatsappNumber: string;
   deliveryNote: string;
   announcement: string | null;
+  /** Only set when there is an announcement. */
+  announcementLink: Link | null;
   instagramUrl: string | null;
   navLinks: Link[];
+  /** Footer columns, in order. Groups whose links all failed to resolve are kept, empty. */
+  footerLinkGroups: LinkGroup[];
   defaultSeo: Seo;
 };
 

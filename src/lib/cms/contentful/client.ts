@@ -96,8 +96,22 @@ export function previewClient(): ContentfulClient {
   return preview;
 }
 
-/** The preview client while draft mode is on, otherwise the delivery client. */
+let fixtures: Promise<ContentfulClient> | undefined;
+
+/** The seed content in memory (CMS_SOURCE=fixtures). Loaded only when used. */
+function fixtureClient(): Promise<ContentfulClient> {
+  fixtures ??= import("./fixture-client").then(({ createFixtureClient }) =>
+    createFixtureClient(env.NEXT_PUBLIC_WHATSAPP_NUMBER),
+  );
+  return fixtures;
+}
+
+/**
+ * The preview client while draft mode is on, otherwise the delivery client.
+ * With CMS_SOURCE=fixtures, always the in-memory seed content.
+ */
 export async function getClient(): Promise<ContentfulClient> {
+  if (env.CMS_SOURCE === "fixtures") return fixtureClient();
   const { isEnabled } = await draftMode();
   return isEnabled ? previewClient() : deliveryClient();
 }

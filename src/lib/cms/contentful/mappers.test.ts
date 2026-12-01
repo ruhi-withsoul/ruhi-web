@@ -284,7 +284,7 @@ describe("mapPage", () => {
     );
   });
 
-  it("resolves hero links to site paths and drops a link with both targets", () => {
+  it("resolves hero link targets and drops a link with both targets", () => {
     const hero = home()?.sections[0];
     expect(hero).toMatchObject({
       type: "hero",
@@ -293,10 +293,9 @@ describe("mapPage", () => {
       links: [
         {
           label: "See the collection",
-          href: "/collections/thank-you",
-          external: false,
+          target: { kind: "collection", slug: "thank-you" },
         },
-        { label: "Our story", href: "/our-story", external: false },
+        { label: "Our story", target: { kind: "page", slug: "our-story" } },
       ],
     });
     expect(errors).toHaveBeenCalledWith(expect.stringContaining("exactly one"));
@@ -355,7 +354,7 @@ describe("mapPage", () => {
 });
 
 describe("mapSiteSettings", () => {
-  it("maps settings and resolves nav links, dropping invalid ones", () => {
+  it("maps settings and resolves nav link targets, dropping invalid ones", () => {
     const response = load(siteSettingsJson);
     const [entry] = response.items;
     if (!entry) throw new Error("fixture missing");
@@ -367,6 +366,7 @@ describe("mapSiteSettings", () => {
       tagline: "Crafted with Soul",
       whatsappNumber: "919812345678",
       announcement: null,
+      announcementLink: null,
       instagramUrl: null,
       defaultSeo: {
         title: "Ruhi — Crafted with Soul",
@@ -375,15 +375,91 @@ describe("mapSiteSettings", () => {
       },
     });
     expect(settings?.navLinks).toEqual([
-      { label: "Shop", href: "/shop", external: false },
-      { label: "Collections", href: "/collections", external: false },
-      { label: "Our Story", href: "/our-story", external: false },
+      { label: "Shop", target: { kind: "url", url: "/shop" } },
+      { label: "Collections", target: { kind: "url", url: "/collections" } },
+      { label: "Our Story", target: { kind: "page", slug: "our-story" } },
       {
         label: "Pouches",
-        href: "/shop/gifting/thank-you-pouches",
-        external: false,
+        target: { kind: "category", path: ["gifting", "thank-you-pouches"] },
       },
     ]);
+  });
+
+  it("maps footer link groups in order, keeping empty ones for the footer to hide", () => {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    const settings = mapSiteSettings(
+      entry,
+      createMapContext(response, categories()),
+    );
+    expect(settings?.footerLinkGroups).toEqual([
+      {
+        title: "Shop",
+        links: [
+          {
+            label: "Pouches",
+            target: {
+              kind: "category",
+              path: ["gifting", "thank-you-pouches"],
+            },
+          },
+        ],
+      },
+      {
+        title: "Ruhi",
+        links: [
+          { label: "Our Story", target: { kind: "page", slug: "our-story" } },
+        ],
+      },
+      { title: "Help", links: [] },
+      // Its only link fills in neither target, so it is dropped.
+      { title: "Later", links: [] },
+    ]);
+  });
+
+  it("keeps the announcement link only while there is an announcement", () => {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    const ctx = createMapContext(response, categories());
+    const link = { sys: { type: "Link", linkType: "Entry", id: "nav-story" } };
+    const withText = mapSiteSettings(
+      {
+        ...entry,
+        fields: {
+          ...entry.fields,
+          announcement: "  Orders for Onam close on Friday.  ",
+          announcementLink: link,
+        },
+      },
+      ctx,
+    );
+    expect(withText).toMatchObject({
+      announcement: "Orders for Onam close on Friday.",
+      announcementLink: {
+        label: "Our Story",
+        target: { kind: "page", slug: "our-story" },
+      },
+    });
+    const withoutText = mapSiteSettings(
+      { ...entry, fields: { ...entry.fields, announcementLink: link } },
+      ctx,
+    );
+    expect(withoutText?.announcementLink).toBeNull();
+  });
+
+  it("treats missing footer groups as none", () => {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    const fields = { ...entry.fields };
+    delete fields.footerLinkGroups;
+    const settings = mapSiteSettings(
+      { ...entry, fields },
+      createMapContext(response, categories()),
+    );
+    expect(settings?.footerLinkGroups).toEqual([]);
   });
 
   it("rejects a WhatsApp number with a +", () => {

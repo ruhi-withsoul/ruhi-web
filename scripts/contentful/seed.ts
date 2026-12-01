@@ -3,8 +3,10 @@
  *
  * Fills a fresh space with starter content (seed/content.ts) and generated
  * placeholder images. Idempotent: every entry and asset has a fixed ID, and
- * anything that already exists is left exactly as it is, so editors' changes
- * are never overwritten. Throttled under the CMA rate limit (see cma.ts).
+ * anything that already exists is left as it is, so editors' changes are
+ * never overwritten. The one exception is `backfill`: a field added by a
+ * later migration is filled in on an existing entry while it is still empty.
+ * Throttled under the CMA rate limit (see cma.ts).
  *
  * --dry-run touches nothing in Contentful: it writes the placeholder images
  * to scripts/contentful/.cache/placeholders and lists what would be created.
@@ -109,6 +111,37 @@ async function createEntry(
   return true;
 }
 
+/**
+ * Fill in a seed entry's `backfill` fields that are empty on the existing
+ * entry. Publishes only if the entry had no unpublished edits, so an
+ * editor's draft is never pushed live by the seed. Returns the filled fields.
+ */
+async function backfillEntry(
+  client: PlainClientAPI,
+  seed: SeedEntry,
+): Promise<string[]> {
+  if (!seed.backfill?.length) return [];
+  const entry = await client.entry.get({ entryId: seed.id });
+  const values = localise(seed.fields);
+  const missing = seed.backfill.filter(
+    (id) => entry.fields[id] === undefined && values[id] !== undefined,
+  );
+  if (missing.length === 0) return [];
+  // A published entry with no pending edits is at publishedVersion + 1.
+  const clean =
+    entry.sys.publishedVersion !== undefined &&
+    entry.sys.version === entry.sys.publishedVersion + 1;
+  for (const id of missing) entry.fields[id] = values[id];
+  const updated = await client.entry.update({ entryId: seed.id }, entry);
+  if (clean) await client.entry.publish({ entryId: seed.id }, updated);
+  else {
+    console.log(
+      `  ! ${seed.id} has unpublished edits; filled ${missing.join(", ")} but left it as a draft. Review and publish it in Contentful.`,
+    );
+  }
+  return missing;
+}
+
 async function publishEntry(client: PlainClientAPI, id: string): Promise<void> {
   const entry = await client.entry.get({ entryId: id });
   await client.entry.publish({ entryId: id }, entry);
@@ -188,10 +221,21 @@ async function main() {
   }
   for (const id of created) await publishEntry(client, id);
 
+  // After publishing, so backfilled links point at published entries.
+  let backfilled = 0;
+  for (const seed of entries) {
+    if (created.includes(seed.id)) continue;
+    const filled = await backfillEntry(client, seed);
+    if (filled.length > 0) {
+      backfilled += 1;
+      console.log(`  ~ ${seed.contentType} ${seed.id}: ${filled.join(", ")}`);
+    }
+  }
+
   const skipped =
     assets.length - createdAssets + entries.length - created.length;
   console.log(
-    `\nDone. Created and published ${createdAssets} images and ${created.length} entries; ${skipped} already existed and were left as they are.`,
+    `\nDone. Created and published ${createdAssets} images and ${created.length} entries; filled new fields on ${backfilled}; ${skipped} already existed.`,
   );
 }
 

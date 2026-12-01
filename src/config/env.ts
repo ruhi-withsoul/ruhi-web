@@ -39,9 +39,24 @@ const serverSchema = z.object({
     blankAsUnset,
     z.enum(["production", "preview", "development"]).optional(),
   ),
+  // "fixtures" serves the seed content from memory instead of Contentful:
+  // CI builds and end-to-end tests only (no network, no API quota).
+  CMS_SOURCE: z.preprocess(
+    blankAsUnset,
+    z.enum(["contentful", "fixtures"]).default("contentful"),
+  ),
 });
 
-export const envSchema = publicSchema.extend(serverSchema.shape);
+export const envSchema = publicSchema
+  .extend(serverSchema.shape)
+  .refine(
+    (env) =>
+      !(env.CMS_SOURCE === "fixtures" && env.VERCEL_ENV === "production"),
+    {
+      message: "CMS_SOURCE=fixtures is for CI and tests, never production",
+      path: ["CMS_SOURCE"],
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 export type PublicEnv = z.infer<typeof publicSchema>;
@@ -83,6 +98,7 @@ const source = {
   CONTENTFUL_REVALIDATE_SECRET: process.env.CONTENTFUL_REVALIDATE_SECRET,
   CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
   VERCEL_ENV: process.env.VERCEL_ENV,
+  CMS_SOURCE: process.env.CMS_SOURCE,
 };
 
 /**

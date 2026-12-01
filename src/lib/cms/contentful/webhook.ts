@@ -50,6 +50,9 @@ export function tagsForWebhook(payload: unknown): string[] | null {
     case CONTENT_TYPE.link:
       add(TAG.siteSettings, TAG.page);
       break;
+    case CONTENT_TYPE.linkGroup:
+      add(TAG.siteSettings);
+      break;
     case CONTENT_TYPE.page:
       add(TAG.page, slug && pageTag(slug));
       break;

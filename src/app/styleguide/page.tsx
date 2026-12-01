@@ -94,7 +94,7 @@ export default function StyleguidePage() {
   if (env.VERCEL_ENV === "production") notFound();
 
   return (
-    <main>
+    <div>
       <Section tone="cream" className="relative overflow-hidden py-16 sm:py-24">
         <ArchPattern className="absolute inset-0" />
         <Container className="relative flex flex-col items-center gap-6 text-center">
@@ -273,6 +273,6 @@ export default function StyleguidePage() {
           />
         </Container>
       </Section>
-    </main>
+    </div>
   );
 }
