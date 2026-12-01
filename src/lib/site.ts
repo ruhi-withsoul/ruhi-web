@@ -10,7 +10,7 @@ import {
   type Seo,
 } from "@/lib/cms";
 import { hrefFor, resolveLink, routes, type ResolvedLink } from "@/lib/routes";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 
 /**
  * Everything the site chrome (header, menu, footer, metadata) needs, with
