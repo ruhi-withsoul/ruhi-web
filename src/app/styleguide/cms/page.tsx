@@ -23,7 +23,7 @@ export default function CmsProofPage() {
   if (env.VERCEL_ENV === "production") notFound();
 
   return (
-    <main>
+    <div>
       <Section tone="cream" className="py-14 sm:py-20">
         <Container className="space-y-6">
           <Eyebrow>Styleguide · CMS</Eyebrow>
@@ -33,7 +33,7 @@ export default function CmsProofPage() {
           </Suspense>
         </Container>
       </Section>
-    </main>
+    </div>
   );
 }
 

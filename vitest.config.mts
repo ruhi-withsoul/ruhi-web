@@ -7,7 +7,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    // lib/ logic only for now; use jsdom per-file once component tests arrive.
+    // Node by default; component tests opt into jsdom per file
+    // (`// @vitest-environment jsdom`). e2e/ is Playwright, not Vitest.
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     // Placeholders so modules that import @/config/env load under test.
