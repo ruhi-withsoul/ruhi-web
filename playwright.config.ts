@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Smoke tests against the production build (`next start`), with the CMS
  * served from the seed fixtures, so they need no Contentful access:
  *
- *   CMS_SOURCE=fixtures pnpm build && pnpm test:e2e
+ *   pnpm fixtures:images && CMS_SOURCE=fixtures pnpm build && pnpm test:e2e
  */
 const PORT = Number(process.env.E2E_PORT ?? 3300);
 

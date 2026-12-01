@@ -5,8 +5,16 @@ import {
   SLUG_PATTERN,
   WHATSAPP_NUMBER_PATTERN,
 } from "../../src/config/patterns.ts";
-import { CONTENT_TYPE } from "../../src/lib/cms/contentful/content-types.ts";
-import { FIELD_SCHEMAS } from "../../src/lib/cms/contentful/mappers.ts";
+import { sectionTones } from "../../src/components/ui/section-tones.ts";
+import {
+  CONTENT_TYPE,
+  SECTION_CONTENT_TYPES,
+} from "../../src/lib/cms/contentful/content-types.ts";
+import {
+  DEFAULT_SECTION_TONE,
+  DEFAULT_WHATSAPP_PREFILL,
+  FIELD_SCHEMAS,
+} from "../../src/lib/cms/contentful/mappers.ts";
 import { contentModel } from "./model-recorder.ts";
 
 const model = contentModel();
@@ -78,5 +86,31 @@ describe("content model migrations", () => {
     expect(regexesOf(model.get("link")?.fields.get("url"))).toEqual([
       LINK_URL_PATTERN.source,
     ]);
+  });
+
+  it("give every section type a tone from the four the site styles", () => {
+    const sectionType: Record<string, keyof typeof DEFAULT_SECTION_TONE> = {
+      sectionHero: "hero",
+      sectionProductGrid: "productGrid",
+      sectionCollectionGrid: "collectionGrid",
+      sectionStory: "story",
+      sectionTestimonials: "testimonials",
+      sectionWhatsAppCallout: "whatsAppCallout",
+    };
+    for (const typeId of SECTION_CONTENT_TYPES) {
+      const tone = model.get(typeId)?.fields.get("tone");
+      expect(tone?.validations?.[0]?.in, typeId).toEqual([...sectionTones]);
+      // The mapper's fallback (for older entries) matches the model default.
+      expect(tone?.defaultValue, typeId).toEqual({
+        "en-IN": DEFAULT_SECTION_TONE[sectionType[typeId] ?? "hero"],
+      });
+    }
+  });
+
+  it("default the WhatsApp pre-filled message to the mapper's fallback", () => {
+    expect(
+      model.get("sectionWhatsAppCallout")?.fields.get("prefillMessage")
+        ?.defaultValue,
+    ).toEqual({ "en-IN": DEFAULT_WHATSAPP_PREFILL });
   });
 });

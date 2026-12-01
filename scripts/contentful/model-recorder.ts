@@ -3,6 +3,7 @@ import type { IFieldOptions } from "contentful-migration";
 import catalogue from "./migrations/0001-catalogue.ts";
 import pages from "./migrations/0002-pages.ts";
 import siteLinks from "./migrations/0003-site-links.ts";
+import sectionTones from "./migrations/0004-section-tones.ts";
 
 /** Test helper: run migrations against a recorder instead of a space. */
 
@@ -56,4 +57,5 @@ export function recordModel(...migrations: ((m: Migration) => void)[]) {
 }
 
 /** The full content model, as all migrations define it. */
-export const contentModel = () => recordModel(catalogue, pages, siteLinks);
+export const contentModel = () =>
+  recordModel(catalogue, pages, siteLinks, sectionTones);

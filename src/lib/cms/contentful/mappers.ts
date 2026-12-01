@@ -19,6 +19,8 @@ import type {
   Product,
   ProductVariant,
   Section,
+  SectionTone,
+  SectionType,
   Seo,
   SiteSettings,
   Testimonial,
@@ -564,7 +566,28 @@ const optionalText = z
   .optional()
   .transform((value) => value?.trim() || null);
 
+const tone = z.enum(["cream", "blush", "maroon", "plum"]).optional();
+
+/**
+ * Each section type's colour when the editor hasn't picked one (entries
+ * made before the "Colour" field existed). Matches the defaults the
+ * 0004 migration sets in Contentful.
+ */
+export const DEFAULT_SECTION_TONE: Record<SectionType, SectionTone> = {
+  hero: "cream",
+  productGrid: "cream",
+  collectionGrid: "blush",
+  story: "cream",
+  testimonials: "blush",
+  whatsAppCallout: "maroon",
+};
+
+/** Typed into WhatsApp when the editor leaves "Pre-filled message" empty. */
+export const DEFAULT_WHATSAPP_PREFILL =
+  "Hello Ruhi, I would like to ask about an order.";
+
 const heroFields = z.object({
+  tone,
   eyebrow: optionalText,
   heading: text,
   body: optionalText,
@@ -573,6 +596,7 @@ const heroFields = z.object({
 });
 
 const productGridFields = z.object({
+  tone,
   eyebrow: optionalText,
   heading: text,
   source: z.enum(["featured", "category", "collection"]),
@@ -581,12 +605,14 @@ const productGridFields = z.object({
 });
 
 const collectionGridFields = z.object({
+  tone,
   eyebrow: optionalText,
   heading: text,
   collections: z.array(linkSchema).min(1),
 });
 
 const storyFields = z.object({
+  tone,
   eyebrow: optionalText,
   heading: text,
   body: text,
@@ -595,14 +621,17 @@ const storyFields = z.object({
 });
 
 const testimonialsFields = z.object({
+  tone,
   heading: text,
   testimonials: z.array(linkSchema).min(1),
 });
 
 const whatsAppCalloutFields = z.object({
+  tone,
   heading: text,
   body: optionalText,
   buttonLabel: text,
+  prefillMessage: optionalText,
 });
 
 const testimonialFields = z.object({
@@ -642,6 +671,7 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
       return {
         type: "hero",
         id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.hero,
         eyebrow: f.eyebrow,
         heading: f.heading,
         body: f.body,
@@ -655,6 +685,7 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
       const base = {
         type: "productGrid" as const,
         id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.productGrid,
         eyebrow: f.eyebrow,
         heading: f.heading,
         limit: f.limit ?? DEFAULT_GRID_LIMIT,
@@ -668,21 +699,24 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
         f.source === "category"
           ? CONTENT_TYPE.category
           : CONTENT_TYPE.collection;
-      const targetSlug =
-        target && isType(target, wanted)
-          ? f.source === "category"
-            ? ctx.categoryById.get(target.sys.id)?.slug
-            : mapCollectionSummary(target)?.slug
-          : undefined;
-      if (!targetSlug) {
+      const skip = () => {
         cmsLog.skipped(
           "product grid",
           refOf(entry),
           `“Show” is ${f.source}, so pick a published ${f.source} in “Which ${f.source}”`,
         );
         return null;
+      };
+      if (!target || !isType(target, wanted)) return skip();
+      if (f.source === "category") {
+        const category = ctx.categoryById.get(target.sys.id);
+        if (!category) return skip();
+        const { slug, path } = category;
+        return { ...base, source: { kind: "category", slug, path: [...path] } };
       }
-      return { ...base, source: { kind: f.source, slug: targetSlug } };
+      const collection = mapCollectionSummary(target);
+      if (!collection) return skip();
+      return { ...base, source: { kind: "collection", slug: collection.slug } };
     }
     case CONTENT_TYPE.sectionCollectionGrid: {
       const f = parseFields(collectionGridFields, entry, "collection grid");
@@ -690,6 +724,7 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
       return {
         type: "collectionGrid",
         id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.collectionGrid,
         eyebrow: f.eyebrow,
         heading: f.heading,
         collections: mapLinks(f.collections, ctx, mapCollectionCard),
@@ -701,6 +736,7 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
       return {
         type: "story",
         id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.story,
         eyebrow: f.eyebrow,
         heading: f.heading,
         body: paragraphs(f.body),
@@ -714,6 +750,7 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
       return {
         type: "testimonials",
         id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.testimonials,
         heading: f.heading,
         testimonials: mapLinks(f.testimonials, ctx, mapTestimonial),
       };
@@ -721,7 +758,15 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
     case CONTENT_TYPE.sectionWhatsAppCallout: {
       const f = parseFields(whatsAppCalloutFields, entry, "WhatsApp section");
       if (!f) return null;
-      return { type: "whatsAppCallout", id, ...f };
+      return {
+        type: "whatsAppCallout",
+        id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.whatsAppCallout,
+        heading: f.heading,
+        body: f.body,
+        buttonLabel: f.buttonLabel,
+        prefillMessage: f.prefillMessage ?? DEFAULT_WHATSAPP_PREFILL,
+      };
     }
     default:
       cmsLog.skipped(

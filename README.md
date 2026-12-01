@@ -81,19 +81,32 @@ Never commit `.env.local`. Production secrets are set in Vercel project settings
   `refactor:`, `docs:`, `ci:`.
 - Before every commit, run `pnpm lint && pnpm typecheck && pnpm test`.
 - CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
-  typecheck, tests, a build and the Playwright smoke tests on every PR and on pushes to `main`.
+  typecheck, tests, a build, the Playwright smoke tests and Lighthouse on the home page
+  (mobile; warnings only) on every PR and on pushes to `main`.
 
 ### End-to-end tests
 
 Playwright runs against the production build at 375px and 1280px. With
 `CMS_SOURCE=fixtures` the site reads the seed content
 ([scripts/contentful/seed](./scripts/contentful/seed)) from memory instead of Contentful, so
-the tests need no network or API quota (env validation refuses it in production):
+the tests need no network or API quota (env validation refuses it in production). Its images
+are the seed placeholders, written to `public/fixture-images/` (gitignored) by
+`pnpm fixtures:images`:
 
 ```sh
 pnpm exec playwright install chromium   # once
+pnpm fixtures:images                    # once, or after the seed images change
 CMS_SOURCE=fixtures pnpm build
 pnpm test:e2e
+```
+
+### Lighthouse
+
+[lighthouserc.json](./lighthouserc.json) checks the home page on mobile: performance ≥ 90,
+accessibility 100, CLS < 0.1, as warnings. After the build above:
+
+```sh
+CMS_SOURCE=fixtures pnpm dlx @lhci/cli@0.16.1 autorun   # reports in .lighthouseci/
 ```
 
 ## Content (Contentful)

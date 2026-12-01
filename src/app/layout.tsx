@@ -5,38 +5,19 @@ import { Header } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { brandColors } from "@/config/brand-assets";
 import { siteConfig } from "@/config/site";
+import { resolveSeo, seoMetadata } from "@/lib/metadata";
 import { getSite } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
 /** Site-wide defaults from Site settings › Default SEO, falling back to config. */
 export async function generateMetadata(): Promise<Metadata> {
-  const { defaultSeo: seo } = await getSite();
-  const title = seo?.title ?? `${siteConfig.name} — ${siteConfig.tagline}`;
-  const description = seo?.description ?? siteConfig.description;
-  const image = seo?.ogImage;
+  const { defaultSeo } = await getSite();
+  const seo = resolveSeo(null, defaultSeo);
   return {
     metadataBase: new URL(siteConfig.url),
-    title: { default: title, template: `%s · ${siteConfig.name}` },
-    description,
-    openGraph: {
-      siteName: siteConfig.name,
-      locale: siteConfig.locale.replace("-", "_"),
-      type: "website",
-      title,
-      description,
-      ...(image && {
-        images: [
-          {
-            url: image.url,
-            width: image.width,
-            height: image.height,
-            alt: image.alt,
-          },
-        ],
-      }),
-    },
-    ...(seo?.noindex && { robots: { index: false, follow: false } }),
+    ...seoMetadata(seo),
+    title: { default: seo.title, template: `%s · ${siteConfig.name}` },
   };
 }
 

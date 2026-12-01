@@ -32,6 +32,8 @@ export type Site = {
   deliveryNote: string;
   announcement: Announcement | null;
   instagramUrl: string | null;
+  /** Digits with country code: for messages with pre-filled text. */
+  whatsappNumber: string;
   whatsappUrl: string;
   nav: NavItem[];
   footerGroups: FooterGroup[];
@@ -85,6 +87,8 @@ export const getSite = cache(async (): Promise<Site> => {
     getSiteSettings(),
     getCategoryTree(),
   ]);
+  const whatsappNumber =
+    settings?.whatsappNumber ?? env.NEXT_PUBLIC_WHATSAPP_NUMBER;
   return {
     tagline: settings?.tagline ?? siteConfig.tagline,
     deliveryNote: settings?.deliveryNote ?? siteConfig.deliveryNote,
@@ -97,9 +101,8 @@ export const getSite = cache(async (): Promise<Site> => {
         }
       : null,
     instagramUrl: settings?.instagramUrl ?? null,
-    whatsappUrl: buildWhatsAppUrl(
-      settings?.whatsappNumber ?? env.NEXT_PUBLIC_WHATSAPP_NUMBER,
-    ),
+    whatsappNumber,
+    whatsappUrl: buildWhatsAppUrl(whatsappNumber),
     nav: buildNav(settings?.navLinks ?? FALLBACK_NAV, tree),
     footerGroups: buildFooterGroups(settings?.footerLinkGroups ?? []),
     defaultSeo: settings?.defaultSeo ?? null,

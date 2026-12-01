@@ -66,8 +66,7 @@ function paragraphs(...texts: string[]): RichTextDocument {
 
 // --- Images ------------------------------------------------------------
 
-const PORTRAIT = { width: 1200, height: 1500 }; // 4:5, product and story photos
-const WIDE = { width: 1600, height: 1000 }; // hero
+const PORTRAIT = { width: 1200, height: 1500 }; // 4:5: product, story and hero photos
 const BANNER = { width: 1600, height: 900 }; // collection header
 const SHARE = { width: 1200, height: 630 }; // link previews
 
@@ -429,6 +428,22 @@ export function seedContent(whatsappNumber: string): {
     });
   }
 
+  // Sections gained "tone" (and the WhatsApp one "prefillMessage") in
+  // migration 0004: backfilled onto sections seeded before it.
+  const section = (
+    id: string,
+    contentType: string,
+    fields: SeedEntry["fields"],
+  ) =>
+    add(
+      id,
+      contentType,
+      fields,
+      contentType === CONTENT_TYPE.sectionWhatsAppCallout
+        ? ["tone", "prefillMessage"]
+        : ["tone"],
+    );
+
   // Links and pages. Pages link to each other through Link entries.
   const link = (
     id: string,
@@ -445,22 +460,27 @@ export function seedContent(whatsappNumber: string): {
   const storyPageId = "seed-page-our-story";
   const contactPageId = "seed-page-contact";
 
-  const whatsAppCallout = add(
+  const whatsAppCallout = section(
     "seed-section-whatsapp",
     CONTENT_TYPE.sectionWhatsAppCallout,
     {
+      tone: "maroon",
       heading: "Order on WhatsApp",
       body: "Tell us what you need and when. We will reply, confirm the details and the delivery day.",
       buttonLabel: "Message us on WhatsApp",
+      prefillMessage: "Hello Ruhi, I would like to ask about an order.",
     },
   );
 
+  // Tones alternate for a calm rhythm: the hero and the products share
+  // one cream opening, then blush, cream, and the maroon close.
   const homeSections = [
-    add("seed-section-home-hero", CONTENT_TYPE.sectionHero, {
+    section("seed-section-home-hero", CONTENT_TYPE.sectionHero, {
+      tone: "cream",
       eyebrow: "Crafted with Soul",
       heading: "A thank you, made with care",
       body: "Chocolates, cashews and flowers, packed by hand in Kerala. For the people who made the day.",
-      image: asset(image("hero-home", "A thank you, made with care", WIDE)),
+      image: asset(image("hero-home", "A thank you, made with care", PORTRAIT)),
       ctas: [
         ref(
           link("home-thank-you", "See the thank-you collection", {
@@ -470,18 +490,25 @@ export function seedContent(whatsappNumber: string): {
         ref(link("home-our-story", "Our story", { internal: storyPageId })),
       ],
     }),
-    add("seed-section-home-featured", CONTENT_TYPE.sectionProductGrid, {
+    section("seed-section-home-featured", CONTENT_TYPE.sectionProductGrid, {
+      tone: "cream",
       eyebrow: "Made with care",
       heading: "Ready to send",
       source: "featured",
       limit: 4,
     }),
-    add("seed-section-home-collections", CONTENT_TYPE.sectionCollectionGrid, {
-      eyebrow: "Collections",
-      heading: "For every kind of thank you",
-      collections: collections.map((c) => ref(collectionId(c.slug))),
-    }),
-    add("seed-section-home-story", CONTENT_TYPE.sectionStory, {
+    section(
+      "seed-section-home-collections",
+      CONTENT_TYPE.sectionCollectionGrid,
+      {
+        tone: "blush",
+        eyebrow: "Collections",
+        heading: "For every kind of thank you",
+        collections: collections.map((c) => ref(collectionId(c.slug))),
+      },
+    ),
+    section("seed-section-home-story", CONTENT_TYPE.sectionStory, {
+      tone: "cream",
       eyebrow: "Our story",
       heading: "Ruhi means “of the soul”",
       body: [
@@ -512,13 +539,17 @@ export function seedContent(whatsappNumber: string): {
     title: "Our Story",
     slug: "our-story",
     sections: [
-      add("seed-section-story-hero", CONTENT_TYPE.sectionHero, {
+      section("seed-section-story-hero", CONTENT_TYPE.sectionHero, {
+        tone: "cream",
         eyebrow: "Our story",
         heading: "Made with care, for you",
         body: "Ruhi is a small studio in Kerala. We make thoughtful things for the moments that matter.",
-        image: asset(image("hero-our-story", "Made with care, for you", WIDE)),
+        image: asset(
+          image("hero-our-story", "Made with care, for you", PORTRAIT),
+        ),
       }),
-      add("seed-section-story-making", CONTENT_TYPE.sectionStory, {
+      section("seed-section-story-making", CONTENT_TYPE.sectionStory, {
+        tone: "blush",
         eyebrow: "How we work",
         heading: "Filled and tied by hand",
         body: [
@@ -545,13 +576,15 @@ export function seedContent(whatsappNumber: string): {
     title: "Contact",
     slug: "contact",
     sections: [
-      add(
+      section(
         "seed-section-contact-whatsapp",
         CONTENT_TYPE.sectionWhatsAppCallout,
         {
+          tone: "maroon",
           heading: "Talk to us",
           body: "WhatsApp is the quickest way to reach us. We deliver across Kochi and Thrissur.",
           buttonLabel: "Message us on WhatsApp",
+          prefillMessage: "Hello Ruhi, I would like to ask about an order.",
         },
       ),
     ].map(ref),

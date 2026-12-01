@@ -206,12 +206,40 @@ describe("seed content through the site's mappers", () => {
 
   it("backfills only fields that later migrations added", () => {
     const withBackfill = entries.filter((e) => e.backfill);
-    expect(withBackfill.map((e) => [e.contentType, e.backfill])).toEqual([
-      ["siteSettings", ["footerLinkGroups"]],
-    ]);
-    const migrated = contentModel().get("siteSettings")?.fields;
-    for (const field of withBackfill.flatMap((e) => e.backfill ?? [])) {
-      expect(migrated?.has(field), field).toBe(true);
+    const byType = new Map(
+      withBackfill.map((e) => [e.contentType, e.backfill]),
+    );
+    expect(Object.fromEntries(byType)).toEqual({
+      siteSettings: ["footerLinkGroups"],
+      sectionHero: ["tone"],
+      sectionProductGrid: ["tone"],
+      sectionCollectionGrid: ["tone"],
+      sectionStory: ["tone"],
+      sectionWhatsAppCallout: ["tone", "prefillMessage"],
+    });
+    // Every seeded section names its tone, so backfills fill something.
+    for (const entry of entries.filter((e) => e.id.startsWith("seed-section")))
+      expect(entry.fields.tone, entry.id).toBeDefined();
+    for (const entry of withBackfill) {
+      const migrated = contentModel().get(entry.contentType)?.fields;
+      for (const field of entry.backfill ?? []) {
+        expect(migrated?.has(field), `${entry.id}.${field}`).toBe(true);
+      }
     }
+  });
+
+  it("gives the home page a calm rhythm and no testimonials", () => {
+    const pages = response("page");
+    const home = pages.items.find((p) => p.fields.slug === "home");
+    if (!home) throw new Error("no home page");
+    const page = mapPage(home, createMapContext(pages, categories));
+    expect(page?.sections.map((s) => s.tone)).toEqual([
+      "cream",
+      "cream",
+      "blush",
+      "cream",
+      "maroon",
+    ]);
+    expect(entries.some((e) => e.contentType === "testimonial")).toBe(false);
   });
 });
