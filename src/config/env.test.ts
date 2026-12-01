@@ -76,6 +76,17 @@ describe("parseEnv", () => {
     );
   });
 
+  it("reads Contentful by default and allows fixtures outside production", () => {
+    expect(parseEnv(valid).CMS_SOURCE).toBe("contentful");
+    expect(
+      parseEnv({ ...valid, CMS_SOURCE: "fixtures", VERCEL_ENV: "preview" })
+        .CMS_SOURCE,
+    ).toBe("fixtures");
+    expect(() =>
+      parseEnv({ ...valid, CMS_SOURCE: "fixtures", VERCEL_ENV: "production" }),
+    ).toThrow(/CMS_SOURCE/);
+  });
+
   it("rejects a missing or malformed site URL", () => {
     expect(() =>
       parseEnv({ ...valid, NEXT_PUBLIC_SITE_URL: undefined }),

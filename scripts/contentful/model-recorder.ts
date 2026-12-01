@@ -2,6 +2,7 @@ import type Migration from "contentful-migration";
 import type { IFieldOptions } from "contentful-migration";
 import catalogue from "./migrations/0001-catalogue.ts";
 import pages from "./migrations/0002-pages.ts";
+import siteLinks from "./migrations/0003-site-links.ts";
 
 /** Test helper: run migrations against a recorder instead of a space. */
 
@@ -15,6 +16,23 @@ export type RecordedType = {
 
 export function recordModel(...migrations: ((m: Migration) => void)[]) {
   const types = new Map<string, RecordedType>();
+  const api = (type: RecordedType) => ({
+    createField(fieldId: string, options: IFieldOptions) {
+      if (type.fields.has(fieldId)) throw new Error(`${fieldId} created twice`);
+      type.fields.set(fieldId, options);
+    },
+    displayField(fieldId: string) {
+      type.displayField = fieldId;
+    },
+    changeFieldControl(
+      fieldId: string,
+      _ns: string,
+      _widget: string,
+      settings?: { helpText?: string },
+    ) {
+      type.help.set(fieldId, settings?.helpText);
+    },
+  });
   const migration = {
     createContentType(id: string, options?: { displayField?: string }) {
       if (types.has(id)) throw new Error(`${id} created twice`);
@@ -25,22 +43,12 @@ export function recordModel(...migrations: ((m: Migration) => void)[]) {
         displayField: options?.displayField,
       };
       types.set(id, type);
-      return {
-        createField(fieldId: string, options: IFieldOptions) {
-          type.fields.set(fieldId, options);
-        },
-        displayField(fieldId: string) {
-          type.displayField = fieldId;
-        },
-        changeFieldControl(
-          fieldId: string,
-          _ns: string,
-          _widget: string,
-          settings?: { helpText?: string },
-        ) {
-          type.help.set(fieldId, settings?.helpText);
-        },
-      };
+      return api(type);
+    },
+    editContentType(id: string) {
+      const type = types.get(id);
+      if (!type) throw new Error(`${id} edited before it was created`);
+      return api(type);
     },
   } as unknown as Migration;
   migrations.forEach((run) => run(migration));
@@ -48,4 +56,4 @@ export function recordModel(...migrations: ((m: Migration) => void)[]) {
 }
 
 /** The full content model, as all migrations define it. */
-export const contentModel = () => recordModel(catalogue, pages);
+export const contentModel = () => recordModel(catalogue, pages, siteLinks);

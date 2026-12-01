@@ -4,7 +4,6 @@ import {
   SLUG_PATTERN,
   WHATSAPP_NUMBER_PATTERN,
 } from "@/config/patterns";
-import { routes } from "@/lib/routes";
 import type {
   Category,
   CategoryNode,
@@ -14,6 +13,8 @@ import type {
   CollectionSummary,
   Image,
   Link,
+  LinkGroup,
+  LinkTarget,
   Page,
   Product,
   ProductVariant,
@@ -197,41 +198,61 @@ const linkFields = z
 
 const slugFields = z.object({ slug });
 
-/** Site path for an internal link target, or null if it can't be linked. */
-function hrefFor(target: RawEntry, ctx: MapContext): string | null {
+/** What an internal link entry points at, or null if it can't be linked. */
+function targetOf(target: RawEntry, ctx: MapContext): LinkTarget | null {
   if (isType(target, CONTENT_TYPE.category)) {
     const category = ctx.categoryById.get(target.sys.id);
-    return category ? routes.category(category.path) : null;
+    return category ? { kind: "category", path: [...category.path] } : null;
   }
   const parsed = slugFields.safeParse(target.fields);
   if (!parsed.success) return null;
-  if (isType(target, CONTENT_TYPE.page)) return routes.page(parsed.data.slug);
+  if (isType(target, CONTENT_TYPE.page)) {
+    return { kind: "page", slug: parsed.data.slug };
+  }
   if (isType(target, CONTENT_TYPE.collection)) {
-    return routes.collection(parsed.data.slug);
+    return { kind: "collection", slug: parsed.data.slug };
   }
   return null;
 }
 
 export function mapLink(entry: RawEntry, ctx: MapContext): Link | null {
+  if (!isType(entry, CONTENT_TYPE.link)) return null;
   const fields = parseFields(linkFields, entry, "link");
   if (!fields) return null;
   if (fields.url) {
-    return {
-      label: fields.label,
-      href: fields.url,
-      external: !fields.url.startsWith("/"),
-    };
+    return { label: fields.label, target: { kind: "url", url: fields.url } };
   }
-  const target = ctx.resolve.entry(fields.internal);
-  const href = target && hrefFor(target, ctx);
-  if (!href) {
+  const linked = ctx.resolve.entry(fields.internal);
+  const target = linked && targetOf(linked, ctx);
+  if (!target) {
     // Usually the target is still a draft; the link appears once it is published.
     cmsLog.warn(
       `Link "${fields.label}" points to something not published yet; left out.`,
     );
     return null;
   }
-  return { label: fields.label, href, external: false };
+  return { label: fields.label, target };
+}
+
+function resolveLink(link: unknown, ctx: MapContext): Link | null {
+  const entry = ctx.resolve.entry(link);
+  return entry ? mapLink(entry, ctx) : null;
+}
+
+const linkGroupFields = z.object({
+  title: text,
+  links: z.array(linkSchema).optional(),
+});
+
+/** A titled group of links. Unresolvable links are dropped; the group may end up empty. */
+export function mapLinkGroup(
+  entry: RawEntry,
+  ctx: MapContext,
+): LinkGroup | null {
+  if (!isType(entry, CONTENT_TYPE.linkGroup)) return null;
+  const fields = parseFields(linkGroupFields, entry, "link group");
+  if (!fields) return null;
+  return { title: fields.title, links: mapLinks(fields.links, ctx, mapLink) };
 }
 
 // ---------------------------------------------------------------------------
@@ -745,8 +766,10 @@ const siteSettingsFields = z.object({
     ),
   deliveryNote: text,
   announcement: optionalText,
+  announcementLink: linkSchema.optional(),
   instagramUrl: z.url().optional(),
   navLinks: z.array(linkSchema).optional(),
+  footerLinkGroups: z.array(linkSchema).optional(),
   defaultSeo: linkSchema,
 });
 
@@ -771,8 +794,12 @@ export function mapSiteSettings(
     whatsappNumber: fields.whatsappNumber,
     deliveryNote: fields.deliveryNote,
     announcement: fields.announcement,
+    announcementLink: fields.announcement
+      ? resolveLink(fields.announcementLink, ctx)
+      : null,
     instagramUrl: fields.instagramUrl ?? null,
     navLinks: mapLinks(fields.navLinks, ctx, mapLink),
+    footerLinkGroups: mapLinks(fields.footerLinkGroups, ctx, mapLinkGroup),
     defaultSeo,
   };
 }
@@ -785,6 +812,7 @@ export function mapSiteSettings(
 export const FIELD_SCHEMAS = {
   [CONTENT_TYPE.seo]: seoFields,
   [CONTENT_TYPE.link]: linkFields,
+  [CONTENT_TYPE.linkGroup]: linkGroupFields,
   [CONTENT_TYPE.category]: categoryFields,
   [CONTENT_TYPE.product]: productFields,
   [CONTENT_TYPE.productVariant]: variantFields,

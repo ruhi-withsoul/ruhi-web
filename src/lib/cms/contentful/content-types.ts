@@ -6,6 +6,7 @@
 export const CONTENT_TYPE = {
   siteSettings: "siteSettings",
   link: "link",
+  linkGroup: "linkGroup",
   seo: "seo",
   category: "category",
   product: "product",

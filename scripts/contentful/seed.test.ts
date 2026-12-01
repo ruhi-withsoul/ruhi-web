@@ -10,6 +10,8 @@ import {
 } from "../../src/lib/cms/contentful/mappers.ts";
 import { entryCollectionSchema } from "../../src/lib/cms/contentful/raw.ts";
 import { contentModel } from "./model-recorder.ts";
+import { resolveLink } from "../../src/lib/routes.ts";
+import { seedAsCda } from "./seed/cda.ts";
 import { seedContent, type FieldValue } from "./seed/content.ts";
 
 const { assets, entries } = seedContent("919812345678");
@@ -111,41 +113,7 @@ describe("seed content", () => {
 });
 
 describe("seed content through the site's mappers", () => {
-  // Shape the seed like a CDA response: flat fields, links in includes.
-  const toLink = (value: FieldValue): unknown => {
-    if (Array.isArray(value)) return value.map(toLink);
-    if (typeof value === "object" && "ref" in value) {
-      return { sys: { type: "Link", linkType: "Entry", id: value.ref } };
-    }
-    if (typeof value === "object" && "asset" in value) {
-      return { sys: { type: "Link", linkType: "Asset", id: value.asset } };
-    }
-    return value;
-  };
-  const cdaEntries = entries.map((e) => ({
-    sys: {
-      id: e.id,
-      type: "Entry",
-      contentType: { sys: { id: e.contentType } },
-    },
-    fields: Object.fromEntries(
-      Object.entries(e.fields).flatMap(([k, v]) =>
-        v === undefined ? [] : [[k, toLink(v)]],
-      ),
-    ),
-  }));
-  const cdaAssets = assets.map((a) => ({
-    sys: { id: a.id, type: "Asset" },
-    fields: {
-      title: a.title,
-      description: a.description,
-      file: {
-        url: `//images.ctfassets.net/space/${a.id}/hash/${a.id}.png`,
-        contentType: "image/png",
-        details: { image: { width: a.width, height: a.height } },
-      },
-    },
-  }));
+  const { entries: cdaEntries, assets: cdaAssets } = seedAsCda("919812345678");
   const response = (type: string) =>
     entryCollectionSchema.parse({
       total: 0,
@@ -202,17 +170,48 @@ describe("seed content through the site's mappers", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("maps site settings with the four nav links", () => {
+  it("maps site settings with the four nav links and three footer groups", () => {
     const settings = response("siteSettings");
     const [entry] = settings.items;
     if (!entry) throw new Error("no settings");
-    expect(
-      mapSiteSettings(entry, createMapContext(settings, categories))?.navLinks,
-    ).toEqual([
+    const mapped = mapSiteSettings(
+      entry,
+      createMapContext(settings, categories),
+    );
+    expect(mapped?.navLinks.map(resolveLink)).toEqual([
       { label: "Shop", href: "/shop", external: false },
       { label: "Collections", href: "/collections", external: false },
       { label: "Our Story", href: "/our-story", external: false },
       { label: "Contact", href: "/contact", external: false },
     ]);
+    expect(
+      mapped?.footerLinkGroups.map((g) => [
+        g.title,
+        g.links.map((l) => resolveLink(l).href),
+      ]),
+    ).toEqual([
+      [
+        "Shop",
+        [
+          "/shop/gifting/thank-you-pouches",
+          "/shop/gifting/gift-boxes",
+          "/shop/gifting/wedding-favours",
+        ],
+      ],
+      ["Ruhi", ["/our-story", "/contact"]],
+      ["Help", []],
+    ]);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("backfills only fields that later migrations added", () => {
+    const withBackfill = entries.filter((e) => e.backfill);
+    expect(withBackfill.map((e) => [e.contentType, e.backfill])).toEqual([
+      ["siteSettings", ["footerLinkGroups"]],
+    ]);
+    const migrated = contentModel().get("siteSettings")?.fields;
+    for (const field of withBackfill.flatMap((e) => e.backfill ?? [])) {
+      expect(migrated?.has(field), field).toBe(true);
+    }
   });
 });

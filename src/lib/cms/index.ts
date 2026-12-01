@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import { routes } from "@/lib/routes";
 import { getClient, previewClient, type EntryQuery } from "./contentful/client";
 import { CONTENT_TYPE } from "./contentful/content-types";
@@ -65,11 +66,7 @@ async function getCategories(): Promise<Category[]> {
   return mapCategories(response);
 }
 
-/**
- * Site-wide settings: tagline, WhatsApp number, delivery note, navigation
- * and default SEO. Null if the settings entry is missing or invalid (logged).
- */
-export async function getSiteSettings(): Promise<SiteSettings | null> {
+async function loadSiteSettings(): Promise<SiteSettings | null> {
   "use cache";
   // Nav links can point at pages, categories and collections.
   cacheTag(TAG.all, TAG.siteSettings, TAG.page, TAG.category, TAG.collection);
@@ -87,6 +84,14 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
   if (!entry) return null;
   return mapSiteSettings(entry, createMapContext(response, categories));
 }
+
+/**
+ * Site-wide settings: tagline, WhatsApp number, delivery note, navigation,
+ * footer links and default SEO. Null if the settings entry is missing or
+ * invalid (logged). Deduplicated per request (layout, metadata and
+ * not-found all ask) on top of the 'use cache' entry.
+ */
+export const getSiteSettings = cache(loadSiteSettings);
 
 /**
  * A page by slug ("home" is the page served at "/"), with its sections in
@@ -225,6 +230,15 @@ export async function getCategoryBySlug(
   return categories.find((c) => c.slug === slug) ?? null;
 }
 
+/** One category by its full path, e.g. ["gifting", "gift-boxes"], or null. */
+export async function getCategoryByPath(
+  path: readonly string[],
+): Promise<Category | null> {
+  const key = path.join("/");
+  const categories = await getCategories();
+  return categories.find((c) => c.path.join("/") === key) ?? null;
+}
+
 /** A collection with its products in the editor's order, or null. */
 export async function getCollectionBySlug(
   slug: string,
@@ -281,6 +295,14 @@ export async function getAllProductSlugs(): Promise<string[]> {
 export async function getAllCategoryPaths(): Promise<string[][]> {
   const categories = await getCategories();
   return categories.map((c) => c.path);
+}
+
+/** Slugs of every published page, including "home". */
+export async function getAllPageSlugs(): Promise<string[]> {
+  "use cache";
+  cacheTag(TAG.all, TAG.page);
+  cacheLife(CACHE_PROFILE);
+  return slugsOf(CONTENT_TYPE.page);
 }
 
 /** Slugs of every published collection. */
