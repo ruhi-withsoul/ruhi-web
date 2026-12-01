@@ -9,11 +9,16 @@ export default defineConfig({
   test: {
     // lib/ logic only for now; use jsdom per-file once component tests arrive.
     environment: "node",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     // Placeholders so modules that import @/config/env load under test.
     env: {
       NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
       NEXT_PUBLIC_WHATSAPP_NUMBER: "910000000000",
+      CONTENTFUL_SPACE_ID: "test-space",
+      CONTENTFUL_ACCESS_TOKEN: "test-delivery-token",
+      CONTENTFUL_PREVIEW_TOKEN: "test-preview-token",
+      CONTENTFUL_REVALIDATE_SECRET: "test-revalidate-secret",
+      CONTENTFUL_PREVIEW_SECRET: "test-preview-secret-0",
     },
   },
 });
