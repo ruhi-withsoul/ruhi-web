@@ -44,6 +44,7 @@ pnpm dev                    # http://localhost:3000
 | `pnpm typecheck`    | Generate Next.js route types, then `tsc --noEmit` |
 | `pnpm test`         | Run Vitest once                                   |
 | `pnpm test:watch`   | Run Vitest in watch mode                          |
+| `pnpm test:e2e`     | Playwright smoke tests against `next start`       |
 | `pnpm format`       | Format all files with Prettier                    |
 | `pnpm format:check` | Check formatting without writing (used in CI)     |
 | `pnpm check:brand`  | Fail on hex colours, shadows or gradients in src/ |
@@ -67,6 +68,7 @@ fails with a clear message if a required one is missing or malformed. See
 | `CONTENTFUL_REVALIDATE_SECRET` | Yes      | Webhook secret, 16+ characters (server-only)               |
 | `CONTENTFUL_PREVIEW_SECRET`    | Yes      | Secret in Contentful's preview URLs, 16+ characters        |
 | `CONTENTFUL_MANAGEMENT_TOKEN`  | Scripts  | Local only, for `cms:*` scripts. Never set it in Vercel    |
+| `CMS_SOURCE`                   | No       | `fixtures` serves the seed content from memory: CI and e2e |
 
 Never commit `.env.local`. Production secrets are set in Vercel project settings only.
 
@@ -79,7 +81,20 @@ Never commit `.env.local`. Production secrets are set in Vercel project settings
   `refactor:`, `docs:`, `ci:`.
 - Before every commit, run `pnpm lint && pnpm typecheck && pnpm test`.
 - CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
-  typecheck, tests and a build on every PR and on pushes to `main`.
+  typecheck, tests, a build and the Playwright smoke tests on every PR and on pushes to `main`.
+
+### End-to-end tests
+
+Playwright runs against the production build at 375px and 1280px. With
+`CMS_SOURCE=fixtures` the site reads the seed content
+([scripts/contentful/seed](./scripts/contentful/seed)) from memory instead of Contentful, so
+the tests need no network or API quota (env validation refuses it in production):
+
+```sh
+pnpm exec playwright install chromium   # once
+CMS_SOURCE=fixtures pnpm build
+pnpm test:e2e
+```
 
 ## Content (Contentful)
 
@@ -105,7 +120,9 @@ pnpm cms:seed                # create starter content in an empty space
   re-runs only apply new files. To change the model, add a new `NNNN-name.ts`; never edit
   one that has run.
 - `cms:seed` is safe to re-run: every entry has a fixed ID, and anything that already exists
-  is left untouched. Images are generated placeholders (blush, gold lotus, "PLACEHOLDER").
+  is left untouched, except fields a later migration added (`backfill` in
+  [seed/content.ts](./scripts/contentful/seed/content.ts)), which are filled in while still
+  empty. An entry with unpublished edits gets the field but stays a draft. Images are generated placeholders (blush, gold lotus, "PLACEHOLDER").
   Replace them with real photos in Contentful, and write a Description on each image: it is
   the alt text.
 
