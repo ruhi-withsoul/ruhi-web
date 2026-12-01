@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoon } from "@/components/layout/coming-soon";
-import { getAllCategoryPaths, getCategoryByPath } from "@/lib/cms";
+import { Breadcrumbs } from "@/components/shop/breadcrumbs";
+import { CategoryPills } from "@/components/shop/category-pills";
+import { ListingHeader } from "@/components/shop/listing-header";
+import { SortedProducts } from "@/components/shop/sorted-products";
+import { Container } from "@/components/ui/container";
+import { Section } from "@/components/ui/section";
+import {
+  getAllCategoryPaths,
+  getCategoryByPath,
+  getCategoryTrail,
+  getCategoryTree,
+} from "@/lib/cms";
+import { shopCrumbs } from "@/lib/breadcrumbs";
+import { entityMetadata } from "@/lib/metadata";
+import { routes } from "@/lib/routes";
+import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
 
 /**
- * Unlisted slugs (new in the CMS since the build) wait for the full render
+ * Unlisted paths (new in the CMS since the build) wait for the full render
  * instead of getting the App Shell first, so notFound() sends a real 404.
  * Every read here is 'use cache', so the page stays static.
  */
@@ -23,22 +37,56 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/shop/[...path]">): Promise<Metadata> {
-  const category = await getCategoryByPath((await params).path);
-  return category ? { title: category.name } : {};
+  const [category, site] = await Promise.all([
+    getCategoryByPath((await params).path),
+    getSite(),
+  ]);
+  if (!category) return {};
+  return entityMetadata(
+    {
+      name: category.name,
+      description: category.description,
+      image: category.image,
+      seo: null,
+      path: routes.category(category.path),
+    },
+    site.defaultSeo,
+  );
 }
 
+/** One category, with every product in it and in the categories below it. */
 export default async function CategoryPage({
   params,
 }: PageProps<"/shop/[...path]">) {
-  const category = await getCategoryByPath((await params).path);
-  if (!category) notFound();
+  const { path } = await params;
+  const [category, trail, tree, site] = await Promise.all([
+    getCategoryByPath(path),
+    getCategoryTrail(path),
+    getCategoryTree(),
+    getSite(),
+  ]);
+  if (!category || !trail) notFound();
+
   return (
-    <ComingSoon
-      eyebrow={category.parent?.name ?? "Shop"}
-      heading={category.name}
-    >
-      {category.description && <p>{category.description}</p>}
-      <p>We are making this page with care. It will be ready soon.</p>
-    </ComingSoon>
+    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
+      <Container>
+        <ListingHeader
+          before={<Breadcrumbs crumbs={shopCrumbs(trail)} />}
+          eyebrow={category.parent?.name ?? "Shop"}
+          heading={category.name}
+          description={category.description}
+          image={category.image}
+        />
+        <CategoryPills
+          tree={tree}
+          currentPath={category.path}
+          className="mt-8"
+        />
+        <SortedProducts
+          query={{ categoryPath: category.path, includeDescendants: true }}
+          whatsappNumber={site.whatsappNumber}
+        />
+      </Container>
+    </Section>
   );
 }

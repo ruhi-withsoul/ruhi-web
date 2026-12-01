@@ -22,6 +22,9 @@ export const rawEntrySchema = z.object({
     id: z.string(),
     type: z.literal("Entry"),
     contentType: z.object({ sys: z.object({ id: z.string() }) }),
+    // ISO 8601. The CDA always sends them; hand-built test entries may not.
+    createdAt: z.string().optional(),
+    updatedAt: z.string().optional(),
   }),
   fields: fieldsSchema,
 });

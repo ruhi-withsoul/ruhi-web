@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { logoAssets } from "@/config/brand-assets";
 import { siteConfig } from "@/config/site";
-import type { Image, Seo } from "@/lib/cms";
+import { absoluteUrl } from "@/lib/absolute-url";
+import type { Image, Product, Seo } from "@/lib/cms";
+import { priceSummary } from "@/lib/product-display";
 
 type PageSeo = {
   title: string;
@@ -83,4 +85,117 @@ export function organizationJsonLd({
     slogan: siteConfig.tagline,
     ...(instagramUrl && { sameAs: [instagramUrl] }),
   };
+}
+
+/** schema.org BreadcrumbList. Each crumb's href becomes an absolute URL. */
+export function breadcrumbJsonLd(
+  crumbs: readonly { name: string; href: string }[],
+  siteUrl: string = siteConfig.url,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.href, siteUrl),
+    })),
+  };
+}
+
+const AVAILABILITY: Record<Product["availability"], string> = {
+  inStock: "https://schema.org/InStock",
+  madeToOrder: "https://schema.org/MadeToOrder",
+  soldOut: "https://schema.org/OutOfStock",
+};
+
+/** Paise → "1250.00", the form schema.org prices take. */
+const schemaPrice = (paise: number) => (paise / 100).toFixed(2);
+
+/**
+ * schema.org Product with an Offer (or an AggregateOffer when options cost
+ * different amounts). No offer for price on request: there is no price
+ * to state. `url` is the canonical path.
+ */
+export function productJsonLd(
+  product: Product,
+  url: string,
+  siteUrl: string = siteConfig.url,
+) {
+  const pageUrl = absoluteUrl(url, siteUrl);
+  const summary = priceSummary(product);
+  const common = {
+    priceCurrency: siteConfig.currency,
+    availability: AVAILABILITY[product.availability],
+    url: pageUrl,
+  };
+
+  let offers: object | undefined;
+  if (summary.kind === "single") {
+    offers = {
+      "@type": "Offer",
+      price: schemaPrice(summary.amount),
+      ...common,
+    };
+  } else if (summary.kind === "from") {
+    const prices = product.variants.map((v) => v.price ?? product.price ?? 0);
+    offers = {
+      "@type": "AggregateOffer",
+      lowPrice: schemaPrice(Math.min(...prices)),
+      highPrice: schemaPrice(Math.max(...prices)),
+      offerCount: prices.length,
+      ...common,
+    };
+  }
+
+  const description = product.seo?.description ?? product.shortDescription;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    url: pageUrl,
+    image: product.images.map((image) => absoluteUrl(image.url, siteUrl)),
+    ...(description && { description }),
+    brand: { "@type": "Brand", name: siteConfig.name },
+    category: product.category.name,
+    ...(offers && { offers }),
+  };
+}
+
+type EntityMetadataInput = {
+  /** Fallback title: the product, category or collection name. */
+  name: string;
+  description: string | null;
+  /** Fallback share image, e.g. a product's first photo. */
+  image: Image | null;
+  /** The entry's own SEO, which wins field by field. */
+  seo: Seo | null;
+  /** Canonical path. */
+  path: string;
+};
+
+/**
+ * Metadata for a product, category or collection page: its SEO entry
+ * first, then its own name, line and image, then the site default. A CMS
+ * SEO title is used whole (editors write "… · Ruhi" themselves); a plain
+ * name goes through the layout's "%s · Ruhi" template.
+ */
+export function entityMetadata(
+  { name, description, image, seo, path }: EntityMetadataInput,
+  fallback: Seo | null,
+): Metadata {
+  const resolved = resolveSeo(
+    {
+      title: seo?.title ?? name,
+      description: seo?.description ?? description,
+      ogImage: seo?.ogImage ?? image,
+      noindex: seo?.noindex ?? false,
+    },
+    fallback,
+  );
+  const metadata = seoMetadata(resolved, path);
+  return seo?.title
+    ? { ...metadata, title: { absolute: seo.title } }
+    : metadata;
 }

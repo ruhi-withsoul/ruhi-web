@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWhatsAppUrl } from "./whatsapp";
+import { buildWhatsAppUrl } from "./url";
 
 const NUMBER = "919812345678";
 

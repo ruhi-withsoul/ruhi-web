@@ -54,12 +54,76 @@ export function productNotes({
   const notes: string[] = [];
   if (availability === "soldOut") notes.push("Sold out");
   if (availability === "madeToOrder") {
-    notes.push(
-      leadTimeDays
-        ? `Made to order · ready in ${days(leadTimeDays)}`
-        : "Made to order",
-    );
+    const note = leadTimeNote({ availability, leadTimeDays });
+    if (note) notes.push(note);
   }
   if (minOrderQty > 1) notes.push(`Min. ${minOrderQty}`);
   return notes;
+}
+
+type VariantProduct = PricedProduct;
+type Variant = Product["variants"][number];
+
+/**
+ * The price fields for one chosen option, shaped for <Price>: the option's
+ * own price (or the product's), no "From". The "was" price stays only
+ * when the option costs the product price; it belongs to that price.
+ */
+export function variantPricing(
+  product: VariantProduct,
+  variant: Variant | null,
+): VariantProduct {
+  if (!variant || product.priceOnRequest || product.price === null) {
+    return { ...product, variants: [] };
+  }
+  const price = variant.price ?? product.price;
+  return {
+    price,
+    compareAtPrice: price === product.price ? product.compareAtPrice : null,
+    priceOnRequest: false,
+    variants: [],
+  };
+}
+
+/** An option's `?variant=` value: its label as a slug ("200 g" → "200-g"). */
+export function variantParam(variant: Pick<Variant, "label">): string {
+  return variant.label
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The option a `?variant=` value names (by label slug, or by ID as a
+ * fallback), else the first option. Null when there are no options.
+ */
+export function selectVariant(
+  variants: readonly Variant[],
+  param: string | null | undefined,
+): Variant | null {
+  if (param) {
+    const match =
+      variants.find((v) => variantParam(v) === param) ??
+      variants.find((v) => v.id === param);
+    if (match) return match;
+  }
+  return variants[0] ?? null;
+}
+
+/**
+ * The lead time line on a product page: "Made to order · ready in 3 days",
+ * "Ready in 1 day", or null when there is nothing to say.
+ */
+export function leadTimeNote({
+  availability,
+  leadTimeDays,
+}: Pick<Product, "availability" | "leadTimeDays">): string | null {
+  if (availability === "soldOut") return null;
+  if (availability === "madeToOrder") {
+    return leadTimeDays
+      ? `Made to order · ready in ${days(leadTimeDays)}`
+      : "Made to order";
+  }
+  return leadTimeDays ? `Ready in ${days(leadTimeDays)}` : null;
 }

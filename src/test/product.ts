@@ -33,6 +33,8 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     featured: true,
     variants: [],
     seo: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
     ...overrides,
   };
 }

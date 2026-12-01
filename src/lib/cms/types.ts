@@ -86,6 +86,8 @@ export type Category = CategorySummary & {
   image: Image | null;
   /** Sort order among siblings (lower first). */
   order: number;
+  /** ISO 8601, when last published. Null if the CMS didn't say. */
+  updatedAt: string | null;
 };
 
 export type CategoryNode = Category & { children: CategoryNode[] };
@@ -130,6 +132,10 @@ export type Product = {
   featured: boolean;
   variants: ProductVariant[];
   seo: Seo | null;
+  /** ISO 8601, first published. Drives "newest". Null if the CMS didn't say. */
+  createdAt: string | null;
+  /** ISO 8601, last published (sitemap). Null if the CMS didn't say. */
+  updatedAt: string | null;
 };
 
 export type Collection = CollectionSummary & {
@@ -259,14 +265,44 @@ export type SiteSettings = {
 // ---------------------------------------------------------------------------
 // Queries
 
+export const PRODUCT_SORTS = [
+  "featured",
+  "price-asc",
+  "price-desc",
+  "newest",
+] as const;
+
+/**
+ * - `featured`   featured first, then by name
+ * - `price-*`    by the lowest price you can pay; price on request always last
+ * - `newest`     most recently added first
+ */
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
 export type ProductQuery = {
-  /** Only products in this category… */
+  /** Only products in the category at this full path… */
+  categoryPath?: readonly string[];
+  /** …or with this slug (prefer the path: slugs may repeat across branches)… */
   categorySlug?: string;
   /** …or in any category below it too. */
   includeDescendants?: boolean;
-  /** Only products in this collection, in the collection's order. */
+  /**
+   * Only products in this collection. Without `sort` they keep the
+   * collection's order; with it, they are sorted like any other list.
+   */
   collectionSlug?: string;
   /** Only products marked featured. */
   featured?: boolean;
+  /** Defaults to "featured" (or the collection's order, see above). */
+  sort?: ProductSort;
+  /** Items to skip after sorting, for paging. */
+  skip?: number;
   limit?: number;
+};
+
+/** One page of a product listing. */
+export type ProductList = {
+  items: Product[];
+  /** Every match before skip/limit, so a page can tell if there is more. */
+  total: number;
 };

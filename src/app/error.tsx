@@ -5,7 +5,7 @@ import { PageMessage } from "@/components/layout/page-message";
 import { Button } from "@/components/ui/button";
 import { env } from "@/config/env";
 import { routes } from "@/lib/routes";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 
 /**
  * Shown when a page fails to render (header and footer stay). Client-side,
