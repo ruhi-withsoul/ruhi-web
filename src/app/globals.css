@@ -1,1 +1,193 @@
 @import "tailwindcss";
+
+/*
+ * Ruhi design tokens. The brand rules live in CLAUDE.md; this file is the
+ * only place colour values are written down (plus src/config/brand-assets.ts,
+ * which mirrors them for metadata and is checked against this file in tests).
+ */
+
+@theme {
+  /* Colours: wipe Tailwind's palette so only brand tokens exist.
+     transparent / current / inherit are built into the colour utilities
+     and keep working. */
+  --color-*: initial;
+  --color-maroon: #722132;
+  --color-gold: #cc9b60;
+  --color-cream: #fef7e7;
+  --color-blush: #f3dccb;
+  --color-plum: #4a1421;
+
+  /* Corners: one brand radius. rounded-full (pills) is built in. */
+  --radius-*: initial;
+  --radius-brand: 12px;
+
+  /* No shadows, ever. Removing the scale makes shadow-md etc. not exist. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* Fluid type scale, designed at 375px and capped around 1280px.
+     Body never drops below 18px: Cormorant Garamond runs small. */
+  --text-*: initial;
+  --text-display: clamp(2.75rem, 1.9rem + 3.6vw, 4.75rem);
+  --text-display--line-height: 1.05;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+  --text-h1--line-height: 1.1;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.625rem);
+  --text-h2--line-height: 1.15;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  --text-h3--line-height: 1.25;
+  --text-h4: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --text-h4--line-height: 1.3;
+  --text-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-body--line-height: 1.6;
+  --text-small: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+  --text-small--line-height: 1.5;
+  --text-label: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --text-label--line-height: 1.4;
+
+  --tracking-label: 0.2em;
+
+  /* Motion easing (ease-out). Mirrored in src/config/motion.ts. */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fonts come from next/font CSS variables set on <html> (src/app/fonts.ts). */
+@theme inline {
+  --font-*: initial;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --default-font-family: var(--font-body);
+}
+
+/*
+ * Section tones: the contrast rules in code. Components read these vars,
+ * never hard-coded colour pairs. src/components/ui/section-tones.test.ts
+ * parses these blocks and checks WCAG contrast for every pair.
+ *
+ *   --bg / --fg      ground and body text            (≥ 4.5:1)
+ *   --heading        headings                        (≥ 3:1, large text)
+ *   --accent-text    small accent text: eyebrows, pills (≥ 4.5:1)
+ *   --accent-large   large accent text only          (≥ 3:1)
+ *   --rule           hairlines and borders (decorative)
+ *   --btn-bg/--btn-fg  solid button                  (≥ 4.5:1)
+ *   --focus          focus ring                      (≥ 3:1 against --bg)
+ *
+ * Gold on maroon is 4.26:1, so on maroon gold is large-text only and small
+ * accent text falls back to cream. Gold is never text on cream or blush.
+ */
+@layer base {
+  /* Motion: 200–400ms. Use as duration-(--duration-fast). Mirrored in
+     src/config/motion.ts. */
+  :root {
+    --duration-fast: 200ms;
+    --duration-base: 300ms;
+    --duration-slow: 400ms;
+  }
+
+  :root,
+  [data-tone="cream"] {
+    --bg: var(--color-cream);
+    --fg: var(--color-plum);
+    --heading: var(--color-maroon);
+    --accent-text: var(--color-maroon);
+    --accent-large: var(--color-maroon);
+    --rule: var(--color-gold);
+    --btn-bg: var(--color-maroon);
+    --btn-fg: var(--color-cream);
+    --focus: var(--color-maroon);
+  }
+
+  [data-tone="blush"] {
+    --bg: var(--color-blush);
+    --fg: var(--color-plum);
+    --heading: var(--color-maroon);
+    --accent-text: var(--color-maroon);
+    --accent-large: var(--color-maroon);
+    --rule: var(--color-gold);
+    --btn-bg: var(--color-maroon);
+    --btn-fg: var(--color-cream);
+    --focus: var(--color-maroon);
+  }
+
+  [data-tone="maroon"] {
+    --bg: var(--color-maroon);
+    --fg: var(--color-cream);
+    --heading: var(--color-cream);
+    --accent-text: var(--color-cream);
+    --accent-large: var(--color-gold);
+    --rule: var(--color-gold);
+    --btn-bg: var(--color-cream);
+    --btn-fg: var(--color-maroon);
+    --focus: var(--color-gold);
+  }
+
+  [data-tone="plum"] {
+    --bg: var(--color-plum);
+    --fg: var(--color-cream);
+    --heading: var(--color-cream);
+    --accent-text: var(--color-gold);
+    --accent-large: var(--color-gold);
+    --rule: var(--color-gold);
+    --btn-bg: var(--color-cream);
+    --btn-fg: var(--color-maroon);
+    --focus: var(--color-gold);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-(--bg) font-body text-body font-medium text-(--fg) antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-bold text-balance text-(--heading);
+  }
+  h1 {
+    @apply text-h1;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  h3 {
+    @apply text-h3;
+  }
+  h4 {
+    @apply text-h4;
+  }
+
+  /* Visible focus everywhere: 2px ring, offset in the ground colour. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-maroon);
+    color: var(--color-cream);
+  }
+}
+
+/* Honour reduced motion globally. Reveal also opts out via [data-reveal]. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

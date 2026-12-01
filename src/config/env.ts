@@ -1,10 +1,9 @@
 import { z } from "zod";
 
 /** Treat `FOO=` (empty, as copied from .env.example) the same as unset. */
-const optionalString = z.preprocess(
-  (value) => (value === "" ? undefined : value),
-  z.string().optional(),
-);
+const blankAsUnset = (value: unknown) => (value === "" ? undefined : value);
+
+const optionalString = z.preprocess(blankAsUnset, z.string().optional());
 
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
@@ -22,10 +21,15 @@ const serverSchema = z.object({
   CONTENTFUL_ACCESS_TOKEN: optionalString,
   CONTENTFUL_PREVIEW_TOKEN: optionalString,
   CONTENTFUL_ENVIRONMENT: z.preprocess(
-    (value) => (value === "" ? undefined : value),
+    blankAsUnset,
     z.string().default("master"),
   ),
   CONTENTFUL_REVALIDATE_SECRET: optionalString,
+  // Set by Vercel; unset locally. Used to hide dev-only routes in production.
+  VERCEL_ENV: z.preprocess(
+    blankAsUnset,
+    z.enum(["production", "preview", "development"]).optional(),
+  ),
 });
 
 export const envSchema = publicSchema.extend(serverSchema.shape);
@@ -61,4 +65,5 @@ export const env: Env = parseEnv({
   CONTENTFUL_PREVIEW_TOKEN: process.env.CONTENTFUL_PREVIEW_TOKEN,
   CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
   CONTENTFUL_REVALIDATE_SECRET: process.env.CONTENTFUL_REVALIDATE_SECRET,
+  VERCEL_ENV: process.env.VERCEL_ENV,
 });
