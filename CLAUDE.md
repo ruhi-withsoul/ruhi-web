@@ -24,10 +24,20 @@ or tone, STOP and ask instead of improvising.
 | `plum` | `#4A1421` | Body text on light; dark grounds |
 
 - Gold TEXT only on maroon or plum. Never gold text on cream/blush (2.3:1 contrast).
+- On maroon, gold text is large only (headings, display; 4.26:1). Small labels, eyebrows and
+  pills on maroon are cream. On plum, small gold text is fine.
+- Pick colours through section tones (`<Section tone>` → `--fg`, `--heading`, `--accent-text`,
+  `--accent-large`, `--rule`, `--btn-*`, `--focus` in `globals.css`), not hand-picked pairs.
+  `section-tones.test.ts` checks every pair's WCAG contrast.
 - Body text: plum on cream. Headings: maroon on cream, cream on maroon.
 - Balance: ~60% cream/blush, ~30% maroon, ~10% gold.
 - No hex values in components. Use the Tailwind tokens only. No `black`, `white`, `gray-*`.
 - No shadows. No gradients. Corners ~12px (`rounded-brand`). Hairline (1px) gold rules.
+- Tailwind's defaults are removed in `globals.css`: the colour palette, font sizes, radii and
+  shadow scales. Only brand tokens exist (`text-body`, `text-h1`…, `rounded-brand`), so
+  `text-lg`, `rounded-md`, `shadow-*` or `bg-white` simply do not compile to anything.
+- Guardrail: `pnpm check:brand` (runs in CI) fails on hex colours outside `globals.css` and
+  `config/brand-assets.ts`, and on any shadow or gradient utility in `src/`.
 
 ### Type
 - Headings: **Playfair Display**, weight 700–800, maroon.
@@ -44,7 +54,9 @@ or tone, STOP and ask instead of improvising.
 | `ruhi-mark-badge{,-light}.svg` | Round badge. Seals, stamps, decorative marks |
 
 - maroon version on cream/blush; cream version on maroon/plum.
-- Clear space around the logo = height of the "u".
+- Clear space around the logo = height of the "u". Measured values, in each SVG's own units
+  (`config/brand-assets.ts`): full and word 115.3, mono 115.0, badge 79.9. Use
+  `<Logo clearSpace />` rather than hand padding.
 - Min width 120px on screen; below that use the monogram.
 - Never stretch, rotate, recolour, add effects, edit the SVG paths, or retype the name in a font.
 - Always render through the `<Logo variant tone />` component.
@@ -67,7 +79,8 @@ Navigation and headlines must not say "gift shop" or read as gifts-only
 - Modern, clean, minimal. Generous whitespace. Let product photos carry the page.
 - Motion: subtle fades/rises, 200–400ms, ease-out. No parallax, no autoplaying carousels,
   no scroll-jacking. Respect `prefers-reduced-motion` (disable non-essential motion).
-- Accessibility: WCAG 2.2 AA, semantic HTML, visible focus ring (maroon/gold), alt text from CMS.
+- Accessibility: WCAG 2.2 AA, semantic HTML, visible focus ring, alt text from CMS.
+  Focus ring is 2px maroon on cream/blush and 2px gold on maroon/plum (the tone's `--focus`).
 - Performance budget: LCP < 2.5s on 4G mobile, CLS < 0.1. Use `next/image` everywhere.
 
 ---
@@ -123,7 +136,7 @@ Key rules:
 ### Git
 - `main` is production (Vercel). Work on `feat/<phase>-<name>` branches, PR into main.
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
-- Before every commit: `pnpm lint && pnpm typecheck && pnpm test` must pass.
+- Before every commit: `pnpm lint && pnpm check:brand && pnpm typecheck && pnpm test` must pass.
 
 ---
 
