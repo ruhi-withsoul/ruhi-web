@@ -43,6 +43,20 @@ describe("content model migrations", () => {
     }
   });
 
+  it("only name a display field at creation if it is the first field", () => {
+    // contentful-migration publishes a type after its first field, so a
+    // display field named up front must already exist by then.
+    for (const [typeId, type] of model) {
+      const [first] = type.fields.keys();
+      if (type.displayFieldAtCreate)
+        expect(type.displayFieldAtCreate, typeId).toBe(first);
+      expect(
+        type.fields.has(type.displayField ?? ""),
+        `${typeId} display field`,
+      ).toBe(true);
+    }
+  });
+
   it("set defaults in the en-IN locale only", () => {
     for (const type of model.values()) {
       for (const options of type.fields.values()) {

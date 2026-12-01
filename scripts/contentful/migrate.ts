@@ -39,10 +39,17 @@ async function ensureLocale(client: PlainClientAPI): Promise<void> {
   }
   console.log(`Default locale: ${current.code} → ${LOCALE} (space is empty).`);
   if (dryRun) return;
-  await client.locale.update(
-    { localeId: current.sys.id },
-    { ...current, code: LOCALE, name: "English (India)" },
-  );
+  // Send only the writable fields: echoing back read-only ones such as
+  // internal_code fails validation. (The SDK reads sys.version for locking.)
+  const { sys, optional, contentDeliveryApi, contentManagementApi } = current;
+  await client.locale.update({ localeId: sys.id }, {
+    sys,
+    code: LOCALE,
+    name: "English (India)",
+    optional,
+    contentDeliveryApi,
+    contentManagementApi,
+  } as typeof current);
 }
 
 /** Create the tracker content type if this is the first run. */

@@ -68,7 +68,6 @@ export default function pages(migration: Migration) {
     name: "Testimonial",
     description:
       "Kind words from a real customer, shared with their permission.",
-    displayField: "name",
   });
   addFields(testimonial, [
     {
@@ -93,6 +92,8 @@ export default function pages(migration: Migration) {
       help: "Optional. Their town, e.g. “Thrissur”.",
     },
   ]);
+  // Set after the fields exist: the type is first published after its first field.
+  testimonial.displayField("name");
 
   // --- Sections ----------------------------------------------------------
   const eyebrow = {
@@ -115,7 +116,6 @@ export default function pages(migration: Migration) {
     name: "Section · Hero",
     description:
       "The large opening band of a page: a heading, a line or two, an image and buttons.",
-    displayField: "heading",
   });
   addFields(hero, [
     eyebrow,
@@ -146,11 +146,12 @@ export default function pages(migration: Migration) {
       help: "Up to two. The first is the main button.",
     },
   ]);
+  // Set after the fields exist: the type is first published after its first field.
+  hero.displayField("heading");
 
   const productGrid = migration.createContentType("sectionProductGrid", {
     name: "Section · Product grid",
     description: "A row of product cards, chosen automatically.",
-    displayField: "heading",
   });
   addFields(productGrid, [
     eyebrow,
@@ -184,11 +185,12 @@ export default function pages(migration: Migration) {
       help: "The most products to show. 4 or 8 sit neatly in rows.",
     },
   ]);
+  // Set after the fields exist: the type is first published after its first field.
+  productGrid.displayField("heading");
 
   const collectionGrid = migration.createContentType("sectionCollectionGrid", {
     name: "Section · Collection grid",
     description: "Cards linking to collections.",
-    displayField: "heading",
   });
   addFields(collectionGrid, [
     eyebrow,
@@ -207,12 +209,13 @@ export default function pages(migration: Migration) {
       help: "The collections to show, in order.",
     },
   ]);
+  // Set after the fields exist: the type is first published after its first field.
+  collectionGrid.displayField("heading");
 
   const story = migration.createContentType("sectionStory", {
     name: "Section · Story",
     description:
       "A picture beside a few paragraphs. For who we are and how we work.",
-    displayField: "heading",
   });
   addFields(story, [
     eyebrow,
@@ -242,6 +245,8 @@ export default function pages(migration: Migration) {
       help: "Which side the picture sits on, on larger screens. On phones it sits above the text.",
     },
   ]);
+  // Set after the fields exist: the type is first published after its first field.
+  story.displayField("heading");
 
   const testimonials = migration.createContentType("sectionTestimonials", {
     name: "Section · Testimonials",
