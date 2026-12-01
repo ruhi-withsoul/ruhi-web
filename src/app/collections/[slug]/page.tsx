@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoon } from "@/components/layout/coming-soon";
+import { Breadcrumbs } from "@/components/shop/breadcrumbs";
+import { ListingHeader } from "@/components/shop/listing-header";
+import { ProductListing } from "@/components/shop/product-listing";
+import { Container } from "@/components/ui/container";
+import { Section } from "@/components/ui/section";
 import { getAllCollectionSlugs, getCollectionBySlug } from "@/lib/cms";
+import { entityMetadata } from "@/lib/metadata";
+import { routes } from "@/lib/routes";
+import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
 
 /**
@@ -22,19 +29,64 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/collections/[slug]">): Promise<Metadata> {
-  const collection = await getCollectionBySlug((await params).slug);
-  return collection ? { title: collection.title } : {};
+  const [collection, site] = await Promise.all([
+    getCollectionBySlug((await params).slug),
+    getSite(),
+  ]);
+  if (!collection) return {};
+  return entityMetadata(
+    {
+      name: collection.title,
+      description: collection.description,
+      image: collection.heroImage,
+      seo: collection.seo,
+      path: routes.collection(collection.slug),
+    },
+    site.defaultSeo,
+  );
 }
 
+/**
+ * A collection: its header, then its products in the order the editor
+ * set. No sorting: the order is the point. (Pagination: see the TODO in
+ * SortedProducts; a collection would page the same way past 24.)
+ */
 export default async function CollectionPage({
   params,
 }: PageProps<"/collections/[slug]">) {
-  const collection = await getCollectionBySlug((await params).slug);
+  const [collection, site] = await Promise.all([
+    getCollectionBySlug((await params).slug),
+    getSite(),
+  ]);
   if (!collection) notFound();
+
   return (
-    <ComingSoon eyebrow="Collection" heading={collection.title}>
-      {collection.description && <p>{collection.description}</p>}
-      <p>We are making this page with care. It will be ready soon.</p>
-    </ComingSoon>
+    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
+      <Container>
+        <ListingHeader
+          before={
+            <Breadcrumbs
+              crumbs={[
+                { name: "Home", href: routes.home },
+                { name: "Collections", href: routes.collections },
+                {
+                  name: collection.title,
+                  href: routes.collection(collection.slug),
+                },
+              ]}
+            />
+          }
+          eyebrow="Collection"
+          heading={collection.title}
+          description={collection.description}
+          image={collection.heroImage}
+        />
+        <ProductListing
+          products={collection.products}
+          whatsappNumber={site.whatsappNumber}
+          className="mt-12"
+        />
+      </Container>
+    </Section>
   );
 }

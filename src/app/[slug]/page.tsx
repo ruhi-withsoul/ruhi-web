@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ComingSoon } from "@/components/layout/coming-soon";
 import { getAllPageSlugs, getPage } from "@/lib/cms";
+import { entityMetadata } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
+import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
 
 /**
@@ -24,8 +26,21 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/[slug]">): Promise<Metadata> {
-  const page = await getPage((await params).slug);
-  return page ? { title: page.title } : {};
+  const [page, site] = await Promise.all([
+    getPage((await params).slug),
+    getSite(),
+  ]);
+  if (!page) return {};
+  return entityMetadata(
+    {
+      name: page.title,
+      description: null,
+      image: null,
+      seo: page.seo,
+      path: routes.page(page.slug),
+    },
+    site.defaultSeo,
+  );
 }
 
 export default async function CmsPage({ params }: PageProps<"/[slug]">) {

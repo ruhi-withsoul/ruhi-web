@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ProductVariant } from "@/lib/cms";
-import { priceSummary, productNotes } from "./product-display";
+import {
+  leadTimeNote,
+  priceSummary,
+  productNotes,
+  selectVariant,
+  variantParam,
+  variantPricing,
+} from "./product-display";
 
 const variant = (price: number | null): ProductVariant => ({
   id: `v${price}`,
@@ -121,5 +128,90 @@ describe("productNotes", () => {
         minOrderQty: 50,
       }),
     ).toEqual(["Made to order · ready in 14 days", "Min. 50"]);
+  });
+});
+
+describe("variantPricing (switching options on the product page)", () => {
+  const options = [
+    { id: "v1", label: "100 g", price: null, sku: null },
+    { id: "v2", label: "200 g", price: 65000, sku: null },
+  ];
+  const pouch = {
+    price: 35000,
+    compareAtPrice: 40000,
+    priceOnRequest: false,
+    variants: options,
+  };
+
+  it("shows the product price for an option without its own", () => {
+    const pricing = variantPricing(pouch, options[0] ?? null);
+    expect(priceSummary(pricing)).toEqual({
+      kind: "single",
+      amount: 35000,
+      compareAt: 40000,
+    });
+  });
+
+  it("switches to the option's price, dropping the unrelated “was” price", () => {
+    const pricing = variantPricing(pouch, options[1] ?? null);
+    expect(priceSummary(pricing)).toEqual({
+      kind: "single",
+      amount: 65000,
+      compareAt: null,
+    });
+  });
+
+  it("never says “From” once an option is chosen", () => {
+    expect(priceSummary(pouch).kind).toBe("from");
+    expect(priceSummary(variantPricing(pouch, options[1] ?? null)).kind).toBe(
+      "single",
+    );
+  });
+
+  it("keeps price on request", () => {
+    const onRequest = { ...pouch, price: null, priceOnRequest: true };
+    expect(priceSummary(variantPricing(onRequest, options[1] ?? null))).toEqual(
+      {
+        kind: "onRequest",
+      },
+    );
+  });
+});
+
+describe("variantParam / selectVariant", () => {
+  const options = [
+    { id: "v1", label: "100 g", price: null, sku: null },
+    { id: "v2", label: "Large Box (Gold)", price: 65000, sku: null },
+  ];
+
+  it("turns a label into a readable URL value", () => {
+    expect(variantParam({ label: "100 g" })).toBe("100-g");
+    expect(variantParam({ label: "Large Box (Gold)" })).toBe("large-box-gold");
+  });
+
+  it("finds the option by label slug, then by ID", () => {
+    expect(selectVariant(options, "large-box-gold")?.id).toBe("v2");
+    expect(selectVariant(options, "v2")?.id).toBe("v2");
+  });
+
+  it("falls back to the first option for a missing or unknown value", () => {
+    expect(selectVariant(options, null)?.id).toBe("v1");
+    expect(selectVariant(options, "nope")?.id).toBe("v1");
+  });
+
+  it("is null without options", () => {
+    expect(selectVariant([], "100-g")).toBeNull();
+  });
+});
+
+describe("leadTimeNote", () => {
+  it.each([
+    ["madeToOrder", 3, "Made to order · ready in 3 days"],
+    ["madeToOrder", null, "Made to order"],
+    ["inStock", 1, "Ready in 1 day"],
+    ["inStock", null, null],
+    ["soldOut", 3, null],
+  ] as const)("%s, %s days → %s", (availability, leadTimeDays, expected) => {
+    expect(leadTimeNote({ availability, leadTimeDays })).toBe(expected);
   });
 });
