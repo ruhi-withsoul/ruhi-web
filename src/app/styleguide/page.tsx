@@ -228,7 +228,7 @@ export default function StyleguidePage() {
                 <Lotus size={64} />
               </div>
             </ArchFrame>
-            <figcaption className="text-small">Arch frame (draft)</figcaption>
+            <figcaption className="text-small">Arch frame</figcaption>
           </figure>
         </div>
         <div className="space-y-4">
@@ -242,7 +242,7 @@ export default function StyleguidePage() {
         >
           <ArchPattern className="absolute inset-0" />
           <p className="relative p-6 text-small">
-            Arch pattern (draft) on maroon
+            Arch pattern on maroon
           </p>
         </Section>
       </GuideSection>
