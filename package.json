@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "cms:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/contentful/migrate.ts",
-    "cms:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/contentful/seed.ts"
+    "cms:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/contentful/seed.ts",
+    "fixtures:images": "node scripts/contentful/fixture-images.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

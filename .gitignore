@@ -47,3 +47,7 @@ next-env.d.ts
 
 # contentful scripts: downloaded font and placeholder previews
 /scripts/contentful/.cache/
+# Placeholder images for the fixture CMS (pnpm fixtures:images).
+/public/fixture-images/
+# Lighthouse CI reports.
+/.lighthouseci/

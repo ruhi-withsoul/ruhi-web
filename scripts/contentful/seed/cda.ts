@@ -1,8 +1,16 @@
 import { seedContent, type FieldValue } from "./content.ts";
 
 /**
+ * Site path of the placeholder images in fixture mode. `pnpm fixtures:images`
+ * writes them to public/ (gitignored), so they exist only where generated.
+ */
+export const FIXTURE_IMAGE_DIR = "/fixture-images";
+export const fixtureImagePath = (assetId: string) =>
+  `${FIXTURE_IMAGE_DIR}/${assetId}.png`;
+
+/**
  * The seed content shaped like Content Delivery API entries and assets:
- * flat (unlocalised) fields, links as Link objects, placeholder image URLs.
+ * flat (unlocalised) fields, links as Link objects, local image paths.
  * Used by seed.test.ts and by the app's fixture CMS (CMS_SOURCE=fixtures)
  * for CI and end-to-end tests, so both read exactly what `cms:seed` writes.
  */
@@ -56,7 +64,7 @@ export function seedAsCda(whatsappNumber: string): {
         title: a.title,
         description: a.description,
         file: {
-          url: `//images.ctfassets.net/seed/${a.id}/placeholder/${a.id}.png`,
+          url: fixtureImagePath(a.id),
           contentType: "image/png",
           details: { image: { width: a.width, height: a.height } },
         },
