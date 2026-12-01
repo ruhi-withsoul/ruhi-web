@@ -102,12 +102,17 @@ src/
   lib/
     cms/                the ONLY place that knows about Contentful
       types.ts          domain types (Product, Category, Collection, Page, Section, SiteSettings)
-      contentful/       client, queries, mappers (raw entry -> domain type)
+      tags.ts           cache tags
+      contentful/       fetch client, zod mappers (raw entry -> domain type), webhook -> tags,
+                        next/image loader for the Images API
       index.ts          public API: getProducts(), getProductBySlug(), getPage(), ...
+    routes.ts           the URL scheme (/products/<slug>, /shop/<category path>, ...)
     format.ts           formatPrice (paise -> "₹1,250"), etc.
   config/
     site.ts             static site config
     env.ts              zod-validated env vars (fail fast at build)
+    patterns.ts         slug / WhatsApp / link regexes shared by env, CMS model and mappers
+scripts/contentful/     content model as code (migrations/NNNN-*.ts), cms:migrate, cms:seed
 ```
 
 Key rules:
@@ -119,6 +124,12 @@ Key rules:
 - **Categories are data, not code.** Adding "Clothing › Women" in Contentful must need zero code changes.
 - Server Components by default. `'use client'` only for interactive leaves (cart, drawers, galleries).
 - Fetch with Next.js caching + tag-based revalidation (Contentful webhook → revalidate route).
+  Every `lib/cms` read is `'use cache'` + `cacheTag`; one request per read (use `include`
+  depth), never a fetch per card: the Contentful Free plan caps monthly API calls.
+- **Content model changes** go in a new `scripts/contentful/migrations/NNNN-*.ts` (never edit
+  one that has run), with help text on every field, then update the mapper. Tests check the
+  model, the mappers and the seed agree.
+- `CONTENTFUL_MANAGEMENT_TOKEN` is for local scripts only; app code never reads it.
 
 ---
 
