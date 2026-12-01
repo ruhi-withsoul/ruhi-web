@@ -1,0 +1,1288 @@
+{
+  "sys": {
+    "type": "Array"
+  },
+  "total": 7,
+  "skip": 0,
+  "limit": 100,
+  "items": [
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-cashew",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Cashew Thank-you Pouch",
+        "slug": "cashew-thank-you-pouch",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-pouches"
+          }
+        },
+        "collections": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "col-thank-you"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "col-draft"
+            }
+          }
+        ],
+        "shortDescription": "Roasted Kerala cashews in a hand-tied pouch.",
+        "description": {
+          "nodeType": "document",
+          "data": {},
+          "content": [
+            {
+              "nodeType": "paragraph",
+              "data": {},
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "Roasted Kerala cashews, ",
+                  "marks": [],
+                  "data": {}
+                },
+                {
+                  "nodeType": "text",
+                  "value": "lightly salted",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "data": {}
+                },
+                {
+                  "nodeType": "text",
+                  "value": ", in a cotton pouch tied by hand.",
+                  "marks": [],
+                  "data": {}
+                }
+              ]
+            },
+            {
+              "nodeType": "heading-3",
+              "data": {},
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "Inside",
+                  "marks": [],
+                  "data": {}
+                }
+              ]
+            },
+            {
+              "nodeType": "unordered-list",
+              "data": {},
+              "content": [
+                {
+                  "nodeType": "list-item",
+                  "data": {},
+                  "content": [
+                    {
+                      "nodeType": "paragraph",
+                      "data": {},
+                      "content": [
+                        {
+                          "nodeType": "text",
+                          "value": "100 g cashews",
+                          "marks": [],
+                          "data": {}
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "list-item",
+                  "data": {},
+                  "content": [
+                    {
+                      "nodeType": "paragraph",
+                      "data": {},
+                      "content": [
+                        {
+                          "nodeType": "text",
+                          "value": "A handwritten card",
+                          "marks": [
+                            {
+                              "type": "italic"
+                            }
+                          ],
+                          "data": {}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodeType": "paragraph",
+              "data": {},
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "Read ",
+                  "marks": [],
+                  "data": {}
+                },
+                {
+                  "nodeType": "hyperlink",
+                  "data": {
+                    "uri": "/our-story"
+                  },
+                  "content": [
+                    {
+                      "nodeType": "text",
+                      "value": "our story",
+                      "marks": [],
+                      "data": {}
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "text",
+                  "value": " or ",
+                  "marks": [],
+                  "data": {}
+                },
+                {
+                  "nodeType": "hyperlink",
+                  "data": {
+                    "uri": "javascript:alert(1)"
+                  },
+                  "content": [
+                    {
+                      "nodeType": "text",
+                      "value": "this",
+                      "marks": [],
+                      "data": {}
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "text",
+                  "value": ".",
+                  "marks": [],
+                  "data": {}
+                }
+              ]
+            },
+            {
+              "nodeType": "hr",
+              "data": {},
+              "content": []
+            },
+            {
+              "nodeType": "paragraph",
+              "data": {},
+              "content": [
+                {
+                  "nodeType": "text",
+                  "value": "",
+                  "marks": [],
+                  "data": {}
+                }
+              ]
+            }
+          ]
+        },
+        "priceInr": 350,
+        "compareAtPriceInr": 399,
+        "priceOnRequest": false,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-cashew-1"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-cashew-2"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-missing"
+            }
+          }
+        ],
+        "contents": ["100 g roasted cashews", "  A handwritten card ", ""],
+        "minOrderQty": 1,
+        "leadTimeDays": 1,
+        "customisable": true,
+        "availability": "inStock",
+        "featured": true,
+        "variants": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "var-100"
+            }
+          },
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "var-200"
+            }
+          }
+        ],
+        "seo": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "seo-cashew"
+          }
+        }
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-choc",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Chocolate Thank-you Pouch",
+        "slug": "chocolate-thank-you-pouch",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-pouches"
+          }
+        },
+        "priceInr": 420,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-choc"
+            }
+          }
+        ],
+        "availability": "madeToOrder"
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-noprice",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Rose Pouch",
+        "slug": "rose-pouch",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-pouches"
+          }
+        },
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-choc"
+            }
+          }
+        ],
+        "availability": "inStock"
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-favour",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Wedding Favour Pouch",
+        "slug": "wedding-favour-pouch",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-favours"
+          }
+        },
+        "priceOnRequest": true,
+        "priceInr": 150,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-favour"
+            }
+          }
+        ],
+        "minOrderQty": 25,
+        "leadTimeDays": 10,
+        "customisable": true,
+        "availability": "madeToOrder"
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-draftcat",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Silk Scarf",
+        "slug": "silk-scarf",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-draft"
+          }
+        },
+        "priceInr": 1800,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-choc"
+            }
+          }
+        ],
+        "availability": "inStock"
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-badavail",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Gift Box",
+        "slug": "gift-box",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-boxes"
+          }
+        },
+        "priceInr": 1250,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-choc"
+            }
+          }
+        ],
+        "availability": "backorder"
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "prod-cmp",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "product"
+          }
+        }
+      },
+      "fields": {
+        "name": "Festive Box",
+        "slug": "festive-box",
+        "category": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-boxes"
+          }
+        },
+        "priceInr": 1250,
+        "compareAtPriceInr": 1250,
+        "images": [
+          {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-choc"
+            }
+          }
+        ],
+        "availability": "soldOut"
+      }
+    }
+  ],
+  "includes": {
+    "Entry": [
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "cat-gifting",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "category"
+            }
+          }
+        },
+        "fields": {
+          "name": "Gifting",
+          "slug": "gifting",
+          "description": "Small things that say thank you.",
+          "image": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-gifting"
+            }
+          },
+          "order": 1
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "cat-pouches",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "category"
+            }
+          }
+        },
+        "fields": {
+          "name": "Thank-you Pouches",
+          "slug": "thank-you-pouches",
+          "parent": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "cat-gifting"
+            }
+          },
+          "order": 1
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "cat-boxes",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "category"
+            }
+          }
+        },
+        "fields": {
+          "name": "Gift Boxes",
+          "slug": "gift-boxes",
+          "parent": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "cat-gifting"
+            }
+          },
+          "order": 2
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "cat-favours",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "category"
+            }
+          }
+        },
+        "fields": {
+          "name": "Wedding Favours",
+          "slug": "wedding-favours",
+          "parent": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Entry",
+              "id": "cat-gifting"
+            }
+          },
+          "order": 3
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "col-thank-you",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "collection"
+            }
+          }
+        },
+        "fields": {
+          "title": "Thank-you",
+          "slug": "thank-you",
+          "products": [
+            {
+              "sys": {
+                "type": "Link",
+                "linkType": "Entry",
+                "id": "prod-cashew"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "var-100",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "productVariant"
+            }
+          }
+        },
+        "fields": {
+          "label": "100 g",
+          "sku": "RUHI-CP-100"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "var-200",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "productVariant"
+            }
+          }
+        },
+        "fields": {
+          "label": "200 g",
+          "priceInr": 650,
+          "sku": "RUHI-CP-200"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "seo-cashew",
+          "type": "Entry",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN",
+          "contentType": {
+            "sys": {
+              "type": "Link",
+              "linkType": "ContentType",
+              "id": "seo"
+            }
+          }
+        },
+        "fields": {
+          "title": "Cashew Thank-you Pouch",
+          "description": "Roasted Kerala cashews, tied by hand.",
+          "ogImage": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Asset",
+              "id": "img-og"
+            }
+          },
+          "noindex": false
+        }
+      }
+    ],
+    "Asset": [
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-gifting",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "Gifting",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-gifting/a1b2c3/img-gifting.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 1500
+              }
+            },
+            "fileName": "img-gifting.png",
+            "contentType": "image/png"
+          },
+          "description": "Placeholder: gifting"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-cashew-1",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "Cashew pouch",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-cashew-1/a1b2c3/img-cashew-1.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 1500
+              }
+            },
+            "fileName": "img-cashew-1.png",
+            "contentType": "image/png"
+          },
+          "description": "Cashew thank-you pouch, tied with a maroon ribbon"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-cashew-2",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "Cashew pouch open",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-cashew-2/a1b2c3/img-cashew-2.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 1500
+              }
+            },
+            "fileName": "img-cashew-2.png",
+            "contentType": "image/png"
+          },
+          "description": "The pouch, opened"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-choc",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "Chocolate pouch",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-choc/a1b2c3/img-choc.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 1500
+              }
+            },
+            "fileName": "img-choc.png",
+            "contentType": "image/png"
+          }
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-favour",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "Favour",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-favour/a1b2c3/img-favour.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 1500
+              }
+            },
+            "fileName": "img-favour.png",
+            "contentType": "image/png"
+          },
+          "description": "Wedding favour pouch"
+        }
+      },
+      {
+        "metadata": {
+          "tags": [],
+          "concepts": []
+        },
+        "sys": {
+          "space": {
+            "sys": {
+              "type": "Link",
+              "linkType": "Space",
+              "id": "fixturespace01"
+            }
+          },
+          "id": "img-og",
+          "type": "Asset",
+          "createdAt": "2026-11-20T09:00:00.000Z",
+          "updatedAt": "2026-11-21T10:30:00.000Z",
+          "environment": {
+            "sys": {
+              "id": "master",
+              "type": "Link",
+              "linkType": "Environment"
+            }
+          },
+          "publishedVersion": 2,
+          "revision": 1,
+          "locale": "en-IN"
+        },
+        "fields": {
+          "title": "OG",
+          "file": {
+            "url": "//images.ctfassets.net/fixturespace01/img-og/a1b2c3/img-og.png",
+            "details": {
+              "size": 48211,
+              "image": {
+                "width": 1200,
+                "height": 630
+              }
+            },
+            "fileName": "img-og.png",
+            "contentType": "image/png"
+          },
+          "description": "Ruhi"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "sys": {
+    "type": "Array"
+  },
+  "total": 3,
+  "skip": 0,
+  "limit": 100,
+  "items": [
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "cat-a",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "category"
+          }
+        }
+      },
+      "fields": {
+        "name": "A",
+        "slug": "a",
+        "parent": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-b"
+          }
+        }
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "cat-b",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "category"
+          }
+        }
+      },
+      "fields": {
+        "name": "B",
+        "slug": "b",
+        "parent": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Entry",
+            "id": "cat-a"
+          }
+        }
+      }
+    },
+    {
+      "metadata": {
+        "tags": [],
+        "concepts": []
+      },
+      "sys": {
+        "space": {
+          "sys": {
+            "type": "Link",
+            "linkType": "Space",
+            "id": "fixturespace01"
+          }
+        },
+        "id": "cat-c",
+        "type": "Entry",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-21T10:30:00.000Z",
+        "environment": {
+          "sys": {
+            "id": "master",
+            "type": "Link",
+            "linkType": "Environment"
+          }
+        },
+        "publishedVersion": 2,
+        "revision": 1,
+        "locale": "en-IN",
+        "contentType": {
+          "sys": {
+            "type": "Link",
+            "linkType": "ContentType",
+            "id": "category"
+          }
+        }
+      },
+      "fields": {
+        "name": "C",
+        "slug": "c"
+      }
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Category } from "../types";
+import categoriesLoopJson from "./__fixtures__/categories-loop.json";
+import categoriesJson from "./__fixtures__/categories.json";
+import pageHomeJson from "./__fixtures__/page-home.json";
+import productsJson from "./__fixtures__/products.json";
+import siteSettingsJson from "./__fixtures__/site-settings.json";
+import {
+  buildCategoryTree,
+  createMapContext,
+  descendantIds,
+  mapCategories,
+  mapPage,
+  mapProduct,
+  mapProducts,
+  mapSiteSettings,
+  rupeesToPaise,
+} from "./mappers";
+import { entryCollectionSchema, type EntryCollection } from "./raw";
+
+// Fixtures are CDA /entries responses; parse them like the client does.
+const load = (json: unknown): EntryCollection =>
+  entryCollectionSchema.parse(json);
+
+let errors: ReturnType<typeof vi.spyOn>;
+let warnings: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  warnings = vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => vi.restoreAllMocks());
+
+function categories(): Category[] {
+  return mapCategories(load(categoriesJson));
+}
+
+function productsById() {
+  const response = load(productsJson);
+  const ctx = createMapContext(response, categories());
+  return {
+    response,
+    ctx,
+    product: (id: string) => {
+      const entry = response.items.find((item) => item.sys.id === id);
+      if (!entry) throw new Error(`fixture ${id} missing`);
+      return mapProduct(entry, ctx);
+    },
+  };
+}
+
+describe("rupeesToPaise", () => {
+  it("multiplies by 100", () => {
+    expect(rupeesToPaise(1250)).toBe(125000);
+    expect(rupeesToPaise(0)).toBe(0);
+  });
+});
+
+describe("mapCategories", () => {
+  it("builds each category's path from the top", () => {
+    const bySlug = Object.fromEntries(categories().map((c) => [c.slug, c]));
+    expect(bySlug.gifting?.path).toEqual(["gifting"]);
+    expect(bySlug["thank-you-pouches"]?.path).toEqual([
+      "gifting",
+      "thank-you-pouches",
+    ]);
+    expect(bySlug["thank-you-pouches"]?.parent).toEqual({
+      name: "Gifting",
+      slug: "gifting",
+      path: ["gifting"],
+    });
+    expect(bySlug.gifting?.parent).toBeNull();
+    expect(bySlug.gifting?.image?.alt).toBe("Placeholder: gifting");
+  });
+
+  it("treats a category with an unpublished parent as top level", () => {
+    const earrings = categories().find((c) => c.slug === "earrings");
+    expect(earrings?.path).toEqual(["earrings"]);
+  });
+
+  it("skips an invalid category with a log naming it", () => {
+    expect(categories().some((c) => c.name === "Bad Slug")).toBe(false);
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining('category "Bad Slug" (entry cat-bad)'),
+    );
+  });
+
+  it("skips categories in a parent loop and keeps the rest", () => {
+    const list = mapCategories(load(categoriesLoopJson));
+    expect(list.map((c) => c.slug)).toEqual(["c"]);
+    expect(errors).toHaveBeenCalledWith(expect.stringContaining("loop"));
+  });
+});
+
+describe("buildCategoryTree / descendantIds", () => {
+  it("nests children under parents, sorted by order", () => {
+    const tree = buildCategoryTree(categories());
+    const gifting = tree.find((n) => n.slug === "gifting");
+    expect(gifting?.children.map((c) => c.slug)).toEqual([
+      "thank-you-pouches",
+      "gift-boxes",
+      "wedding-favours",
+    ]);
+  });
+
+  it("collects a category and everything below it", () => {
+    expect(descendantIds("cat-gifting", categories()).sort()).toEqual(
+      ["cat-boxes", "cat-favours", "cat-gifting", "cat-pouches"].sort(),
+    );
+    expect(descendantIds("cat-pouches", categories())).toEqual(["cat-pouches"]);
+    expect(descendantIds("nope", categories())).toEqual([]);
+  });
+});
+
+describe("mapProduct", () => {
+  it("maps a complete product, converting rupees to paise", () => {
+    const product = productsById().product("prod-cashew");
+    expect(product).toMatchObject({
+      name: "Cashew Thank-you Pouch",
+      slug: "cashew-thank-you-pouch",
+      price: 35000,
+      compareAtPrice: 39900,
+      priceOnRequest: false,
+      category: {
+        slug: "thank-you-pouches",
+        path: ["gifting", "thank-you-pouches"],
+      },
+      // The draft collection is left out.
+      collections: [{ title: "Thank-you", slug: "thank-you" }],
+      contents: ["100 g roasted cashews", "A handwritten card"],
+      minOrderQty: 1,
+      leadTimeDays: 1,
+      customisable: true,
+      availability: "inStock",
+      featured: true,
+      variants: [
+        { id: "var-100", label: "100 g", price: null, sku: "RUHI-CP-100" },
+        { id: "var-200", label: "200 g", price: 65000, sku: "RUHI-CP-200" },
+      ],
+      seo: { title: "Cashew Thank-you Pouch", noindex: false },
+    });
+    // Unpublished image dropped; URL made absolute; size kept.
+    expect(product?.images).toEqual([
+      {
+        url: "https://images.ctfassets.net/fixturespace01/img-cashew-1/a1b2c3/img-cashew-1.png",
+        width: 1200,
+        height: 1500,
+        alt: "Cashew thank-you pouch, tied with a maroon ribbon",
+      },
+      expect.objectContaining({ alt: "The pouch, opened" }),
+    ]);
+  });
+
+  it("converts rich text to the site's tree", () => {
+    expect(productsById().product("prod-cashew")?.description).toEqual([
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "Roasted Kerala cashews, " },
+          { type: "text", value: "lightly salted", bold: true },
+          { type: "text", value: ", in a cotton pouch tied by hand." },
+        ],
+      },
+      {
+        type: "heading",
+        level: 3,
+        children: [{ type: "text", value: "Inside" }],
+      },
+      {
+        type: "list",
+        ordered: false,
+        items: [
+          [{ type: "text", value: "100 g cashews" }],
+          [{ type: "text", value: "A handwritten card", italic: true }],
+        ],
+      },
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "Read " },
+          {
+            type: "link",
+            href: "/our-story",
+            children: [{ type: "text", value: "our story" }],
+          },
+          { type: "text", value: " or " },
+          // An unsafe URL becomes plain text.
+          { type: "text", value: "this" },
+          { type: "text", value: "." },
+        ],
+      },
+    ]);
+  });
+
+  it("fills defaults when optional fields are missing", () => {
+    expect(productsById().product("prod-choc")).toMatchObject({
+      price: 42000,
+      compareAtPrice: null,
+      priceOnRequest: false,
+      collections: [],
+      shortDescription: null,
+      description: null,
+      contents: [],
+      minOrderQty: 1,
+      leadTimeDays: null,
+      customisable: false,
+      featured: false,
+      variants: [],
+      seo: null,
+      images: [expect.objectContaining({ alt: "" })],
+    });
+  });
+
+  it("gives a null price for price-on-request products", () => {
+    expect(productsById().product("prod-favour")).toMatchObject({
+      price: null,
+      compareAtPrice: null,
+      priceOnRequest: true,
+      minOrderQty: 25,
+    });
+  });
+
+  it("hides a compare-at price that isn't higher", () => {
+    expect(productsById().product("prod-cmp")).toMatchObject({
+      price: 125000,
+      compareAtPrice: null,
+      availability: "soldOut",
+    });
+    expect(warnings).toHaveBeenCalledWith(
+      expect.stringContaining("Festive Box"),
+    );
+  });
+
+  it.each([
+    ["prod-noprice", "Rose Pouch", "add a price"],
+    ["prod-draftcat", "Silk Scarf", "category is not published"],
+    ["prod-badavail", "Gift Box", "availability"],
+  ])("skips invalid %s with a clear log", (id, name, reason) => {
+    expect(productsById().product(id)).toBeNull();
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringMatching(
+        new RegExp(`Skipped product "${name}" \\(entry ${id}\\):.*${reason}`),
+      ),
+    );
+  });
+
+  it("maps a list, leaving out only the invalid products", () => {
+    const { response, ctx } = productsById();
+    expect(mapProducts(response.items, ctx).map((p) => p.slug)).toEqual([
+      "cashew-thank-you-pouch",
+      "chocolate-thank-you-pouch",
+      "wedding-favour-pouch",
+      "festive-box",
+    ]);
+  });
+});
+
+describe("mapPage", () => {
+  function home() {
+    const response = load(pageHomeJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    return mapPage(entry, createMapContext(response, categories()));
+  }
+
+  it("maps sections in order, skipping unknown, invalid and draft ones", () => {
+    const page = home();
+    expect(page?.slug).toBe("home");
+    expect(page?.seo?.title).toBe("Ruhi — Crafted with Soul");
+    expect(page?.sections.map((s) => `${s.type}:${s.id}`)).toEqual([
+      "hero:hero-home",
+      "productGrid:grid-featured",
+      "productGrid:grid-collection",
+      "productGrid:grid-category",
+      "collectionGrid:colgrid",
+      "story:story-home",
+      "testimonials:testimonials",
+      "whatsAppCallout:wa",
+    ]);
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining("“sectionVideo”"),
+    );
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining('product grid "Broken"'),
+    );
+  });
+
+  it("resolves hero links to site paths and drops a link with both targets", () => {
+    const hero = home()?.sections[0];
+    expect(hero).toMatchObject({
+      type: "hero",
+      eyebrow: "Crafted with Soul",
+      image: { width: 1600, height: 1000 },
+      links: [
+        {
+          label: "See the collection",
+          href: "/collections/thank-you",
+          external: false,
+        },
+        { label: "Our story", href: "/our-story", external: false },
+      ],
+    });
+    expect(errors).toHaveBeenCalledWith(expect.stringContaining("exactly one"));
+  });
+
+  it("describes product grid sources by slug, with empty products to fill", () => {
+    const grids = home()?.sections.filter((s) => s.type === "productGrid");
+    expect(grids).toEqual([
+      expect.objectContaining({
+        source: { kind: "featured" },
+        limit: 4,
+        products: [],
+      }),
+      expect.objectContaining({
+        source: { kind: "collection", slug: "thank-you" },
+        limit: 8,
+      }),
+      expect.objectContaining({
+        source: { kind: "category", slug: "thank-you-pouches" },
+      }),
+    ]);
+  });
+
+  it("maps collection cards, story paragraphs, testimonials and the callout", () => {
+    const sections = home()?.sections ?? [];
+    expect(sections.find((s) => s.type === "collectionGrid")).toMatchObject({
+      collections: [
+        {
+          title: "Thank-you",
+          slug: "thank-you",
+          description: "Small ways to say thank you.",
+        },
+      ],
+    });
+    expect(sections.find((s) => s.type === "story")).toMatchObject({
+      body: ["We began with a simple wish.", "Every pouch is tied by hand."],
+      imageSide: "right",
+    });
+    expect(sections.find((s) => s.type === "testimonials")).toMatchObject({
+      testimonials: [
+        {
+          quote: "Everyone asked where the pouches were from.",
+          name: "Anjali",
+          place: "Kochi",
+        },
+      ],
+    });
+    expect(sections.find((s) => s.type === "whatsAppCallout")).toEqual({
+      type: "whatsAppCallout",
+      id: "wa",
+      heading: "Order on WhatsApp",
+      body: "Tell us what you need and when.",
+      buttonLabel: "Message us",
+    });
+  });
+});
+
+describe("mapSiteSettings", () => {
+  it("maps settings and resolves nav links, dropping invalid ones", () => {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    const settings = mapSiteSettings(
+      entry,
+      createMapContext(response, categories()),
+    );
+    expect(settings).toMatchObject({
+      tagline: "Crafted with Soul",
+      whatsappNumber: "919812345678",
+      announcement: null,
+      instagramUrl: null,
+      defaultSeo: {
+        title: "Ruhi — Crafted with Soul",
+        description: null,
+        ogImage: { width: 1200 },
+      },
+    });
+    expect(settings?.navLinks).toEqual([
+      { label: "Shop", href: "/shop", external: false },
+      { label: "Collections", href: "/collections", external: false },
+      { label: "Our Story", href: "/our-story", external: false },
+      {
+        label: "Pouches",
+        href: "/shop/gifting/thank-you-pouches",
+        external: false,
+      },
+    ]);
+  });
+
+  it("rejects a WhatsApp number with a +", () => {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    const bad = {
+      ...entry,
+      fields: { ...entry.fields, whatsappNumber: "+919812345678" },
+    };
+    expect(
+      mapSiteSettings(bad, createMapContext(response, categories())),
+    ).toBeNull();
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining("whatsappNumber"),
+    );
+  });
+});
