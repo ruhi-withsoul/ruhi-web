@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkle } from "@/components/brand/sparkle";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { Button, buttonClassName } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { bagStore } from "./bag";
@@ -13,7 +13,7 @@ import { useReconciledBag } from "./use-reconciled-bag";
 export function EmptyBag({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 py-12 text-center">
-      <Sparkle size={20} />
+      <EmptyPouch />
       <p className="font-display text-h4 font-bold text-(--heading)">
         Your bag is empty.
       </p>

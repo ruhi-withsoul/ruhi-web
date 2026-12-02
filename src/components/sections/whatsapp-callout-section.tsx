@@ -1,11 +1,14 @@
 import { Mail, MessageCircle } from "lucide-react";
 import { TrackClicks } from "@/components/analytics/track-clicks";
+import { Botanical } from "@/components/brand/botanical/botanical";
 import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
 import { Lotus } from "@/components/brand/lotus";
+import { Bloom } from "@/components/motion/bloom";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
+import { isDarkTone } from "@/components/ui/section-tones";
 import { quietLinkClassName } from "@/components/ui/quiet-link-class";
 import { CONTACT_SLUG } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
@@ -27,6 +30,7 @@ export function WhatsAppCalloutSection({
   isFirst,
 }: SectionProps<"whatsAppCallout">) {
   const { heading, body, buttonLabel, prefillMessage } = section;
+  const dark = isDarkTone(section.tone);
   // Contact only: elsewhere WhatsApp is the one thing to do.
   const email = context.slug === CONTACT_SLUG ? context.contactEmail : null;
   const actions = (className: string) => (
@@ -81,18 +85,35 @@ export function WhatsAppCalloutSection({
     );
   }
 
+  const text = (
+    <Reveal>
+      {!dark && <Lotus size={56} className="mx-auto mb-6" />}
+      <Heading as="h2" size="h1" id={headingId}>
+        {heading}
+      </Heading>
+      {body && <p className="mx-auto mt-4 max-w-prose text-balance">{body}</p>}
+      {actions("mt-8")}
+    </Reveal>
+  );
+  if (!dark) {
+    return (
+      <Container width="narrow" className="text-center">
+        {text}
+      </Container>
+    );
+  }
+
+  // Plants are drawn for dark grounds. They grow from the section's floor,
+  // so they reach through its bottom padding (see SectionRenderer).
   return (
-    <Container width="narrow" className="text-center">
-      <Reveal>
-        <Lotus size={56} className="mx-auto mb-6" />
-        <Heading as="h2" id={headingId}>
-          {heading}
-        </Heading>
-        {body && (
-          <p className="mx-auto mt-4 max-w-prose text-balance">{body}</p>
-        )}
-        {actions("mt-8")}
-      </Reveal>
+    <Container className="grid items-end gap-x-8 gap-y-10 text-center lg:grid-cols-[1fr_minmax(0,36rem)_1fr]">
+      <Bloom className="-mb-16 hidden h-80 sm:-mb-24 lg:block">
+        <Botanical index={1} className="size-full" />
+      </Bloom>
+      {text}
+      <Bloom className="-mb-16 h-56 sm:-mb-24 lg:h-80">
+        <Botanical index={2} className="size-full" />
+      </Bloom>
     </Container>
   );
 }

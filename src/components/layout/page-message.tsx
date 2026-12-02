@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Sparkle } from "@/components/brand/sparkle";
+import { RoundBotanical } from "@/components/brand/round-botanical";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
@@ -26,7 +26,7 @@ export function PageMessage({
         width="narrow"
         className="flex flex-col items-center gap-5 text-center"
       >
-        <Sparkle size={20} />
+        <RoundBotanical index={2} />
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <Heading as="h1">{heading}</Heading>
         <div className="max-w-prose space-y-3">{children}</div>

@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  addMonths,
+  formatDay,
   formatLongDate,
+  formatMonth,
   formatShortDate,
   isIsoDate,
+  monthWeeks,
   todayInKolkata,
 } from "./dates";
 
@@ -56,5 +60,33 @@ describe("formatting", () => {
   });
   it("long: d MMM yyyy", () => {
     expect(formatLongDate("2026-12-05")).toBe("5 Dec 2026");
+  });
+});
+
+describe("calendar", () => {
+  it("adds months, staying within a shorter one", () => {
+    expect(addMonths("2026-12-05", 1)).toBe("2027-01-05");
+    expect(addMonths("2027-01-31", 1)).toBe("2027-02-28");
+    expect(addMonths("2027-03-31", -1)).toBe("2027-02-28");
+  });
+
+  it("lays a month out in weeks from Sunday", () => {
+    const weeks = monthWeeks("2026-12-05"); // 1 Dec 2026 is a Tuesday
+    expect(weeks[0]).toEqual([
+      null,
+      null,
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+    ]);
+    expect(weeks.at(-1)?.filter(Boolean).at(-1)).toBe("2026-12-31");
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+  });
+
+  it("names months and days", () => {
+    expect(formatMonth("2026-12-05")).toBe("December 2026");
+    expect(formatDay("2026-12-05")).toBe("Saturday, 5 December 2026");
   });
 });

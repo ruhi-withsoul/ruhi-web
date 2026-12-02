@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 import { Price } from "./price";
 import { productGridImageSizes } from "./product-grid";
+import { SOLD_OUT_IMAGE, SoldOutOverlay } from "./sold-out-overlay";
 
 type ProductCardProps = {
   product: Product;
@@ -31,6 +32,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const [image] = product.images;
   const notes = productNotes(product);
+  const soldOut = product.availability === "soldOut";
 
   return (
     <article
@@ -46,8 +48,12 @@ export function ProductCard({
           alt={image.alt}
           fill
           sizes={sizes}
-          className="object-cover transition-transform duration-(--duration-slow) ease-brand motion-safe:group-hover:scale-103"
+          className={cn(
+            "object-cover transition-transform duration-(--duration-slow) ease-brand motion-safe:group-hover:scale-103",
+            soldOut && SOLD_OUT_IMAGE,
+          )}
         />
+        {soldOut && <SoldOutOverlay />}
       </div>
       <Title className="mt-4 font-display text-h4 font-bold text-(--heading)">
         <Link

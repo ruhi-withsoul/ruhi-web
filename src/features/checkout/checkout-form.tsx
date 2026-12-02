@@ -4,10 +4,12 @@ import { MessageCircle } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { pillClassName } from "@/components/ui/pill";
 import { buttonClassName } from "@/components/ui/button";
-import { formatShortDate } from "@/lib/dates";
+import { DatePicker } from "@/components/ui/date-picker";
+import { addDays, formatShortDate } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
 import {
   CITIES,
+  MAX_DAYS_AHEAD,
   NAME_MAX,
   NOTE_MAX,
   OTHER_CITY,
@@ -253,19 +255,19 @@ export function CheckoutForm({
         hint={earliestHint}
         error={shown.neededBy}
       >
-        <input
+        <DatePicker
           id={fieldId("neededBy")}
-          name="neededBy"
-          type="date"
-          min={earliestDate}
+          labelId={`${fieldId("neededBy")}-label`}
           value={details.neededBy}
-          onChange={(e) => update("neededBy", e.target.value)}
-          aria-invalid={invalid("neededBy")}
-          aria-describedby={describedBy(fieldId("neededBy"), {
+          min={earliestDate}
+          max={addDays(today, MAX_DAYS_AHEAD)}
+          onChange={(date) => update("neededBy", date)}
+          invalid={invalid("neededBy")}
+          describedBy={describedBy(fieldId("neededBy"), {
             hint: true,
             error: shown.neededBy,
           })}
-          className={cn(inputClassName, "max-w-64")}
+          className="max-w-64"
         />
       </Field>
 

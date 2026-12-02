@@ -35,7 +35,7 @@ export function describedBy(
 export function Field({ id, label, hint, error, after, children }: FieldProps) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className={labelClassName}>
+      <label id={`${id}-label`} htmlFor={id} className={labelClassName}>
         {label}
       </label>
       {hint && (

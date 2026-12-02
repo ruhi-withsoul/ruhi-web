@@ -1,5 +1,5 @@
 import { MessageCircle } from "lucide-react";
-import { Sparkle } from "@/components/brand/sparkle";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { Button } from "@/components/ui/button";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 
@@ -14,7 +14,7 @@ export const CUSTOM_REQUEST_MESSAGE =
 export function EmptyState({ whatsappNumber }: { whatsappNumber: string }) {
   return (
     <div className="mx-auto flex max-w-prose flex-col items-center gap-4 py-12 text-center">
-      <Sparkle size={20} />
+      <EmptyPouch />
       <p className="font-display text-h4 font-bold text-(--heading)">
         Nothing here just yet.
       </p>

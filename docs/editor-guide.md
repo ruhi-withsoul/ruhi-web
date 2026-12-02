@@ -111,7 +111,7 @@ be in several.
 
 1. **Content → Add entry → Collection.**
 2. Give it a **Title**, a one-line **Description** and a **Main image** (wide, subject in
-   the centre). It shows on the collection's own page; cards show an illustration.
+   the centre). Not shown for now: the site and share previews use an illustration.
 3. Under **Products**, add products and drag them into the order you want. The collection
    page keeps exactly that order.
 4. **Publish.**
@@ -135,7 +135,7 @@ The home page is the **Page** called **Home** (web address `home`). It is made o
   one when the photo is left empty.
 - **Product grid:** featured products, or a category or collection.
 - **Collection grid:** cards for the collections you pick, with illustrated flowers. A
-  collection's photo shows on its own page.
+  collection's page opens with the same flowers.
 - **Story:** a round photo (keep the subject in the centre) beside a few paragraphs. The
   first paragraph is set larger, so keep it to one short sentence. Home and Our Story show
   an illustration instead of the photo; other pages show one when it is left empty.

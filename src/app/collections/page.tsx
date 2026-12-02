@@ -32,31 +32,31 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CollectionsPage() {
   const [collections, site] = await Promise.all([getCollections(), getSite()]);
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={
-            <Breadcrumbs
-              crumbs={[
-                { name: "Home", href: routes.home },
-                { name: "Collections", href: routes.collections },
-              ]}
-            />
-          }
-          eyebrow="Collections"
-          heading="For the moments that matter"
-          description={DESCRIPTION}
-        />
-        {collections.length > 0 ? (
-          <CollectionGrid
-            collections={collections}
-            headingLevel="h2"
-            className="mt-12"
+    <>
+      <ListingHeader
+        before={
+          <Breadcrumbs
+            crumbs={[
+              { name: "Home", href: routes.home },
+              { name: "Collections", href: routes.collections },
+            ]}
           />
-        ) : (
-          <EmptyState whatsappNumber={site.whatsappNumber} />
-        )}
-      </Container>
-    </Section>
+        }
+        eyebrow="Collections"
+        heading="For the moments that matter"
+        description={DESCRIPTION}
+        // The jasmine: the first two plants are on the tiles below.
+        index={2}
+      />
+      <Section tone="cream" className="pt-12 pb-20 sm:pt-16 sm:pb-28">
+        <Container>
+          {collections.length > 0 ? (
+            <CollectionGrid collections={collections} headingLevel="h2" />
+          ) : (
+            <EmptyState whatsappNumber={site.whatsappNumber} />
+          )}
+        </Container>
+      </Section>
+    </>
   );
 }

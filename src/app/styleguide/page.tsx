@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchFrame } from "@/components/brand/arch-frame";
 import { ArchPattern } from "@/components/brand/arch-pattern";
+import { Botanical } from "@/components/brand/botanical/botanical";
 import { GoldRule } from "@/components/brand/gold-rule";
 import { Logo } from "@/components/brand/logo";
 import { Lotus } from "@/components/brand/lotus";
+import { PouchIllustration } from "@/components/brand/pouch-illustration";
 import { Sparkle } from "@/components/brand/sparkle";
 import { Reveal } from "@/components/motion/reveal";
+import { listingTone } from "@/components/shop/listing-tone";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -260,6 +263,25 @@ export default function StyleguidePage() {
                 <p className="text-small">Thoughtfully packed.</p>
               </Card>
             </Reveal>
+          ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection id="illustrations" eyebrow="Brand" title="Illustrations">
+        {/* [data-art]: scripts/generate-share-art.mjs saves these. */}
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+          <div data-art="pouch">
+            <PouchIllustration />
+          </div>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} data-art={`plant-${index}`}>
+              <div
+                data-tone={listingTone(index)}
+                className="rounded-brand bg-(--bg) p-4"
+              >
+                <Botanical index={index} className="w-full" />
+              </div>
+            </div>
           ))}
         </div>
       </GuideSection>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
-import { CategoryPills } from "@/components/shop/category-pills";
+import { CategorySelect } from "@/components/shop/category-select";
 import { ListingHeader } from "@/components/shop/listing-header";
 import { SortedProducts } from "@/components/shop/sorted-products";
 import { Container } from "@/components/ui/container";
@@ -39,17 +39,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShopPage() {
   const [tree, site] = await Promise.all([getCategoryTree(), getSite()]);
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={<Breadcrumbs crumbs={shopCrumbs([])} />}
-          eyebrow="Shop"
-          heading={HEADING}
-          description={DESCRIPTION}
-        />
-        <CategoryPills tree={tree} className="mt-8" />
-        <SortedProducts query={{}} whatsappNumber={site.whatsappNumber} />
-      </Container>
-    </Section>
+    <>
+      <ListingHeader
+        before={<Breadcrumbs crumbs={shopCrumbs([])} />}
+        eyebrow="Shop"
+        heading={HEADING}
+        description={DESCRIPTION}
+        index={0}
+      />
+      <Section tone="cream" className="pb-20 sm:pb-28">
+        <Container>
+          <SortedProducts
+            query={{}}
+            whatsappNumber={site.whatsappNumber}
+            filter={<CategorySelect tree={tree} />}
+          />
+        </Container>
+      </Section>
+    </>
   );
 }

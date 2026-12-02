@@ -36,6 +36,20 @@ const assets = Promise.all([
   readFile(join(root, "public", logoAssets.word.src.maroon)),
 ]);
 
+/**
+ * An illustration saved by scripts/generate-share-art.mjs: the home pouch,
+ * or a plant on its ground by place (three plants, two grounds).
+ */
+export type ShareArt = "pouch" | { plant: number };
+
+async function loadArt(art: ShareArt): Promise<string> {
+  const name = art === "pouch" ? art : `plant-${art.plant % 6}`;
+  return dataUri(
+    await readFile(join(root, "assets/illustrations", `${name}.svg`)),
+    "image/svg+xml",
+  );
+}
+
 const dataUri = (bytes: Buffer, type: string) =>
   `data:${type};base64,${bytes.toString("base64")}`;
 
@@ -72,6 +86,8 @@ export type ShareImageInput = {
   title: string;
   line: string | null;
   image: Image | null;
+  /** Shown instead of a photo. */
+  art?: ShareArt;
 };
 
 /** Shorten a long line at a word, so it fits two or three lines. */
@@ -87,10 +103,11 @@ export async function renderShareImage({
   title,
   line,
   image,
+  art,
 }: ShareImageInput): Promise<ImageResponse> {
   const [[playfair, cormorant, wordmark], photo] = await Promise.all([
     assets,
-    image ? loadPhoto(image) : null,
+    art ? loadArt(art) : image ? loadPhoto(image) : null,
   ]);
   return new ImageResponse(
     <ShareCard
@@ -119,7 +136,8 @@ export async function siteShareImage(): Promise<ShareImageInput> {
   return {
     title: hero?.heading ?? site.tagline,
     line: hero ? site.tagline : shortLine(siteConfig.description),
-    image: hero?.image ?? null,
+    image: null,
+    art: "pouch",
   };
 }
 
@@ -131,18 +149,28 @@ export function productShareImage(product: Product): ShareImageInput {
   };
 }
 
-export function categoryShareImage(category: Category): ShareImageInput {
+/** `index`: its place among the categories, as on its page. */
+export function categoryShareImage(
+  category: Category,
+  index: number,
+): ShareImageInput {
   return {
     title: category.name,
     line: shortLine(category.description),
-    image: category.image,
+    image: null,
+    art: { plant: index },
   };
 }
 
-export function collectionShareImage(collection: Collection): ShareImageInput {
+/** `index`: its place among the collections, as on its page. */
+export function collectionShareImage(
+  collection: Collection,
+  index: number,
+): ShareImageInput {
   return {
     title: collection.title,
     line: shortLine(collection.description),
-    image: collection.heroImage ?? collection.products[0]?.images[0] ?? null,
+    image: null,
+    art: { plant: index },
   };
 }

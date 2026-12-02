@@ -5,7 +5,11 @@ import { ListingHeader } from "@/components/shop/listing-header";
 import { ProductListing } from "@/components/shop/product-listing";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { getAllCollectionSlugs, getCollectionBySlug } from "@/lib/cms";
+import {
+  getAllCollectionSlugs,
+  getCollectionBySlug,
+  getCollections,
+} from "@/lib/cms";
 import { entityMetadata, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
@@ -58,39 +62,44 @@ export async function generateMetadata({
 export default async function CollectionPage({
   params,
 }: PageProps<"/collections/[slug]">) {
-  const [collection, site] = await Promise.all([
-    getCollectionBySlug((await params).slug),
+  const { slug } = await params;
+  const [collection, collections, site] = await Promise.all([
+    getCollectionBySlug(slug),
+    getCollections(),
     getSite(),
   ]);
   if (!collection) notFound();
+  const index = collections.findIndex((c) => c.slug === slug);
 
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={
-            <Breadcrumbs
-              crumbs={[
-                { name: "Home", href: routes.home },
-                { name: "Collections", href: routes.collections },
-                {
-                  name: collection.title,
-                  href: routes.collection(collection.slug),
-                },
-              ]}
-            />
-          }
-          eyebrow="Collection"
-          heading={collection.title}
-          description={collection.description}
-          image={collection.heroImage}
-        />
-        <ProductListing
-          products={collection.products}
-          whatsappNumber={site.whatsappNumber}
-          className="mt-12"
-        />
-      </Container>
-    </Section>
+    <>
+      <ListingHeader
+        before={
+          <Breadcrumbs
+            crumbs={[
+              { name: "Home", href: routes.home },
+              { name: "Collections", href: routes.collections },
+              {
+                name: collection.title,
+                href: routes.collection(collection.slug),
+              },
+            ]}
+          />
+        }
+        eyebrow="Collection"
+        heading={collection.title}
+        description={collection.description}
+        // Not listed yet (a cache a moment behind): the first look.
+        index={Math.max(0, index)}
+      />
+      <Section tone="cream" className="pt-12 pb-20 sm:pt-16 sm:pb-28">
+        <Container>
+          <ProductListing
+            products={collection.products}
+            whatsappNumber={site.whatsappNumber}
+          />
+        </Container>
+      </Section>
+    </>
   );
 }
