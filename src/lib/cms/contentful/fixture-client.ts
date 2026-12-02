@@ -26,6 +26,7 @@ const linkId = (value: unknown): string | undefined => {
 
 /** One filter per supported parameter. */
 const filters: Record<string, (entry: Entry, value: string) => boolean> = {
+  "sys.id[in]": (entry, value) => value.split(",").includes(entry.sys.id),
   "fields.slug": (entry, value) => field(entry, "slug") === value,
   "fields.featured": (entry, value) =>
     String(field(entry, "featured") ?? false) === value,

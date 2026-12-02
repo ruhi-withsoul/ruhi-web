@@ -1,6 +1,7 @@
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { BagButton } from "@/features/cart/bag-button";
 import { Container } from "@/components/ui/container";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { routes } from "@/lib/routes";
@@ -11,9 +12,10 @@ import { MobileMenu } from "./mobile-menu";
 import { StickyHeader } from "./sticky-header";
 
 /**
- * Site header. Mobile: menu · wordmark · WhatsApp + cart. md and up:
- * wordmark · nav · WhatsApp + cart. Server-rendered; only the menu, the
- * Shop dropdown, active links and the scroll hairline are client leaves.
+ * Site header. Mobile: menu · wordmark · WhatsApp + bag. md and up:
+ * wordmark · nav · WhatsApp + bag. Server-rendered; only the menu, the
+ * Shop dropdown, active links, the bag and the scroll hairline are client
+ * leaves.
  */
 export function Header({ site }: { site: Site }) {
   return (
@@ -66,12 +68,10 @@ export function Header({ site }: { site: Site }) {
               WhatsApp
             </span>
           </a>
-          {/* Reserved for the cart button (Phase 6), so nothing shifts when it lands. */}
-          <div
-            data-slot="cart"
-            aria-hidden="true"
-            className="size-11 shrink-0"
-          />
+          {/* Fixed 44px slot: the count appears after mount without a shift. */}
+          <div data-slot="cart" className="size-11 shrink-0">
+            <BagButton />
+          </div>
         </div>
       </Container>
     </StickyHeader>

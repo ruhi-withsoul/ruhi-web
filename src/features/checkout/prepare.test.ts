@@ -1,0 +1,190 @@
+import { describe, expect, it, vi } from "vitest";
+import { catalogue, soldOutBox } from "./__fixtures__/products";
+import {
+  EMPTY_BAG_MESSAGE,
+  LOAD_FAILED_MESSAGE,
+  UNAVAILABLE_MESSAGE,
+  prepare,
+  reconcile,
+  type Deps,
+} from "./prepare";
+import { REF_PATTERN } from "./ref";
+
+// 2 Dec 2026, 23:45 in India (18:15 UTC).
+const NOW = new Date("2026-12-02T18:15:00Z");
+
+function deps(overrides: Partial<Deps> = {}): Deps & {
+  findProducts: ReturnType<typeof vi.fn>;
+} {
+  const findProducts = vi.fn(async (ids: readonly string[]) =>
+    catalogue.filter((p) => ids.includes(p.id)),
+  );
+  return { findProducts, now: () => NOW, ...overrides } as never;
+}
+
+const details = {
+  name: "Anjali Menon",
+  city: "Thrissur",
+  pincode: "680001",
+  neededBy: "2026-12-12",
+  note: "Ribbons in gold, please.",
+};
+
+describe("reconcile", () => {
+  it("asks the CMS once for every product in the bag", async () => {
+    const d = deps();
+    await reconcile(
+      [
+        { productId: "box", qty: 1 },
+        { productId: "pouch", variantId: "200g", qty: 1 },
+        { productId: "favours", qty: 25 },
+      ],
+      d,
+    );
+    expect(d.findProducts).toHaveBeenCalledTimes(1);
+    expect(d.findProducts).toHaveBeenCalledWith(["box", "pouch", "favours"]);
+  });
+
+  it("uses today's date in India", async () => {
+    // 18:45 UTC on 2 Dec is already 3 Dec in India.
+    const result = await reconcile([{ productId: "box", qty: 1 }], {
+      ...deps(),
+      now: () => new Date("2026-12-02T18:45:00Z"),
+    });
+    expect(result.ok && result.reconciliation.today).toBe("2026-12-03");
+    expect(result.ok && result.reconciliation.earliestDate).toBe("2026-12-04");
+  });
+
+  it.each([
+    ["not an array", { lines: [] }],
+    ["a fractional quantity", [{ productId: "box", qty: 1.5 }]],
+    ["a quantity over 999", [{ productId: "box", qty: 1000 }]],
+    [
+      "too many lines",
+      Array.from({ length: 21 }, (_, i) => ({ productId: `p${i}`, qty: 1 })),
+    ],
+  ])("refuses %s without asking the CMS", async (_, input) => {
+    const d = deps();
+    expect(await reconcile(input, d)).toEqual({
+      ok: false,
+      message: LOAD_FAILED_MESSAGE,
+    });
+    expect(d.findProducts).not.toHaveBeenCalled();
+  });
+});
+
+describe("prepare", () => {
+  const lines = [
+    { productId: "pouch", variantId: "200g", qty: 2 },
+    { productId: "favours", qty: 25 },
+  ];
+
+  it("builds the draft from the server's prices, never the browser's", async () => {
+    const result = await prepare(
+      [{ ...lines[0], seenPrice: 1, price: 1 }, lines[1]],
+      details,
+      deps({ createRef: () => "RUHI-7K3M" }),
+    );
+    expect(result).toEqual({
+      ok: true,
+      draft: {
+        ref: "RUHI-7K3M",
+        lines: [
+          {
+            name: "Cashew Thank-you Pouch",
+            variantLabel: "200 g",
+            qty: 2,
+            unitPrice: 65000,
+            lineTotal: 130000,
+          },
+          {
+            name: "Wedding Favour Pouch",
+            variantLabel: null,
+            qty: 25,
+            unitPrice: null,
+            lineTotal: null,
+          },
+        ],
+        subtotal: 130000,
+        hasPriceOnRequest: true,
+        details: { ...details, otherCity: "" },
+        earliestDate: "2026-12-12",
+      },
+    });
+  });
+
+  it("makes a RUHI- reference by default", async () => {
+    const result = await prepare(lines, details, deps());
+    expect(result.ok && result.draft.ref).toMatch(REF_PATTERN);
+  });
+
+  it("refuses an empty bag", async () => {
+    expect(await prepare([], details, deps())).toEqual({
+      ok: false,
+      message: EMPTY_BAG_MESSAGE,
+    });
+  });
+
+  it.each([
+    ["sold out", { productId: soldOutBox.id, qty: 1 }, "soldOut"],
+    ["removed", { productId: "gone", qty: 1 }, "removed"],
+    ["below the minimum", { productId: "favours", qty: 5 }, "belowMinimum"],
+  ])(
+    "refuses a line that is %s, and returns the bag",
+    async (_, line, status) => {
+      const result = await prepare(
+        [{ productId: "box", qty: 1 }, line],
+        { ...details, neededBy: "2026-12-20" },
+        deps(),
+      );
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.message).toBe(UNAVAILABLE_MESSAGE);
+      expect(result.reconciliation?.lines[1]?.status).toBe(status);
+    },
+  );
+
+  it("refuses a date before the longest lead time allows", async () => {
+    // Favours take 10 days: 2 Dec + 10 = 12 Dec.
+    const result = await prepare(
+      lines,
+      { ...details, neededBy: "2026-12-11" },
+      deps(),
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      errors: { neededBy: "The earliest we can have it ready is 12 Dec." },
+    });
+  });
+
+  it("refuses invalid details with field messages", async () => {
+    const result = await prepare(
+      lines,
+      { ...details, name: "", pincode: "12" },
+      deps(),
+    );
+    expect(result).toMatchObject({
+      ok: false,
+      errors: {
+        name: "Please tell us your name.",
+        pincode: "Please enter a 6-digit pincode.",
+      },
+    });
+  });
+
+  it("reads the catalogue again: a price changed since the bag was shown is used", async () => {
+    const d = deps({
+      findProducts: async () =>
+        catalogue.map((p) => (p.id === "box" ? { ...p, price: 99000 } : p)),
+    });
+    const result = await prepare(
+      [{ productId: "box", qty: 2 }],
+      {
+        ...details,
+        neededBy: "2026-12-04",
+      },
+      d,
+    );
+    expect(result.ok && result.draft.subtotal).toBe(198000);
+  });
+});

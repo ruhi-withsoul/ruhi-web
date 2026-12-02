@@ -66,6 +66,7 @@ export async function generateMetadata({
 /** Only what the client-side order panel needs. */
 function purchasable(product: Product): PurchasableProduct {
   const {
+    id,
     name,
     slug,
     price,
@@ -76,6 +77,7 @@ function purchasable(product: Product): PurchasableProduct {
     availability,
   } = product;
   return {
+    id,
     name,
     slug,
     price,

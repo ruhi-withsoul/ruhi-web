@@ -3,6 +3,7 @@
 import { MessageCircle } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { AddToBagButton } from "@/features/cart/add-to-bag-button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { Product, ProductVariant } from "@/lib/cms";
 import {
@@ -22,6 +23,7 @@ import { VariantPicker } from "./variant-picker";
 /** Only what ordering needs, so the client gets a small payload. */
 export type PurchasableProduct = Pick<
   Product,
+  | "id"
   | "name"
   | "slug"
   | "price"
@@ -50,7 +52,7 @@ function writeVariantToUrl(variant: ProductVariant) {
 }
 
 /**
- * Price, options, quantity and the WhatsApp order button. The price
+ * Price, options, quantity, "Add to bag" and the WhatsApp order button. The price
  * follows the chosen option; the choice is kept in ?variant= so the URL
  * can be shared. The message is built here because quantity and option
  * live here; the format lives in lib/whatsapp/messages.
@@ -129,22 +131,26 @@ export function ProductPurchase({
             </Button>
           </>
         ) : (
-          <Button
-            href={orderHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-order-button=""
-            className="w-full sm:w-auto"
-          >
-            <MessageCircle aria-hidden="true" className="size-5" />
-            Order on WhatsApp
-          </Button>
+          <>
+            <AddToBagButton
+              product={product}
+              variant={variant}
+              quantity={quantity}
+              className="w-full sm:w-auto"
+            />
+            <Button
+              variant="secondary"
+              href={orderHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-order-button=""
+              className="w-full sm:w-auto"
+            >
+              <MessageCircle aria-hidden="true" className="size-5" />
+              Order on WhatsApp
+            </Button>
+          </>
         )}
-        {/*
-         * PHASE 6 SLOT — "Add to bag": render <AddToBagButton product
-         * variant quantity /> here, beside "Order on WhatsApp", using the
-         * same `variant` and `quantity` state. Hide it when sold out.
-         */}
       </div>
     </div>
   );
