@@ -1,24 +1,85 @@
-import { MessageCircle } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { TrackClicks } from "@/components/analytics/track-clicks";
+import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
 import { Lotus } from "@/components/brand/lotus";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
+import { quietLinkClassName } from "@/components/ui/quiet-link-class";
+import { CONTACT_SLUG } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { ARCH_SIZE, FirstScreen } from "./first-screen";
 import type { SectionProps } from "./types";
 
 /**
  * An invitation to message us. The number comes from Site settings; the
  * message is pre-typed from the section, and can be changed before sending.
+ * On Contact, the email address sits beside it.
+ * First on a page (Contact), it opens it: one screen, with an illustration,
+ * and its heading is the page's h1.
  */
 export function WhatsAppCalloutSection({
   section,
   context,
   headingId,
+  isFirst,
 }: SectionProps<"whatsAppCallout">) {
   const { heading, body, buttonLabel, prefillMessage } = section;
-  const href = buildWhatsAppUrl(context.whatsappNumber, prefillMessage);
+  // Contact only: elsewhere WhatsApp is the one thing to do.
+  const email = context.slug === CONTACT_SLUG ? context.contactEmail : null;
+  const actions = (className: string) => (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-x-8 gap-y-1",
+        className,
+      )}
+    >
+      <TrackClicks event="whatsapp_callout_click">
+        <Button
+          href={buildWhatsAppUrl(context.whatsappNumber, prefillMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle aria-hidden="true" className="size-5" />
+          {buttonLabel}
+        </Button>
+      </TrackClicks>
+      {/* The address itself, so it can be copied without a mail app. */}
+      {email && (
+        <a
+          href={`mailto:${email}`}
+          aria-label={`Email us: ${email}`}
+          className={quietLinkClassName("min-w-0")}
+        >
+          <Mail aria-hidden="true" className="size-5 shrink-0" />
+          <span className="min-w-0 wrap-anywhere">{email}</span>
+        </a>
+      )}
+    </div>
+  );
+
+  if (isFirst) {
+    return (
+      <FirstScreen picture={<EnvelopeIllustration className={ARCH_SIZE} />}>
+        <Heading
+          as="h1"
+          size="display"
+          id={headingId}
+          className="max-sm:text-h1 short:text-h2"
+        >
+          {heading}
+        </Heading>
+        {body && (
+          <p className="mx-auto mt-4 max-w-prose text-balance split:mx-0 lg:split:mt-6 short:split:mt-2">
+            {body}
+          </p>
+        )}
+        {actions("mt-6 split:justify-start lg:split:mt-10 short:split:mt-4")}
+      </FirstScreen>
+    );
+  }
 
   return (
     <Container width="narrow" className="text-center">
@@ -27,18 +88,10 @@ export function WhatsAppCalloutSection({
         <Heading as="h2" id={headingId}>
           {heading}
         </Heading>
-        {body && <p className="mx-auto mt-4 max-w-prose">{body}</p>}
-        <TrackClicks event="whatsapp_callout_click">
-          <Button
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8"
-          >
-            <MessageCircle aria-hidden="true" className="size-5" />
-            {buttonLabel}
-          </Button>
-        </TrackClicks>
+        {body && (
+          <p className="mx-auto mt-4 max-w-prose text-balance">{body}</p>
+        )}
+        {actions("mt-8")}
       </Reveal>
     </Container>
   );

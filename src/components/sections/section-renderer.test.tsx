@@ -6,15 +6,26 @@ import { makeProduct } from "@/test/product";
 import { SectionRenderer, sectionsHaveH1 } from "./section-renderer";
 
 vi.mock("next/image", () => ({
-  default: ({ src, alt }: { src: string; alt: string }) => (
+  default: ({
+    src,
+    alt,
+    loading,
+    fetchPriority,
+  }: Pick<
+    React.ComponentProps<"img">,
+    "src" | "alt" | "loading" | "fetchPriority"
+  >) => (
     // eslint-disable-next-line @next/next/no-img-element -- test stand-in
-    <img src={src} alt={alt} />
+    <img src={src} alt={alt} loading={loading} fetchPriority={fetchPriority} />
   ),
 }));
 
 // jsdom has no IntersectionObserver; motion is not what these tests check.
 vi.mock("@/components/motion/reveal", () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("@/components/motion/bloom", () => ({
+  Bloom: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 const context = { whatsappNumber: "919812345678" };
@@ -110,11 +121,20 @@ describe("SectionRenderer", () => {
 
   it("drops the top padding of a section that shares its neighbour's tone", () => {
     const { container } = render(
-      <SectionRenderer sections={[hero(), grid()]} context={context} />,
+      <SectionRenderer sections={[grid(), grid()]} context={context} />,
     );
     const [first, second] = container.querySelectorAll("section");
     expect(first?.className).not.toMatch(/\bpt-0\b/);
     expect(second?.className).toMatch(/\bpt-0\b/);
+  });
+
+  it("keeps the top padding of a section under the hero", () => {
+    const { container } = render(
+      <SectionRenderer sections={[hero(), grid()]} context={context} />,
+    );
+    const [first, second] = container.querySelectorAll("section");
+    expect(first?.className).toMatch(/\bpy-0\b/);
+    expect(second?.className).not.toMatch(/\bpt-0\b/);
   });
 
   it("skips an unknown section type and logs it once", () => {
@@ -168,6 +188,62 @@ describe("SectionRenderer", () => {
     expect(screen.getByText("Anjali · Kochi")).toBeTruthy();
   });
 
+  it("draws the pouch in the home hero", () => {
+    render(
+      <SectionRenderer
+        sections={[hero()]}
+        context={{ ...context, slug: "home" }}
+      />,
+    );
+    expect(screen.getByRole("img", { name: /open pouch/ })).toBeTruthy();
+  });
+
+  it("loads a first hero's photo at once, in a 4:5 arch", () => {
+    const section = {
+      ...hero(),
+      image: {
+        url: "https://images.ctfassets.net/s/a/b/hero.jpg",
+        alt: "Hands tying a ribbon",
+        width: 1200,
+        height: 1500,
+      },
+    } as Section;
+    render(<SectionRenderer sections={[section]} context={context} />);
+    const photo = screen.getByAltText("Hands tying a ribbon");
+    expect(photo.getAttribute("fetchpriority")).toBe("high");
+    expect(photo.getAttribute("loading")).toBe("eager");
+    expect(photo.closest(".aspect-4\\/5")).not.toBeNull();
+  });
+
+  it("opens the page with a WhatsApp section that comes first", () => {
+    const sections = [callout(), grid()];
+    const { container } = render(
+      <SectionRenderer sections={sections} context={context} />,
+    );
+    expect(sectionsHaveH1(sections)).toBe(true);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("img", { name: /envelope/ })).toBeTruthy();
+    expect(container.querySelector("section")?.className).toMatch(/\bpy-0\b/);
+  });
+
+  it("adds the email address on Contact only", () => {
+    const show = (extra: { slug: string; contactEmail: string }) => {
+      cleanup();
+      render(
+        <SectionRenderer
+          sections={[callout()]}
+          context={{ ...context, ...extra }}
+        />,
+      );
+      return screen.queryByRole("link", { name: /^Email us/ });
+    };
+    const contactEmail = "hello@example.com";
+    const link = show({ slug: "contact", contactEmail });
+    expect(link?.getAttribute("href")).toBe("mailto:hello@example.com");
+    expect(link?.textContent).toBe(contactEmail);
+    expect(show({ slug: "home", contactEmail })).toBeNull();
+  });
+
   it("links the WhatsApp button to wa.me with the encoded pre-filled message", () => {
     render(<SectionRenderer sections={[callout()]} context={context} />);
     const button = screen.getByRole("link", {
@@ -179,7 +255,7 @@ describe("SectionRenderer", () => {
     expect(button.getAttribute("target")).toBe("_blank");
   });
 
-  it("renders the hero's CMS links as buttons, and the logo when there is no image", () => {
+  it("renders the hero's CMS links, and the illustration when there is no image", () => {
     render(<SectionRenderer sections={[hero()]} context={context} />);
     expect(
       screen.getByRole("link", { name: "Shop" }).getAttribute("href"),
@@ -187,7 +263,7 @@ describe("SectionRenderer", () => {
     expect(
       screen.getByRole("link", { name: "Our story" }).getAttribute("href"),
     ).toBe("/our-story");
-    expect(screen.getByAltText("Ruhi — Crafted with Soul")).toBeTruthy();
+    expect(screen.getByRole("img", { name: /gift box/ })).toBeTruthy();
   });
 });
 

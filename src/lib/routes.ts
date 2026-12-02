@@ -9,6 +9,9 @@ import type { Link, LinkTarget } from "@/lib/cms";
 /** The page slug that is served at "/". */
 export const HOME_SLUG = "home";
 
+/** The contact page, which has its own illustration. */
+export const CONTACT_SLUG = "contact";
+
 export const routes = {
   home: "/",
   shop: "/shop",

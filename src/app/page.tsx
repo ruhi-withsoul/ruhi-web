@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import { withIllustrations } from "@/components/sections/illustrated-pages";
 import {
   SectionRenderer,
   sectionsHaveH1,
@@ -70,16 +71,16 @@ export default async function HomePage() {
     );
   }
 
+  const sections = withIllustrations(page.slug, page.sections);
+
   return (
     <>
       {jsonLd}
       {/* The hero's heading is the page's h1; without a hero, name the page. */}
-      {!sectionsHaveH1(page.sections) && (
-        <h1 className="sr-only">{page.title}</h1>
-      )}
+      {!sectionsHaveH1(sections) && <h1 className="sr-only">{page.title}</h1>}
       <SectionRenderer
-        sections={page.sections}
-        context={{ whatsappNumber: site.whatsappNumber }}
+        sections={sections}
+        context={{ whatsappNumber: site.whatsappNumber, slug: page.slug }}
       />
     </>
   );

@@ -1,56 +1,45 @@
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { ArchFrame } from "@/components/brand/arch-frame";
-import { ArchPattern } from "@/components/brand/arch-pattern";
-import { Logo } from "@/components/brand/logo";
-import { Container } from "@/components/ui/container";
+import { GiftBoxIllustration } from "@/components/brand/gift-box-illustration";
+import { PouchIllustration } from "@/components/brand/pouch-illustration";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
 import { LinkButton } from "@/components/ui/link-button";
-import { isDarkTone } from "@/components/ui/section-tones";
-import { resolveLink } from "@/lib/routes";
-import { cn } from "@/lib/utils/cn";
+import { quietLinkClassName } from "@/components/ui/quiet-link-class";
+import { SiteLink } from "@/components/ui/site-link";
+import { HOME_SLUG, resolveLink } from "@/lib/routes";
+import { ARCH_SIZE, FirstScreen } from "./first-screen";
 import type { SectionProps } from "./types";
 
-/*
- * Image column width: 288px on phones, 384px from sm, half the container
- * from lg (max 512px inside the 1152px container). `sizes` must match.
- */
-const MEDIA_WIDTH = "mx-auto w-full max-w-72 sm:max-w-sm lg:max-w-lg";
+// The arch is at most half the screen wide and 4/5 of its height (split),
+// or about two thirds of a phone's width (stacked).
 const IMAGE_SIZES =
-  "(min-width: 1152px) 512px, (min-width: 1024px) calc(50vw - 64px), (min-width: 640px) 384px, 288px";
+  "(min-width: 640px) and (min-aspect-ratio: 1/1) min(50vw, 80vh), 70vw";
 
 /**
- * The opening band. Phones: image above, text below. lg and up: text left,
- * image right. Not wrapped in Reveal: the image (or heading) is the LCP
- * element and must paint at once.
+ * The opening band. The arch holds the section's photo, or a brand
+ * illustration when there is none.
+ *
+ * Not wrapped in Reveal: the image (or heading) is the LCP element and must
+ * paint at once.
  */
 export function HeroSection({
   section,
+  context,
   headingId,
   isFirst,
 }: SectionProps<"hero">) {
   const { eyebrow, heading, body, image, links } = section;
+  const Illustration =
+    context.slug === HOME_SLUG ? PouchIllustration : GiftBoxIllustration;
   const [primary, secondary] = links.map(resolveLink);
 
   return (
-    <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div className="order-2 text-center lg:order-1 lg:text-left">
-        {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-        <Heading as="h1" size="display" id={headingId}>
-          {heading}
-        </Heading>
-        {body && <p className="mx-auto mt-5 max-w-prose lg:mx-0">{body}</p>}
-        {primary && (
-          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <LinkButton link={primary} />
-            {secondary && <LinkButton link={secondary} variant="secondary" />}
-          </div>
-        )}
-      </div>
-
-      <div className="order-1 lg:order-2">
-        {image ? (
-          <ArchFrame ratio="4/5" outline className={MEDIA_WIDTH}>
+    <FirstScreen
+      picture={
+        image ? (
+          <ArchFrame ratio="4/5" outline className={ARCH_SIZE}>
             <Image
               src={image.url}
               alt={image.alt}
@@ -63,42 +52,42 @@ export function HeroSection({
             />
           </ArchFrame>
         ) : (
-          <HeroFallback dark={isDarkTone(section.tone)} priority={isFirst} />
-        )}
-      </div>
-    </Container>
-  );
-}
-
-/**
- * No photo yet: the full logo (which carries the tagline) on faint arches.
- * Same box as the image, so swapping one in later moves nothing.
- */
-function HeroFallback({
-  dark,
-  priority,
-}: {
-  dark: boolean;
-  priority: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "relative flex aspect-4/5 items-center justify-center",
-        MEDIA_WIDTH,
-      )}
+          <Illustration className={ARCH_SIZE} />
+        )
+      }
     >
-      <ArchPattern className="absolute inset-0" />
-      <Logo
-        variant="full"
-        tone={dark ? "cream" : "maroon"}
-        // With clear space, 200px fits the 288px phone column.
-        width={200}
-        priority={priority}
-        title="Ruhi — Crafted with Soul"
-        clearSpace
-        className="relative"
-      />
-    </div>
+      {eyebrow && (
+        <Eyebrow className="mb-3 split:mb-5 short:split:hidden">
+          {eyebrow}
+        </Eyebrow>
+      )}
+      <Heading
+        as="h1"
+        size="display"
+        id={headingId}
+        className="max-sm:text-h1 short:text-h2"
+      >
+        {heading}
+      </Heading>
+      {body && (
+        <p className="mx-auto mt-4 max-w-prose text-balance split:mx-0 lg:split:mt-6 short:split:mt-2">
+          {body}
+        </p>
+      )}
+      {primary && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 split:justify-start lg:split:mt-10 short:split:mt-4">
+          <LinkButton link={primary} />
+          {secondary && (
+            <SiteLink link={secondary} className={quietLinkClassName()}>
+              {secondary.label}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 transition-transform duration-(--duration-fast) ease-brand motion-safe:group-hover:translate-x-1"
+              />
+            </SiteLink>
+          )}
+        </div>
+      )}
+    </FirstScreen>
   );
 }

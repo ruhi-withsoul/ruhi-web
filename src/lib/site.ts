@@ -46,6 +46,8 @@ export type Site = {
   /** Digits with country code: for messages with pre-filled text. */
   whatsappNumber: string;
   whatsappUrl: string;
+  /** Shown on the Contact page. */
+  contactEmail: string;
   nav: NavItem[];
   footerGroups: FooterGroup[];
   business: Business;
@@ -115,6 +117,7 @@ export const getSite = cache(async (): Promise<Site> => {
     instagramUrl: settings?.instagramUrl ?? null,
     whatsappNumber,
     whatsappUrl: buildWhatsAppUrl(whatsappNumber),
+    contactEmail: settings?.contactEmail ?? siteConfig.contactEmail,
     nav: buildNav(settings?.navLinks ?? FALLBACK_NAV, tree),
     footerGroups: buildFooterGroups(settings?.footerLinkGroups ?? []),
     business: {
