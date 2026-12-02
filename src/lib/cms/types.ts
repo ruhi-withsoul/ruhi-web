@@ -102,6 +102,19 @@ export type ProductVariant = {
   sku: string | null;
 };
 
+/** The symbol on Indian food labels. Products with no mark leave it null. */
+export type VegMark = "veg" | "nonVeg";
+
+/** Label details for a product that contains food. Each is null if not given. */
+export type FoodDetails = {
+  /** As on the label, largest first. */
+  ingredients: string | null;
+  allergens: string | null;
+  vegMark: VegMark | null;
+  /** Short, e.g. "Best within 30 days". */
+  bestBefore: string | null;
+};
+
 /** Just enough of a collection to link to it. */
 export type CollectionSummary = {
   title: string;
@@ -131,6 +144,10 @@ export type Product = {
   availability: Availability;
   featured: boolean;
   variants: ProductVariant[];
+  /** Set exactly when the product contains food. */
+  food: FoodDetails | null;
+  /** Where it is made, e.g. "India". Never empty. */
+  countryOfOrigin: string;
   seo: Seo | null;
   /** ISO 8601, first published. Drives "newest". Null if the CMS didn't say. */
   createdAt: string | null;
@@ -228,6 +245,13 @@ export type WhatsAppCalloutSection = SectionBase & {
   prefillMessage: string;
 };
 
+/** A heading and formatted text, e.g. a policy page. */
+export type RichTextSection = SectionBase & {
+  type: "richText";
+  heading: string;
+  body: RichText;
+};
+
 /** Discriminated on `type`; one renderer per member (components/sections). */
 export type Section =
   | HeroSection
@@ -235,7 +259,8 @@ export type Section =
   | CollectionGridSection
   | StorySection
   | TestimonialsSection
-  | WhatsAppCalloutSection;
+  | WhatsAppCalloutSection
+  | RichTextSection;
 
 export type SectionType = Section["type"];
 
@@ -245,6 +270,14 @@ export type Page = {
   slug: string;
   sections: Section[];
   seo: Seo | null;
+};
+
+/** The person who handles complaints (Consumer Protection (E-Commerce) Rules). */
+export type GrievanceOfficer = {
+  name: string;
+  designation: string;
+  email: string;
+  phone: string | null;
 };
 
 export type SiteSettings = {
@@ -260,6 +293,16 @@ export type SiteSettings = {
   /** Footer columns, in order. Groups whose links all failed to resolve are kept, empty. */
   footerLinkGroups: LinkGroup[];
   defaultSeo: Seo;
+  /** The registered business name. Null until filled in. */
+  businessName: string | null;
+  /** One string per line. Empty until filled in. */
+  businessAddress: string[];
+  contactEmail: string | null;
+  contactPhone: string | null;
+  /** Null unless name, designation and email are all filled in. */
+  grievanceOfficer: GrievanceOfficer | null;
+  /** 14 digits. Null until filled in. */
+  fssaiNumber: string | null;
 };
 
 // ---------------------------------------------------------------------------

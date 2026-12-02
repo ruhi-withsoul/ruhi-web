@@ -3,6 +3,7 @@
 import { MessageCircle } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import { AddToBagButton } from "@/features/cart/add-to-bag-button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { Product, ProductVariant } from "@/lib/cms";
@@ -144,6 +145,12 @@ export function ProductPurchase({
               target="_blank"
               rel="noopener noreferrer"
               data-order-button=""
+              onClick={() =>
+                track("whatsapp_product_click", {
+                  productSlug: product.slug,
+                  qty: quantity,
+                })
+              }
               className="w-full sm:w-auto"
             >
               <MessageCircle aria-hidden="true" className="size-5" />

@@ -20,6 +20,8 @@
     "fixtures:images": "node scripts/contentful/fixture-images.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
@@ -31,6 +33,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",

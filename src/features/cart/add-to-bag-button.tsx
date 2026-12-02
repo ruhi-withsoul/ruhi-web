@@ -3,6 +3,7 @@
 import { Check, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
+import { track } from "@/lib/analytics";
 import type { Product, ProductVariant } from "@/lib/cms";
 import { bagStore } from "./bag";
 import { lineKey, MAX_LINES } from "./bag-store";
@@ -18,7 +19,7 @@ export const BAG_FULL_MESSAGE = `Your bag holds up to ${MAX_LINES} different thi
 type AddToBagButtonProps = {
   product: Pick<
     Product,
-    "id" | "price" | "priceOnRequest" | "minOrderQty" | "availability"
+    "id" | "slug" | "price" | "priceOnRequest" | "minOrderQty" | "availability"
   >;
   variant: Pick<ProductVariant, "id" | "price"> | null;
   quantity: number;
@@ -66,6 +67,7 @@ export function AddToBagButton({
       return;
     }
     addLine({ ...ref, qty: quantity, minOrderQty: product.minOrderQty });
+    track("add_to_bag", { productSlug: product.slug, qty: quantity });
 
     // The price they saw when adding, to tell them later if it changes.
     if (!(key in readSeenPrices())) {

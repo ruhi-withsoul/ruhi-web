@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/coming-soon";
-import { SectionRenderer } from "@/components/sections/section-renderer";
+import {
+  SectionRenderer,
+  sectionsHaveH1,
+} from "@/components/sections/section-renderer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { getPage } from "@/lib/cms";
-import { organizationJsonLd, resolveSeo, seoMetadata } from "@/lib/metadata";
+import {
+  organizationJsonLd,
+  resolveSeo,
+  seoMetadata,
+  withShareImage,
+} from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 
@@ -20,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const seo = resolveSeo(page?.seo ?? null, site.defaultSeo);
   // Home is the brand itself: no "· Ruhi" suffix.
-  return { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } };
+  return withShareImage(
+    { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } },
+    { url: routes.homeShareImage, alt: "Ruhi — Crafted with Soul" },
+  );
 }
 
 export default async function HomePage() {
@@ -63,7 +74,7 @@ export default async function HomePage() {
     <>
       {jsonLd}
       {/* The hero's heading is the page's h1; without a hero, name the page. */}
-      {!page.sections.some((s) => s.type === "hero") && (
+      {!sectionsHaveH1(page.sections) && (
         <h1 className="sr-only">{page.title}</h1>
       )}
       <SectionRenderer

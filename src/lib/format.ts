@@ -31,3 +31,8 @@ export function formatPrice(paise: number): string {
   const formatter = paise % 100 === 0 ? wholeRupees : withPaise;
   return formatter.format(paise / 100);
 }
+
+/** "FSSAI no. 12345678901234", as the footer and food details show it. */
+export function fssaiLabel(number: string): string {
+  return `FSSAI no. ${number}`;
+}

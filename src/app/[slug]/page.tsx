@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import {
+  SectionRenderer,
+  sectionsHaveH1,
+} from "@/components/sections/section-renderer";
 import { getAllPageSlugs, getPage } from "@/lib/cms";
 import { entityMetadata } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
@@ -14,7 +18,7 @@ import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
  */
 export const ensureStatic = "navigation";
 
-/** CMS pages other than home, e.g. /our-story, /contact. */
+/** CMS pages other than home, e.g. /our-story, /contact, /privacy. */
 export async function generateStaticParams() {
   const slugs = await getAllPageSlugs();
   return atLeastOne(
@@ -47,7 +51,18 @@ export default async function CmsPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   // The home page lives at "/" only.
   if (slug === HOME_SLUG) permanentRedirect(routes.home);
-  const page = await getPage(slug);
+  const [page, site] = await Promise.all([getPage(slug), getSite()]);
   if (!page) notFound();
-  return <ComingSoon heading={page.title} />;
+  if (page.sections.length === 0) return <ComingSoon heading={page.title} />;
+  return (
+    <>
+      {!sectionsHaveH1(page.sections) && (
+        <h1 className="sr-only">{page.title}</h1>
+      )}
+      <SectionRenderer
+        sections={page.sections}
+        context={{ whatsappNumber: site.whatsappNumber }}
+      />
+    </>
+  );
 }

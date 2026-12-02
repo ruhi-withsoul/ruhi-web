@@ -1,4 +1,5 @@
 import { MessageCircle } from "lucide-react";
+import { TrackClicks } from "@/components/analytics/track-clicks";
 import { Lotus } from "@/components/brand/lotus";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
@@ -27,15 +28,17 @@ export function WhatsAppCalloutSection({
           {heading}
         </Heading>
         {body && <p className="mx-auto mt-4 max-w-prose">{body}</p>}
-        <Button
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8"
-        >
-          <MessageCircle aria-hidden="true" className="size-5" />
-          {buttonLabel}
-        </Button>
+        <TrackClicks event="whatsapp_callout_click">
+          <Button
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8"
+          >
+            <MessageCircle aria-hidden="true" className="size-5" />
+            {buttonLabel}
+          </Button>
+        </TrackClicks>
       </Reveal>
     </Container>
   );

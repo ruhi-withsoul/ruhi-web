@@ -19,6 +19,7 @@ export const CONTENT_TYPE = {
   sectionStory: "sectionStory",
   sectionTestimonials: "sectionTestimonials",
   sectionWhatsAppCallout: "sectionWhatsAppCallout",
+  sectionRichText: "sectionRichText",
   testimonial: "testimonial",
 } as const;
 
@@ -32,4 +33,5 @@ export const SECTION_CONTENT_TYPES = [
   CONTENT_TYPE.sectionStory,
   CONTENT_TYPE.sectionTestimonials,
   CONTENT_TYPE.sectionWhatsAppCallout,
+  CONTENT_TYPE.sectionRichText,
 ] as const;

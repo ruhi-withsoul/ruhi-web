@@ -16,6 +16,7 @@ import {
   mapSiteSettings,
 } from "./contentful/mappers";
 import { createResolver } from "./contentful/resolve";
+import { contentfulImageUrl } from "./contentful/image-url";
 import { tagsForWebhook } from "./contentful/webhook";
 import {
   DEFAULT_SORT,
@@ -32,6 +33,7 @@ import type {
   CategorySummary,
   Collection,
   CollectionCard,
+  Image,
   Page,
   Product,
   ProductGridSection,
@@ -455,6 +457,20 @@ export async function getSitemapEntries(): Promise<SitemapEntries> {
       .filter((p) => !p.seo?.noindex)
       .map(({ slug, updatedAt }) => ({ slug, updatedAt })),
   };
+}
+
+/**
+ * A JPEG of a CMS image at `width` pixels, for places that can't decode
+ * WebP (share images). Local paths (fixture images) come back unchanged.
+ */
+export function jpegImageUrl(image: Image, width: number): string {
+  return contentfulImageUrl({
+    src: image.url,
+    width,
+    quality: 80,
+    format: "jpg",
+    force: true,
+  });
 }
 
 /** Content types that have their own URL, for draft-mode previews. */

@@ -3,7 +3,8 @@
 import { ShoppingBag } from "lucide-react";
 import { useRef } from "react";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
-import { useBag, useBagHydrated } from "./bag";
+import { track } from "@/lib/analytics";
+import { bagStore, useBag, useBagHydrated } from "./bag";
 import { selectCount } from "./bag-store";
 import { BagDrawer } from "./bag-drawer";
 import { drawerStore, useDrawer } from "./drawer-store";
@@ -34,7 +35,10 @@ export function BagButton() {
         aria-label={bagLabel(shown)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => drawerStore.getState().show(button.current)}
+        onClick={() => {
+          drawerStore.getState().show(button.current);
+          track("open_bag", { lineCount: bagStore.getState().lines.length });
+        }}
         className={iconButtonClassName("relative")}
       >
         <ShoppingBag aria-hidden="true" className="size-6" />

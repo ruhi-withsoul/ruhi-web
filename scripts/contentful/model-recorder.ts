@@ -4,6 +4,7 @@ import catalogue from "./migrations/0001-catalogue.ts";
 import pages from "./migrations/0002-pages.ts";
 import siteLinks from "./migrations/0003-site-links.ts";
 import sectionTones from "./migrations/0004-section-tones.ts";
+import launchReadiness from "./migrations/0005-launch-readiness.ts";
 
 /** Test helper: run migrations against a recorder instead of a space. */
 
@@ -21,6 +22,21 @@ export function recordModel(...migrations: ((m: Migration) => void)[]) {
     createField(fieldId: string, options: IFieldOptions) {
       if (type.fields.has(fieldId)) throw new Error(`${fieldId} created twice`);
       type.fields.set(fieldId, options);
+    },
+    editField(fieldId: string) {
+      const options = type.fields.get(fieldId);
+      if (!options) throw new Error(`${fieldId} edited before it was created`);
+      const chain = {
+        items(items: IFieldOptions["items"]) {
+          options.items = items;
+          return chain;
+        },
+        validations(validations: IFieldOptions["validations"]) {
+          options.validations = validations;
+          return chain;
+        },
+      };
+      return chain;
     },
     displayField(fieldId: string) {
       type.displayField = fieldId;
@@ -58,4 +74,4 @@ export function recordModel(...migrations: ((m: Migration) => void)[]) {
 
 /** The full content model, as all migrations define it. */
 export const contentModel = () =>
-  recordModel(catalogue, pages, siteLinks, sectionTones);
+  recordModel(catalogue, pages, siteLinks, sectionTones, launchReadiness);

@@ -21,6 +21,17 @@ export const routes = {
   /** A category by its full path, e.g. ["gifting", "gift-boxes"] → "/shop/gifting/gift-boxes". */
   category: (path: readonly string[]) => `/shop/${path.join("/")}`,
   collection: (slug: string) => `/collections/${slug}`,
+  /** Share images (opengraph-image routes), set explicitly in metadata. */
+  homeShareImage: "/opengraph-image",
+  productShareImage: (slug: string) => `/products/${slug}/opengraph-image`,
+  collectionShareImage: (slug: string) =>
+    `/collections/${slug}/opengraph-image`,
+  /**
+   * A category's share image. Categories live under a catch-all route,
+   * which can't hold an opengraph-image file, so it has its own route.
+   */
+  categoryShareImage: (path: readonly string[]) =>
+    `/share-image/category/${path.join("/")}`,
 } as const;
 
 /** Anything on this site with its own URL. */

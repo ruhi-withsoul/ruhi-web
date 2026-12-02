@@ -1,7 +1,10 @@
 import type { IFieldOptions } from "contentful-migration";
 import { describe, expect, it } from "vitest";
 import {
+  EMAIL_PATTERN,
+  FSSAI_PATTERN,
   LINK_URL_PATTERN,
+  PHONE_PATTERN,
   SLUG_PATTERN,
   WHATSAPP_NUMBER_PATTERN,
 } from "../../src/config/patterns.ts";
@@ -11,6 +14,7 @@ import {
   SECTION_CONTENT_TYPES,
 } from "../../src/lib/cms/contentful/content-types.ts";
 import {
+  DEFAULT_COUNTRY_OF_ORIGIN,
   DEFAULT_SECTION_TONE,
   DEFAULT_WHATSAPP_PREFILL,
   FIELD_SCHEMAS,
@@ -86,6 +90,27 @@ describe("content model migrations", () => {
     expect(regexesOf(model.get("link")?.fields.get("url"))).toEqual([
       LINK_URL_PATTERN.source,
     ]);
+    const settings = model.get("siteSettings")?.fields;
+    for (const id of ["contactEmail", "grievanceOfficerEmail"])
+      expect(regexesOf(settings?.get(id)), id).toEqual([EMAIL_PATTERN.source]);
+    for (const id of ["contactPhone", "grievanceOfficerPhone"])
+      expect(regexesOf(settings?.get(id)), id).toEqual([PHONE_PATTERN.source]);
+    expect(regexesOf(settings?.get("fssaiNumber"))).toEqual([
+      FSSAI_PATTERN.source,
+    ]);
+  });
+
+  it("let pages hold every section type", () => {
+    const sections = model.get("page")?.fields.get("sections");
+    expect(sections?.items?.validations?.[0]?.linkContentType).toEqual([
+      ...SECTION_CONTENT_TYPES,
+    ]);
+  });
+
+  it("default the country of origin to the mapper's fallback", () => {
+    expect(
+      model.get("product")?.fields.get("countryOfOrigin")?.defaultValue,
+    ).toEqual({ "en-IN": DEFAULT_COUNTRY_OF_ORIGIN });
   });
 
   it("give every section type a tone from the four the site styles", () => {
@@ -96,13 +121,16 @@ describe("content model migrations", () => {
       sectionStory: "story",
       sectionTestimonials: "testimonials",
       sectionWhatsAppCallout: "whatsAppCallout",
+      sectionRichText: "richText",
     };
     for (const typeId of SECTION_CONTENT_TYPES) {
       const tone = model.get(typeId)?.fields.get("tone");
+      const type = sectionType[typeId];
+      if (!type) throw new Error(`${typeId} missing from this test`);
       expect(tone?.validations?.[0]?.in, typeId).toEqual([...sectionTones]);
       // The mapper's fallback (for older entries) matches the model default.
       expect(tone?.defaultValue, typeId).toEqual({
-        "en-IN": DEFAULT_SECTION_TONE[sectionType[typeId] ?? "hero"],
+        "en-IN": DEFAULT_SECTION_TONE[type],
       });
     }
   });

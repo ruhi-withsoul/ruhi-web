@@ -5,6 +5,7 @@ import {
   getCategoryTree,
   getSiteSettings,
   type CategoryNode,
+  type GrievanceOfficer,
   type Link,
   type LinkGroup,
   type Seo,
@@ -27,6 +28,16 @@ export type FooterGroup = { title: string; links: ResolvedLink[] };
 
 export type Announcement = { text: string; link: ResolvedLink | null };
 
+/** Who runs the shop, for the footer and food labels. */
+export type Business = {
+  /** The registered name; the brand name until it is filled in. */
+  name: string;
+  /** One string per line; empty until filled in. */
+  address: string[];
+  grievanceOfficer: GrievanceOfficer | null;
+  fssaiNumber: string | null;
+};
+
 export type Site = {
   tagline: string;
   deliveryNote: string;
@@ -37,6 +48,7 @@ export type Site = {
   whatsappUrl: string;
   nav: NavItem[];
   footerGroups: FooterGroup[];
+  business: Business;
   /** Null when the CMS has none; metadata then uses siteConfig. */
   defaultSeo: Seo | null;
 };
@@ -105,6 +117,12 @@ export const getSite = cache(async (): Promise<Site> => {
     whatsappUrl: buildWhatsAppUrl(whatsappNumber),
     nav: buildNav(settings?.navLinks ?? FALLBACK_NAV, tree),
     footerGroups: buildFooterGroups(settings?.footerLinkGroups ?? []),
+    business: {
+      name: settings?.businessName ?? siteConfig.name,
+      address: settings?.businessAddress ?? [],
+      grievanceOfficer: settings?.grievanceOfficer ?? null,
+      fssaiNumber: settings?.fssaiNumber ?? null,
+    },
     defaultSeo: settings?.defaultSeo ?? null,
   };
 });

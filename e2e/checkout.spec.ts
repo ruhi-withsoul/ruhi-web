@@ -39,6 +39,11 @@ test("add two products, check out, and send the order on WhatsApp", async ({
 
   await page.goto("/");
   await expect(bagButton(page)).toHaveAccessibleName("Bag, 0 items");
+  // Asked up front: after sending, a phone may already be on its way to
+  // WhatsApp, and the page can't be asked anything mid-navigation.
+  const sameTab = await page.evaluate(
+    () => matchMedia("(pointer: coarse)").matches,
+  );
 
   await addToBag(page, "chocolate-thank-you-pouch");
   await expect(bagButton(page)).toHaveAccessibleName("Bag, 1 item");
@@ -158,9 +163,6 @@ test("add two products, check out, and send the order on WhatsApp", async ({
 
   // Phones go to WhatsApp in this tab, from /checkout/sent, so Back
   // returns to the thank-you page. Computers get a new tab.
-  const sameTab = await page.evaluate(
-    () => matchMedia("(pointer: coarse)").matches,
-  );
   if (sameTab) {
     await page.waitForURL(/^https:\/\/wa\.me\//);
     await page.goBack();

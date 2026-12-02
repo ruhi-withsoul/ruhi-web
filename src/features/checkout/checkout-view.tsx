@@ -1,5 +1,6 @@
 "use client";
 
+import { subtotalBucket, track } from "@/lib/analytics";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,11 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
       setPending(false);
       return;
     }
+
+    track("checkout_submitted", {
+      lineCount: prepared.draft.lines.length,
+      subtotalBucket: subtotalBucket(prepared.draft.subtotal),
+    });
 
     // They have now seen these prices: no "Price updated" next time.
     rememberSeenPrices(

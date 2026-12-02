@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { archPath } from "./arch-path";
 import { MotifSvg, useSvgId } from "./motif-svg";
 
 /**
- * Pointed (mehrab) arch in objectBoundingBox units (0–1 on both axes):
- * straight sides up to a springline at 36% of the height, then two curves
- * meeting at a point. Because the units stretch with the box, the curve only
- * reads as a mehrab at 3:4 or 4:5, so those are the only ratios offered.
+ * The mehrab in objectBoundingBox units (0–1 on both axes). The units
+ * stretch with the box, so only 3:4 and 4:5 are offered.
  */
-const ARCH = "M0 1V0.36C0 0.17 0.26 0.07 0.5 0C0.74 0.07 1 0.17 1 0.36V1Z";
+const ARCH = archPath(1, 1);
 
 export type ArchRatio = "3/4" | "4/5";
 

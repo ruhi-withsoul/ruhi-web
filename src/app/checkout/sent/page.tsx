@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 /** After an order is sent to WhatsApp. Everything here is from this tab's session. */
 export default function CheckoutSentPage() {
   return (
-    <Section tone="cream" className="py-20 sm:py-28">
+    // At least a screen tall: the order is read in the browser after load,
+    // and this keeps the footer below the fold meanwhile (no layout shift).
+    <Section tone="cream" className="min-h-svh py-20 sm:py-28">
       <Container width="narrow">
         <SentView />
       </Container>

@@ -4,7 +4,8 @@
  * Fills a fresh space with starter content (seed/content.ts) and generated
  * placeholder images. Idempotent: every entry and asset has a fixed ID, and
  * anything that already exists is left as it is, so editors' changes are
- * never overwritten. The one exception is `backfill`: a field added by a
+ * never overwritten. Entries marked `draft` (policy pages) are created but
+ * not published, for the owner to review. The one exception is `backfill`: a field added by a
  * later migration is filled in on an existing entry while it is still empty.
  * Throttled under the CMA rate limit (see cma.ts).
  *
@@ -219,7 +220,11 @@ async function main() {
       console.log(`  + ${seed.contentType} ${seed.id}`);
     }
   }
-  for (const id of created) await publishEntry(client, id);
+  // Drafts (policy pages) are left for the owner to review and publish.
+  const drafts = new Set(entries.filter((e) => e.draft).map((e) => e.id));
+  for (const id of created) {
+    if (!drafts.has(id)) await publishEntry(client, id);
+  }
 
   // After publishing, so backfilled links point at published entries.
   let backfilled = 0;
@@ -234,9 +239,15 @@ async function main() {
 
   const skipped =
     assets.length - createdAssets + entries.length - created.length;
+  const newDrafts = created.filter((id) => drafts.has(id));
   console.log(
-    `\nDone. Created and published ${createdAssets} images and ${created.length} entries; filled new fields on ${backfilled}; ${skipped} already existed.`,
+    `\nDone. Created and published ${createdAssets} images and ${created.length - newDrafts.length} entries; filled new fields on ${backfilled}; ${skipped} already existed.`,
   );
+  if (newDrafts.length > 0) {
+    console.log(
+      `Left ${newDrafts.length} drafts to review and publish in Contentful:\n${newDrafts.map((id) => `  · ${id}`).join("\n")}`,
+    );
+  }
 }
 
 main().catch((error: unknown) => {

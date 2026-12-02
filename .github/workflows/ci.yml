@@ -17,7 +17,7 @@ jobs:
   verify:
     name: Lint, typecheck, test, build, e2e, Lighthouse
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # Placeholders so env validation passes at build. Real values live in Vercel.
       NEXT_PUBLIC_SITE_URL: https://example.com
@@ -69,11 +69,10 @@ jobs:
 
       - run: pnpm test:e2e
 
-      # Home and a product page, mobile. Warns only (lighthouserc.json): performance ≥ 90,
-      # accessibility 100, CLS < 0.1. Never fails the build; the scores are
-      # in the step log and the uploaded reports.
-      - name: Lighthouse (home + product, mobile)
-        continue-on-error: true
+      # Key pages, mobile (lighthouserc.json). Fails on accessibility < 100
+      # or CLS > 0.1; warns on performance < 90. Scores are in the step log
+      # and the uploaded reports.
+      - name: Lighthouse (key pages, mobile)
         run: pnpm dlx @lhci/cli@0.16.1 autorun
       - if: always()
         uses: actions/upload-artifact@v4

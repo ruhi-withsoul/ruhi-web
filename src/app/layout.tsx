@@ -1,9 +1,12 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { brandColors } from "@/config/brand-assets";
+import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
 import { resolveSeo, seoMetadata } from "@/lib/metadata";
 import { getSite } from "@/lib/site";
@@ -40,6 +43,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer site={site} />
+        {/* Cookieless page views and Core Web Vitals; custom events go
+            through @/lib/analytics. Only on Vercel, which serves their
+            scripts (/_vercel/…); elsewhere they would 404. */}
+        {env.VERCEL_ENV && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
         {/* Without JS, Reveal content would stay at opacity 0. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>

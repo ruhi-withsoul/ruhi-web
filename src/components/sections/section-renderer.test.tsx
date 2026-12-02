@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Section } from "@/lib/cms";
 import { makeProduct } from "@/test/product";
-import { SectionRenderer } from "./section-renderer";
+import { SectionRenderer, sectionsHaveH1 } from "./section-renderer";
 
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => (
@@ -188,5 +188,50 @@ describe("SectionRenderer", () => {
       screen.getByRole("link", { name: "Our story" }).getAttribute("href"),
     ).toBe("/our-story");
     expect(screen.getByAltText("Ruhi — Crafted with Soul")).toBeTruthy();
+  });
+});
+
+describe("SectionRenderer · text sections", () => {
+  const text = (heading = "Shipping and delivery"): Section => ({
+    type: "richText",
+    id: uid("text"),
+    tone: "cream",
+    heading,
+    body: [
+      {
+        type: "heading",
+        level: 3,
+        children: [{ type: "text", value: "Where we deliver" }],
+      },
+      {
+        type: "paragraph",
+        children: [{ type: "text", value: "Kochi and Thrissur." }],
+      },
+    ],
+  });
+
+  it("makes a text section at the top the page's h1, its parts h2", () => {
+    render(<SectionRenderer sections={[text()]} context={context} />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Shipping and delivery" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Where we deliver" }),
+    ).toBeDefined();
+    expect(sectionsHaveH1([text()])).toBe(true);
+  });
+
+  it("makes a later text section an h2, its parts h3", () => {
+    render(
+      <SectionRenderer sections={[grid(), text("Care")]} context={context} />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Care" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Where we deliver" }),
+    ).toBeDefined();
+    expect(sectionsHaveH1([grid(), text()])).toBe(false);
+    expect(sectionsHaveH1([grid(), hero()])).toBe(true);
   });
 });
