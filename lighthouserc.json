@@ -3,7 +3,13 @@
     "collect": {
       "url": [
         "http://localhost:3400/",
-        "http://localhost:3400/products/the-ruhi-box"
+        "http://localhost:3400/shop",
+        "http://localhost:3400/shop/gifting/gift-boxes",
+        "http://localhost:3400/collections/thank-you",
+        "http://localhost:3400/products/the-ruhi-box",
+        "http://localhost:3400/checkout",
+        "http://localhost:3400/checkout/sent",
+        "http://localhost:3400/privacy"
       ],
       "startServerCommand": "pnpm start --port 3400",
       "startServerReadyPattern": "Ready",
@@ -28,13 +34,13 @@
           }
         ],
         "categories:accessibility": [
-          "warn",
+          "error",
           {
             "minScore": 1
           }
         ],
         "cumulative-layout-shift": [
-          "warn",
+          "error",
           {
             "maxNumericValue": 0.1
           }

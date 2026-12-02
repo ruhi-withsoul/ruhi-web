@@ -17,7 +17,10 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const site = await getSite();
   return (
-    <Section tone="cream" className="pt-8 pb-20 sm:pt-12 sm:pb-28">
+    // At least a screen tall: the bag is read in the browser, so what
+    // shows here grows after load; this keeps the footer below the fold
+    // meanwhile, so nothing visible shifts (CLS).
+    <Section tone="cream" className="min-h-svh pt-8 pb-20 sm:pt-12 sm:pb-28">
       <Container>
         <Heading as="h1">Checkout</Heading>
         <div className="mt-8 sm:mt-12">

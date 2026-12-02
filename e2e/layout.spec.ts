@@ -110,7 +110,9 @@ test.describe("mobile menu", () => {
     await menu.getByRole("link", { name: "Contact" }).click();
     await expect(page).toHaveURL(/\/contact$/);
     await expect(menu).toBeHidden();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Contact us",
+    );
   });
 });
 
@@ -132,7 +134,8 @@ test("every header and footer link resolves", async ({ page, request }) => {
     .locator("header a[href^='/'], footer a[href^='/']")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   const unique = [...new Set(hrefs)];
-  // Seeded: home, 4 menu links, 3 categories, Our Story, Contact.
+  // Seeded: home, 4 menu links, 3 categories, Our Story, Contact, and
+  // the policy pages under Help (drafts, which the fixture CMS shows).
   expect(unique).toEqual(
     expect.arrayContaining([
       "/",
@@ -143,16 +146,19 @@ test("every header and footer link resolves", async ({ page, request }) => {
       "/shop/gifting/thank-you-pouches",
       "/shop/gifting/gift-boxes",
       "/shop/gifting/wedding-favours",
+      "/shipping-and-delivery",
+      "/returns-and-refunds",
+      "/privacy",
+      "/terms",
     ]),
   );
   for (const href of unique) {
     const response = await request.get(href);
     expect(response.status(), href).toBe(200);
   }
-  // The empty "Help" group is hidden.
   await expect(
     page.getByRole("contentinfo").getByRole("heading", { name: "Help" }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
 });
 
 test("seeded entities have their own pages", async ({ page }) => {
@@ -188,8 +194,8 @@ test.describe("not found", () => {
   }
 
   test("an unknown category shows the 404 page", async ({ page }) => {
-    // /shop has a loading state, so this 404 streams in after the shell.
-    await page.goto("/shop/no-such-category");
+    const response = await page.goto("/shop/no-such-category");
+    expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "We couldn’t find that page",
     );
