@@ -136,6 +136,7 @@ export default async function ProductPage({
               <ProductDetails
                 product={product}
                 deliveryNote={site.deliveryNote}
+                fssaiNumber={site.business.fssaiNumber}
                 className="mt-10"
               />
             </div>

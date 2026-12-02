@@ -5,6 +5,7 @@ import { RichText } from "@/components/ui/rich-text";
 import type { Product } from "@/lib/cms";
 import { leadTimeNote } from "@/lib/product-display";
 import { cn } from "@/lib/utils/cn";
+import { FoodDetails } from "./food-details";
 
 /** Shown when a product can carry names or a message. */
 export const CUSTOMISABLE_NOTE =
@@ -18,9 +19,13 @@ type ProductDetailsProps = {
     | "availability"
     | "leadTimeDays"
     | "customisable"
+    | "food"
+    | "countryOfOrigin"
   >;
   /** From Site settings, e.g. "We deliver across Kochi and Thrissur." */
   deliveryNote: string;
+  /** From Site settings; shown with food details once filled in. */
+  fssaiNumber: string | null;
   className?: string;
 };
 
@@ -39,12 +44,14 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 export function ProductDetails({
   product,
   deliveryNote,
+  fssaiNumber,
   className,
 }: ProductDetailsProps) {
   const notes = [
     leadTimeNote(product),
     product.customisable ? CUSTOMISABLE_NOTE : null,
     deliveryNote,
+    `Country of origin: ${product.countryOfOrigin}`,
   ].filter((note): note is string => Boolean(note));
 
   return (
@@ -73,6 +80,13 @@ export function ProductDetails({
           ))}
         </ul>
       </Block>
+      {product.food && (
+        <FoodDetails
+          food={product.food}
+          countryOfOrigin={product.countryOfOrigin}
+          fssaiNumber={fssaiNumber}
+        />
+      )}
     </div>
   );
 }

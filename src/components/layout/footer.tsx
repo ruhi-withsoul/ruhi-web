@@ -10,6 +10,7 @@ import { siteConfig } from "@/config/site";
 import { routes } from "@/lib/routes";
 import type { Site } from "@/lib/site";
 import { CopyrightYear } from "./copyright-year";
+import { FooterLegal } from "./footer-legal";
 
 const footerLinkClassName =
   "inline-flex min-h-11 items-center decoration-(color:--rule) decoration-1 underline-offset-4 hover:underline";
@@ -17,7 +18,12 @@ const footerLinkClassName =
 type FooterProps = {
   site: Pick<
     Site,
-    "tagline" | "deliveryNote" | "footerGroups" | "instagramUrl" | "whatsappUrl"
+    | "tagline"
+    | "deliveryNote"
+    | "footerGroups"
+    | "instagramUrl"
+    | "whatsappUrl"
+    | "business"
   >;
   /** The year in the copyright line. Injected so tests needn't render the cached clock. */
   year?: ReactNode;
@@ -97,6 +103,10 @@ export function Footer({ site, year = <CopyrightYear /> }: FooterProps) {
           <p className="text-small">
             © {year} {siteConfig.name}. Crafted with Soul.
           </p>
+        </div>
+
+        <div className="mt-6 border-t border-(--rule) pt-6">
+          <FooterLegal business={site.business} />
         </div>
       </Container>
     </Section>
