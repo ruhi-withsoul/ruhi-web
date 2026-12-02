@@ -1,0 +1,184 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { bagStore } from "@/features/cart/bag";
+import { BagLoading, EmptyBag } from "@/features/cart/bag-contents";
+import { BagLineItem } from "@/features/cart/bag-line-item";
+import { lineKey } from "@/features/cart/bag-store";
+import { BagTotals } from "@/features/cart/bag-totals";
+import { drawerStore } from "@/features/cart/drawer-store";
+import { rememberSeenPrices } from "@/features/cart/seen-prices";
+import { useReconciledBag } from "@/features/cart/use-reconciled-bag";
+import { routes } from "@/lib/routes";
+import { CheckoutForm } from "./checkout-form";
+import type { DetailsDraft, FieldErrors } from "./details";
+import { getCheckoutProvider } from "./providers";
+import { hasBlockingLines } from "./reconcile";
+import { prepareOrder } from "./server";
+import { saveLastOrder } from "./session";
+
+/**
+ * Phones open WhatsApp in the same tab (the app takes over); computers get
+ * a new tab, so the site stays open behind it.
+ */
+function opensInSameTab(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+/**
+ * The checkout page's body: the bag as the server prices it now, and the
+ * details form. Sending goes prepareOrder → provider.submit → open the
+ * link; the UI never knows the provider is WhatsApp.
+ */
+export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
+  const router = useRouter();
+  const bag = useReconciledBag(true);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const [pending, setPending] = useState(false);
+  const [serverErrors, setServerErrors] = useState<FieldErrors>();
+  const [formError, setFormError] = useState<string | null>(null);
+
+  if (bag.state === "loading") return <BagLoading />;
+  if (bag.state === "empty") return <EmptyBag />;
+  if (bag.state === "error") {
+    return (
+      <div role="alert" className="space-y-4 py-12 text-center">
+        <p>{bag.message}</p>
+        <Button variant="secondary" onClick={bag.retry}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  const { reconciliation, replace } = bag;
+  const blocked = hasBlockingLines(reconciliation);
+
+  async function send(details: DetailsDraft) {
+    setPending(true);
+    setFormError(null);
+    setServerErrors(undefined);
+    // A new tab must open inside the click, or it is blocked as a popup.
+    const sameTab = opensInSameTab();
+    const tab = sameTab ? null : window.open("", "_blank");
+
+    const lines = bagStore
+      .getState()
+      .lines.map(({ productId, variantId, qty }) => ({
+        productId,
+        ...(variantId && { variantId }),
+        qty,
+      }));
+    const prepared = await prepareOrder(lines, details);
+    if (!prepared.ok) {
+      tab?.close();
+      if (prepared.reconciliation) replace(prepared.reconciliation);
+      if (prepared.errors) setServerErrors(prepared.errors);
+      else setFormError(prepared.message);
+      setPending(false);
+      return;
+    }
+
+    const result = await getCheckoutProvider({ whatsappNumber }).submit(
+      prepared.draft,
+    );
+    if (result.type === "error") {
+      tab?.close();
+      setFormError(result.message);
+      setPending(false);
+      return;
+    }
+
+    // They have now seen these prices: no "Price updated" next time.
+    rememberSeenPrices(
+      Object.fromEntries(
+        reconciliation.lines.map((line) => [
+          line.key,
+          line.details?.unitPrice ?? null,
+        ]),
+      ),
+      bagStore.getState().lines.map(lineKey),
+    );
+
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = result.url;
+      saveLastOrder({
+        ref: prepared.draft.ref,
+        url: result.url,
+        openOnArrival: false,
+      });
+    } else {
+      // Same tab (or the new tab was blocked): /checkout/sent opens it,
+      // so Back from WhatsApp lands on the thank-you page.
+      saveLastOrder({
+        ref: prepared.draft.ref,
+        url: result.url,
+        openOnArrival: true,
+      });
+    }
+    router.push(routes.checkoutSent);
+  }
+
+  return (
+    <div className="grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-16">
+      <section
+        aria-labelledby="summary-heading"
+        className="rounded-brand border border-(--rule) px-4 sm:px-6 lg:order-2"
+      >
+        <div className="flex items-center justify-between gap-4 border-b border-(--rule) py-4">
+          <Heading as="h2" size="h4" id="summary-heading">
+            Your order
+          </Heading>
+          <button
+            ref={editButton}
+            type="button"
+            onClick={() => drawerStore.getState().show(editButton.current)}
+            className="min-h-11 font-semibold underline decoration-(color:--rule) underline-offset-4"
+          >
+            Edit bag
+          </button>
+        </div>
+        <ul className="divide-y divide-(--rule)">
+          {reconciliation.lines.map((line) => (
+            <BagLineItem
+              key={line.key}
+              line={line}
+              onRemove={() => bagStore.getState().remove(line.key)}
+            />
+          ))}
+        </ul>
+        <div className="border-t border-(--rule) py-5">
+          <BagTotals reconciliation={reconciliation} />
+        </div>
+      </section>
+
+      <section aria-labelledby="details-heading" className="lg:order-1">
+        <Heading as="h2" size="h3" id="details-heading">
+          Your details
+        </Heading>
+        <p className="mt-2">
+          Tell us who it is for, where and when. We will confirm everything with
+          you on WhatsApp.
+        </p>
+        <div className="mt-8">
+          <CheckoutForm
+            today={reconciliation.today}
+            earliestDate={reconciliation.earliestDate}
+            blocked={blocked}
+            pending={pending}
+            serverErrors={serverErrors}
+            formError={formError}
+            onSubmit={send}
+            onEdit={() => {
+              if (serverErrors) setServerErrors(undefined);
+            }}
+          />
+        </div>
+      </section>
+    </div>
+  );
+}
