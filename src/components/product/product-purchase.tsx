@@ -113,24 +113,18 @@ export function ProductPurchase({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {soldOut ? (
-          <>
-            <Button disabled className="w-full sm:w-auto">
-              <MessageCircle aria-hidden="true" className="size-5" />
-              Order on WhatsApp
-            </Button>
-            <Button
-              variant="secondary"
-              href={buildWhatsAppUrl(
-                whatsappNumber,
-                buildProductEnquiry(product),
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto"
-            >
-              Ask when it’s back
-            </Button>
-          </>
+          <Button
+            href={buildWhatsAppUrl(
+              whatsappNumber,
+              buildProductEnquiry(product),
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto"
+          >
+            <MessageCircle aria-hidden="true" className="size-5" />
+            Ask when it’s back
+          </Button>
         ) : (
           <>
             <AddToBagButton

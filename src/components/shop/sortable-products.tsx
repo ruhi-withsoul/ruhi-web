@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ProductGrid } from "@/components/product/product-grid";
 import type { ProductSort } from "@/lib/cms";
+import { ListingToolbar } from "./listing-toolbar";
 import { SortSelect } from "./sort-select";
 
 export type SortableProductsProps = {
@@ -10,6 +11,8 @@ export type SortableProductsProps = {
   cards: Readonly<Record<string, ReactNode>>;
   /** Product IDs in each sort's order, worked out on the server. */
   orders: Readonly<Record<ProductSort, readonly string[]>>;
+  /** A filter control, beside the sort. */
+  filter?: ReactNode;
   /** ?sort= as found in the URL; anything unknown means "featured". */
   sortParam: string | null;
 };
@@ -26,7 +29,7 @@ function writeSortToUrl(sort: ProductSort) {
 }
 
 /**
- * The sort control and the grid. Sorting moves the server-rendered cards
+ * The filter and sort controls, and the grid. Sorting moves the server-rendered cards
  * into the chosen order in the DOM (so reading order matches what you
  * see): instant, no request, no flash, and the page stays static.
  * "Featured" is the default and keeps the URL clean.
@@ -34,6 +37,7 @@ function writeSortToUrl(sort: ProductSort) {
 export function SortableProducts({
   cards,
   orders,
+  filter,
   sortParam,
 }: SortableProductsProps) {
   const [sort, setSort] = useState<ProductSort>(() =>
@@ -48,13 +52,12 @@ export function SortableProducts({
   const ids = orders[sort];
   return (
     <>
-      {ids.length > 1 && (
-        <SortSelect
-          value={sort}
-          onChange={change}
-          className="mt-8 justify-end"
-        />
-      )}
+      <ListingToolbar>
+        {filter}
+        {ids.length > 1 && (
+          <SortSelect value={sort} onChange={change} className="sm:ml-auto" />
+        )}
+      </ListingToolbar>
       <ProductGrid className="mt-8">
         {ids.map((id) => (
           <li key={id}>{cards[id]}</li>

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Botanical } from "@/components/brand/botanical/botanical";
+import { listingTone } from "@/components/shop/listing-tone";
 import { Bloom } from "@/components/motion/bloom";
 import type { CollectionCard as CollectionCardData } from "@/lib/cms";
 import { routes } from "@/lib/routes";
@@ -17,8 +18,8 @@ type CollectionCardProps = {
 /**
  * A collection tile: title and a short line on a dark panel, with a plant
  * growing from its floor that blooms in view and opens a little on hover.
- * Plants go by position, so a new collection needs no artwork; its photo
- * shows on its own page. The title is the one link; its ::after covers the
+ * Plants go by position, so a new collection needs no artwork; its page
+ * opens with the same plant. The title is the one link; its ::after covers the
  * tile (see ProductCard).
  */
 export function CollectionCard({
@@ -30,7 +31,7 @@ export function CollectionCard({
   const { title, slug, description } = collection;
   return (
     <article
-      data-tone={index % 2 === 0 ? "maroon" : "plum"}
+      data-tone={listingTone(index)}
       className={cn(
         "group @container relative h-full overflow-hidden rounded-brand bg-(--bg) text-(--fg)",
         className,

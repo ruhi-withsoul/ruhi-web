@@ -4,11 +4,13 @@ import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { Image as ImageData } from "@/lib/cms";
 import { cn } from "@/lib/utils/cn";
+import { SOLD_OUT_IMAGE, SoldOutOverlay } from "./sold-out-overlay";
 
 type ProductGalleryProps = {
   images: readonly ImageData[];
   /** The product's name, to label the gallery. */
   name: string;
+  soldOut?: boolean;
 };
 
 /*
@@ -27,7 +29,11 @@ const prefersReducedMotion = () =>
  * thumbnails are buttons. The first image is the LCP element and loads at
  * once; the rest load lazily as they near view. Alt text comes from the CMS.
  */
-export function ProductGallery({ images, name }: ProductGalleryProps) {
+export function ProductGallery({
+  images,
+  name,
+  soldOut = false,
+}: ProductGalleryProps) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const count = images.length;
@@ -66,38 +72,41 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
       aria-label={`${name}, photos`}
       data-gallery=""
     >
-      <div
-        ref={track}
-        onScroll={many ? onScroll : undefined}
-        onKeyDown={many ? onKeyDown : undefined}
-        tabIndex={many ? 0 : undefined}
-        aria-label={many ? "Photos. Swipe, or use the arrow keys" : undefined}
-        data-gallery-track=""
-        className={cn(
-          "flex aspect-4/5 snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-brand bg-blush",
-          "scrollbar-none",
-        )}
-      >
-        {images.map((image, i) => (
-          <div
-            key={image.url}
-            role={many ? "group" : undefined}
-            aria-roledescription={many ? "slide" : undefined}
-            aria-label={many ? `${i + 1} of ${count}` : undefined}
-            className="relative w-full shrink-0 snap-start"
-          >
-            <Image
-              src={image.url}
-              alt={image.alt}
-              fill
-              sizes={SIZES}
-              {...(i === 0
-                ? { preload: true, fetchPriority: "high", loading: "eager" }
-                : { loading: "lazy" })}
-              className="object-cover"
-            />
-          </div>
-        ))}
+      <div className="relative">
+        <div
+          ref={track}
+          onScroll={many ? onScroll : undefined}
+          onKeyDown={many ? onKeyDown : undefined}
+          tabIndex={many ? 0 : undefined}
+          aria-label={many ? "Photos. Swipe, or use the arrow keys" : undefined}
+          data-gallery-track=""
+          className={cn(
+            "flex aspect-4/5 snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-brand bg-blush",
+            "scrollbar-none",
+          )}
+        >
+          {images.map((image, i) => (
+            <div
+              key={image.url}
+              role={many ? "group" : undefined}
+              aria-roledescription={many ? "slide" : undefined}
+              aria-label={many ? `${i + 1} of ${count}` : undefined}
+              className="relative w-full shrink-0 snap-start"
+            >
+              <Image
+                src={image.url}
+                alt={image.alt}
+                fill
+                sizes={SIZES}
+                {...(i === 0
+                  ? { preload: true, fetchPriority: "high", loading: "eager" }
+                  : { loading: "lazy" })}
+                className={cn("object-cover", soldOut && SOLD_OUT_IMAGE)}
+              />
+            </div>
+          ))}
+        </div>
+        {soldOut && <SoldOutOverlay />}
       </div>
 
       {many && (
@@ -140,7 +149,7 @@ export function ProductGallery({ images, name }: ProductGalleryProps) {
                   alt=""
                   fill
                   sizes="80px"
-                  className="object-cover"
+                  className={cn("object-cover", soldOut && SOLD_OUT_IMAGE)}
                 />
               </button>
             ))}

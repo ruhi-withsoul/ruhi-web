@@ -50,7 +50,7 @@ export function BagLineItem({
             alt={details.image.alt}
             fill
             sizes="80px"
-            className={cn("object-cover", !orderable && "opacity-50")}
+            className={cn("object-cover", !orderable && "opacity-50 grayscale")}
           />
         )}
       </div>
