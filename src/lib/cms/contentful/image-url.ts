@@ -4,7 +4,9 @@
  * Shared by the next/image loader (browser) and share images (server).
  */
 
-const CONTENTFUL_IMAGE_HOST = "images.ctfassets.net";
+import { CMS_HOSTS } from "@/config/cms-hosts";
+
+const CONTENTFUL_IMAGE_HOST = CMS_HOSTS.images;
 export const DEFAULT_IMAGE_QUALITY = 75;
 /** The Images API rejects widths above this. */
 const MAX_WIDTH = 4000;

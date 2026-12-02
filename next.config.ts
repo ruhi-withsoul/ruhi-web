@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/config/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -8,6 +9,17 @@ const nextConfig: NextConfig = {
     loaderFile: "./src/lib/cms/contentful/image-loader.ts",
   },
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          dev: process.env.NODE_ENV === "development",
+          vercelPreview: process.env.VERCEL_ENV === "preview",
+        }),
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
