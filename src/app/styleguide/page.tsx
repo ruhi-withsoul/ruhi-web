@@ -81,7 +81,7 @@ const typeScale = [
   ],
 ] as const;
 
-// Width that keeps each logo comfortably above the 120px minimum.
+// Width that keeps each logo comfortably above the 80px minimum.
 const logoWidth: Record<LogoVariant, number> = {
   full: 220,
   word: 180,

@@ -19,6 +19,8 @@ export type LogoProps = LogoSize & {
   title?: string;
   /** Pad by the brand clear space (height of the "u") on every side. */
   clearSpace?: boolean;
+  /** A CSS width to draw at instead, e.g. fluid. `width` still sets the ratio. */
+  displayWidth?: string;
   className?: string;
 };
 
@@ -38,6 +40,9 @@ export function logoDimensions(
   };
 }
 
+/** `px` at a 16px root; larger with a larger root, never smaller. */
+const scaled = (px: number) => `max(${px}px, ${px / 16}rem)`;
+
 /**
  * The Ruhi logo. Always use this rather than an <img> of the files.
  *
@@ -45,6 +50,7 @@ export function logoDimensions(
  * from the optimiser) and no inlining (the files stay byte-identical to the
  * brand kit). width/height are set from the viewBox so there is no layout
  * shift. Pass exactly one of `width` or `height`.
+ * The size grows with the root font size on large screens, never shrinks.
  */
 export function Logo({
   variant,
@@ -52,6 +58,7 @@ export function Logo({
   priority = false,
   title = "Ruhi",
   clearSpace = false,
+  displayWidth,
   className,
   ...size
 }: LogoProps) {
@@ -77,6 +84,7 @@ export function Logo({
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
+      style={{ width: displayWidth ?? scaled(width) }}
       className={cn("block h-auto max-w-full", !clearSpace && className)}
     />
   );
@@ -86,7 +94,7 @@ export function Logo({
   return (
     <span
       className={cn("inline-block max-w-full", className)}
-      style={{ padding }}
+      style={{ padding: scaled(padding) }}
     >
       {img}
     </span>

@@ -31,15 +31,9 @@ export type LogoAsset = {
   /** viewBox height, in SVG units. */
   height: number;
   /**
-   * Clear space on every side, in the same SVG units: the height of the "u"
-   * in "Ruhi" at this logo's scale.
-   *
-   * Measured by rasterising the outlined "u" glyph from the wordmark: it
-   * spans y 379.8 → 495.0, so u = 115.3 units (serif top to stem foot).
-   * - full, word: same glyph scale → 115.3.
-   * - mono: no "u"; its "R" is 223.0 tall vs 223.5 in the wordmark
-   *   (scale 0.998) → 115.0.
-   * - badge: its "R" is 154.8 tall (scale 0.693) → 79.9.
+   * Clear space on every side, in the same SVG units: half the height of
+   * the "u" in "Ruhi" at this logo's scale. Printed, with the sizes, by
+   * scripts/generate-logos.mjs, which draws the files.
    */
   clearSpace: number;
   /** Public paths per tone. */
@@ -50,27 +44,27 @@ const dir = "/brand/logos";
 
 export const logoAssets: Record<LogoVariant, LogoAsset> = {
   full: {
-    width: 751.5,
-    height: 575.5,
-    clearSpace: 115.3,
+    width: 859.2,
+    height: 495.2,
+    clearSpace: 108.4,
     src: {
       maroon: `${dir}/ruhi-full-maroon.svg`,
       cream: `${dir}/ruhi-full-cream.svg`,
     },
   },
   word: {
-    width: 674.5,
-    height: 398.5,
-    clearSpace: 115.3,
+    width: 859.2,
+    height: 346.8,
+    clearSpace: 108.4,
     src: {
       maroon: `${dir}/ruhi-word-maroon.svg`,
       cream: `${dir}/ruhi-word-cream.svg`,
     },
   },
   mono: {
-    width: 352,
-    height: 314.5,
-    clearSpace: 115.0,
+    width: 275.2,
+    height: 292.8,
+    clearSpace: 108.4,
     src: {
       maroon: `${dir}/ruhi-mono-maroon.svg`,
       cream: `${dir}/ruhi-mono-cream.svg`,
@@ -79,7 +73,7 @@ export const logoAssets: Record<LogoVariant, LogoAsset> = {
   badge: {
     width: 400,
     height: 400,
-    clearSpace: 79.9,
+    clearSpace: 71.5,
     src: {
       // Maroon disc with cream R: reads as "maroon" on a cream ground.
       maroon: `${dir}/ruhi-mark-badge.svg`,
@@ -90,4 +84,4 @@ export const logoAssets: Record<LogoVariant, LogoAsset> = {
 };
 
 /** Full and word logos must be at least this wide on screen; use mono below. */
-export const LOGO_MIN_WIDTH = 120;
+export const LOGO_MIN_WIDTH = 80;
