@@ -8,7 +8,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { getPage } from "@/lib/cms";
-import { organizationJsonLd, resolveSeo, seoMetadata } from "@/lib/metadata";
+import {
+  organizationJsonLd,
+  resolveSeo,
+  seoMetadata,
+  withShareImage,
+} from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 
@@ -23,7 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const seo = resolveSeo(page?.seo ?? null, site.defaultSeo);
   // Home is the brand itself: no "· Ruhi" suffix.
-  return { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } };
+  return withShareImage(
+    { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } },
+    { url: routes.homeShareImage, alt: "Ruhi — Crafted with Soul" },
+  );
 }
 
 export default async function HomePage() {

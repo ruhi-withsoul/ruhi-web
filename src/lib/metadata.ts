@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE_SIZE } from "@/components/og/share-card";
 import { logoAssets } from "@/config/brand-assets";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl } from "@/lib/absolute-url";
@@ -198,4 +199,22 @@ export function entityMetadata(
   return seo?.title
     ? { ...metadata, title: { absolute: seo.title } }
     : metadata;
+}
+
+/**
+ * Point a page's Open Graph and Twitter images at its generated share
+ * image. Set explicitly: an opengraph-image file does not replace images
+ * that generateMetadata sets, and catch-all routes (categories) can't have
+ * one at all. Keeps the rest of `metadata` as it is.
+ */
+export function withShareImage(
+  metadata: Metadata,
+  { url, alt }: { url: string; alt: string },
+): Metadata {
+  const image = { url, alt, ...SHARE_IMAGE_SIZE, type: "image/png" };
+  return {
+    ...metadata,
+    openGraph: { ...metadata.openGraph, images: [image] },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
 }

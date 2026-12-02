@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ProductVariant } from "@/lib/cms";
+import { makeProduct } from "@/test/product";
 import {
   leadTimeNote,
   priceSummary,
+  priceText,
   productNotes,
   selectVariant,
   variantParam,
@@ -213,5 +215,27 @@ describe("leadTimeNote", () => {
     ["soldOut", 3, null],
   ] as const)("%s, %s days → %s", (availability, leadTimeDays, expected) => {
     expect(leadTimeNote({ availability, leadTimeDays })).toBe(expected);
+  });
+});
+
+describe("priceText", () => {
+  it("reads like the price on the page, without the “was” price", () => {
+    expect(
+      priceText(makeProduct({ price: 125000, compareAtPrice: 140000 })),
+    ).toBe("₹1,250");
+    expect(
+      priceText(
+        makeProduct({
+          price: 35000,
+          variants: [
+            { id: "a", label: "100 g", price: null, sku: null },
+            { id: "b", label: "200 g", price: 65000, sku: null },
+          ],
+        }),
+      ),
+    ).toBe("From ₹350");
+    expect(priceText(makeProduct({ price: null, priceOnRequest: true }))).toBe(
+      "Price on request",
+    );
   });
 });

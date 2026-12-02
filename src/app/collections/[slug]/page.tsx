@@ -6,7 +6,7 @@ import { ProductListing } from "@/components/shop/product-listing";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { getAllCollectionSlugs, getCollectionBySlug } from "@/lib/cms";
-import { entityMetadata } from "@/lib/metadata";
+import { entityMetadata, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -34,7 +34,7 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!collection) return {};
-  return entityMetadata(
+  const metadata = entityMetadata(
     {
       name: collection.title,
       description: collection.description,
@@ -44,6 +44,10 @@ export async function generateMetadata({
     },
     site.defaultSeo,
   );
+  return withShareImage(metadata, {
+    url: routes.collectionShareImage(collection.slug),
+    alt: `${collection.title} at Ruhi`,
+  });
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/cms";
+import { formatPrice } from "@/lib/format";
 
 /**
  * How a product's price and availability read on cards and pages. Pure
@@ -33,6 +34,19 @@ export function priceSummary(product: PricedProduct): PriceSummary {
     // The "was" price belongs to the product price, not a different one.
     compareAt: lowest === price ? compareAtPrice : null,
   };
+}
+
+/** The price as plain text: "₹1,250", "From ₹350" or "Price on request". */
+export function priceText(product: PricedProduct): string {
+  const summary = priceSummary(product);
+  switch (summary.kind) {
+    case "onRequest":
+      return "Price on request";
+    case "from":
+      return `From ${formatPrice(summary.amount)}`;
+    case "single":
+      return formatPrice(summary.amount);
+  }
 }
 
 type NotedProduct = Pick<

@@ -23,7 +23,7 @@ import {
   type Product,
 } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { entityMetadata, productJsonLd } from "@/lib/metadata";
+import { entityMetadata, productJsonLd, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -51,7 +51,7 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!product) return {};
-  return entityMetadata(
+  const metadata = entityMetadata(
     {
       name: product.name,
       description: product.shortDescription,
@@ -61,6 +61,10 @@ export async function generateMetadata({
     },
     site.defaultSeo,
   );
+  return withShareImage(metadata, {
+    url: routes.productShareImage(product.slug),
+    alt: `${product.name} at Ruhi`,
+  });
 }
 
 /** Only what the client-side order panel needs. */
