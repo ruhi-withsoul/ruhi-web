@@ -29,8 +29,8 @@ export function buttonClassName(
 ): string {
   return cn(
     // min-h-11 = 44px tap target.
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-brand px-6 py-2",
-    "font-body text-label font-semibold tracking-label uppercase",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-brand px-6 py-2 text-center",
+    "font-body text-body leading-tight font-semibold",
     "transition-colors duration-(--duration-fast) ease-brand",
     "disabled:pointer-events-none disabled:opacity-50",
     variants[variant],

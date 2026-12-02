@@ -130,7 +130,7 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
   }
 
   return (
-    <div className="grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,26rem)] lg:gap-16">
+    <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,26rem)] lg:justify-between lg:gap-16">
       <section
         aria-labelledby="summary-heading"
         className="rounded-brand border border-(--rule) px-4 sm:px-6 lg:order-2"

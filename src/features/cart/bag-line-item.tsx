@@ -43,7 +43,7 @@ export function BagLineItem({
 
   return (
     <li className="flex gap-4 py-5" data-line={line.key}>
-      <div className="relative aspect-4/5 w-20 shrink-0 overflow-hidden rounded-brand bg-blush">
+      <div className="relative aspect-4/5 w-20 shrink-0 self-start overflow-hidden rounded-brand bg-blush">
         {details && (
           <Image
             src={details.image.url}

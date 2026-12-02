@@ -7,7 +7,7 @@ import { CurrentLink } from "./current-link";
 
 /** Header nav label style. The current page gets a gold hairline underline. */
 export const navLinkClassName = cn(
-  "inline-flex min-h-11 items-center font-body text-label font-semibold tracking-label text-(--fg) uppercase",
+  "inline-flex min-h-11 items-center font-body text-body font-semibold text-(--fg)",
   "decoration-(color:--rule) decoration-1 underline-offset-8 transition-colors duration-(--duration-fast) ease-brand",
   "hover:text-(--heading) hover:underline aria-[current=page]:text-(--heading) aria-[current=page]:underline",
 );

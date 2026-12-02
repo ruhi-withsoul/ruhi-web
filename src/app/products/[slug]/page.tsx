@@ -124,11 +124,12 @@ export default async function ProductPage({
           <Breadcrumbs
             crumbs={shopCrumbs(trail ?? [], { name: product.name, href: path })}
           />
-          <div className="mt-4 grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
-            <div className="lg:sticky lg:top-28">
+          <div className="mt-4 grid items-start gap-8 md:grid-cols-[clamp(15rem,(100svh-18rem)*0.8,50%-1.25rem)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[clamp(20rem,(100svh-18rem)*0.8,50%-2rem)_minmax(0,1fr)] lg:gap-16">
+            {/* The photo column is capped so photo and thumbnails fit the screen. */}
+            <div className="md:sticky md:top-28 short:static">
               <ProductGallery images={product.images} name={product.name} />
             </div>
-            <div className="space-y-6">
+            <div className="max-w-2xl space-y-6">
               <Heading as="h1" size="h2">
                 {product.name}
               </Heading>

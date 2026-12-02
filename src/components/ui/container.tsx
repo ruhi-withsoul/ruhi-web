@@ -3,8 +3,7 @@ import { cn } from "@/lib/utils/cn";
 
 const widths = {
   narrow: "max-w-2xl",
-  default: "max-w-6xl",
-  wide: "max-w-7xl",
+  default: "max-w-[96rem]",
 } as const;
 
 type ContainerProps = ComponentPropsWithoutRef<"div"> & {
@@ -20,7 +19,7 @@ export function Container({
   return (
     <div
       className={cn(
-        "mx-auto w-full px-4 sm:px-6 lg:px-8",
+        "mx-auto w-full px-4 sm:px-6 lg:px-8 xl:px-12",
         widths[width],
         className,
       )}

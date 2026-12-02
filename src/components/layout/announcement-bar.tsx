@@ -62,13 +62,11 @@ export function AnnouncementBar({
       <div
         id={id}
         data-tone="maroon"
+        data-announcement=""
         suppressHydrationWarning
         className="bg-(--bg) text-(--fg)"
       >
-        <Container
-          width="wide"
-          className="flex min-h-11 items-center justify-center gap-2 pr-2 sm:pr-4"
-        >
+        <Container className="flex min-h-11 items-center justify-center gap-2 pr-2 sm:pr-4">
           <p className="flex-1 py-2 text-center text-small">
             {announcement.text}
             {announcement.link && (

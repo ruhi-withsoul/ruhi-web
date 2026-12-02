@@ -2,7 +2,7 @@ import { useId, type ReactNode, type SVGProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export type MotifProps = {
-  /** Rendered width in px; height follows the artwork's aspect ratio. Omit to size with className. */
+  /** Rendered width in px (at a 16px root, so it grows with the layout); height follows the artwork's aspect ratio. Omit to size with className. */
   size?: number;
   className?: string;
 };
@@ -12,6 +12,9 @@ type MotifSvgProps = MotifProps & {
   viewBox?: readonly [number, number, number, number];
   children: ReactNode;
 } & Omit<SVGProps<SVGSVGElement>, "viewBox" | "children">;
+
+const rem = (px: number | undefined) =>
+  px === undefined ? undefined : `${px / 16}rem`;
 
 /**
  * Shared base for decorative brand motifs: hidden from assistive tech, not
@@ -29,8 +32,8 @@ export function MotifSvg({
   return (
     <svg
       viewBox={viewBox?.join(" ")}
-      width={size}
-      height={height}
+      width={rem(size)}
+      height={rem(height)}
       aria-hidden="true"
       focusable="false"
       className={cn("shrink-0 text-gold", className)}
