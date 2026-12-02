@@ -44,8 +44,10 @@ the tests in the same change.
 ### Type
 - Headings: **Playfair Display**, weight 700–800, maroon.
 - Body: **Cormorant Garamond**, weight 500, plum. Minimum 18px body on mobile (Cormorant runs small).
-- Small labels / eyebrows / pills: Cormorant, UPPERCASE, wide tracking (~0.2em).
-- Buttons and the main navigation: Cormorant semibold, sentence case, body size.
+- Small labels / eyebrows: Cormorant, UPPERCASE, wide tracking (~0.2em).
+- Buttons, the main navigation, pills and "View all": Cormorant semibold, sentence case.
+- Choosing one of a list: `<Select>`; a date: `<DatePicker>`. Never the browser's own. Sold out: the photo in greyscale under
+  `<SoldOutOverlay>`.
 - Load both via `next/font/google` (self-hosted at build, no layout shift).
 
 ### Logo (files in `public/brand/logos/`, outlined SVGs — no font needed)
@@ -78,7 +80,11 @@ and Our Story (`illustrated-pages.ts`), and wherever those sections have no phot
 `<PouchIllustration>`, `<DawnLotus>`. Elsewhere: `<GiftBoxIllustration>`, `<HandTied>`. Contact: `<EnvelopeIllustration>`. Page
 openings (`<FirstScreen>`) are an
 arch, story pictures are round. Collection tiles are maroon/plum panels with a `<Botanical>` plant,
-chosen by position so new collections need no code. Flowers open once in view and a little on hover
+chosen by position so new collections need no code. Shop, category and collection pages open with the
+same band and plant (`<ListingHeader>`); a collection's matches its tile. WhatsApp bands on dark tones
+grow plants from their floor. Short messages get a round picture (`<EmptyPouch>`, `<RoundBotanical>`).
+Share images use `assets/illustrations/`, saved from the styleguide by `scripts/generate-share-art.mjs`:
+run it after changing the pouch or a plant. Flowers open once in view and a little on hover
 (`<Bloom>`).
 
 ### Voice
