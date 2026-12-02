@@ -3,7 +3,8 @@
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Sparkle } from "@/components/brand/sparkle";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
 import { buttonClassName } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
@@ -46,7 +47,7 @@ export function SentView() {
 
   if (order === null) {
     return (
-      <Message heading="Nothing waiting here.">
+      <Message heading="Nothing waiting here." picture={<EmptyPouch />}>
         <p>
           If you have just sent an order, you will find it in WhatsApp. Your bag
           is just as you left it.
@@ -68,7 +69,10 @@ export function SentView() {
   }
 
   return (
-    <Message heading="Thank you.">
+    <Message
+      heading="Thank you."
+      picture={<EnvelopeIllustration className="w-40" />}
+    >
       <Eyebrow>Your reference</Eyebrow>
       <p
         className="font-display text-h3 font-bold text-(--heading) tabular-nums"
@@ -113,14 +117,16 @@ export function SentView() {
 
 function Message({
   heading,
+  picture,
   children,
 }: {
   heading: string;
+  picture: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center gap-5 text-center">
-      <Sparkle size={20} />
+      {picture}
       <Heading as="h1">{heading}</Heading>
       <div className="max-w-prose space-y-3">{children}</div>
     </div>
