@@ -9,10 +9,12 @@ Stack: Next.js (App Router) · TypeScript (strict) · Tailwind CSS · Contentful
 
 ---
 
-## 1. Brand rules (do not change without asking Nithin)
+## 1. Brand rules (current, still evolving)
 
-The brand is finished. Use it exactly. If a task seems to need a new colour, font, logo treatment
-or tone, STOP and ask instead of improvising.
+The brand is not finished: Nithin may change the designs. What follows is how it is now. Use it
+exactly in everyday work, and don't introduce a new colour, font, logo treatment or tone on your own
+initiative. When Nithin asks for a design change, make it, and update this section, the tokens and
+the tests in the same change.
 
 ### Colours — the only colours allowed
 | Token | Hex | Use |
@@ -42,28 +44,42 @@ or tone, STOP and ask instead of improvising.
 ### Type
 - Headings: **Playfair Display**, weight 700–800, maroon.
 - Body: **Cormorant Garamond**, weight 500, plum. Minimum 18px body on mobile (Cormorant runs small).
-- Small labels / eyebrows: Cormorant, UPPERCASE, wide tracking (~0.2em).
+- Small labels / eyebrows / pills: Cormorant, UPPERCASE, wide tracking (~0.2em).
+- Buttons and the main navigation: Cormorant semibold, sentence case, body size.
 - Load both via `next/font/google` (self-hosted at build, no layout shift).
 
 ### Logo (files in `public/brand/logos/`, outlined SVGs — no font needed)
+Plain Playfair letters; a gold lotus petal is the dot of the "i" and sits in the bowl of the
+monogram's R. `scripts/generate-logos.mjs` draws every file, plus `icon.svg` and `apple-icon.png`.
+To change the logo, edit the script, run it and copy the printed sizes into `brand-assets.ts`
+(and the wordmark's ratio into `--header-height` in `globals.css`).
+
 | File | Use |
 |---|---|
 | `ruhi-full-{maroon,cream}.svg` | Full logo. Hero, footer, About — wherever there is room |
 | `ruhi-word-{maroon,cream}.svg` | Wordmark. Header and other narrow spaces |
-| `ruhi-mono-{maroon,cream}.svg` | Monogram. Favicon, small marks, anything under 120px wide |
+| `ruhi-mono-{maroon,cream}.svg` | Monogram. Favicon, small marks, anything under 80px wide |
 | `ruhi-mark-badge{,-light}.svg` | Round badge. Seals, stamps, decorative marks |
 
 - maroon version on cream/blush; cream version on maroon/plum.
-- Clear space around the logo = height of the "u". Measured values, in each SVG's own units
-  (`config/brand-assets.ts`): full and word 115.3, mono 115.0, badge 79.9. Use
+- Clear space around the logo = half the height of the "u". Values, in each SVG's own units
+  (`config/brand-assets.ts`): full, word and mono 108.4, badge 71.5. Use
   `<Logo clearSpace />` rather than hand padding.
-- Min width 120px on screen; below that use the monogram.
-- Never stretch, rotate, recolour, add effects, edit the SVG paths, or retype the name in a font.
+- Min width 80px on screen; below that use the monogram. In the header it is fluid
+  (`--header-logo`): 88px on phones, 120px on laptops, larger with the layout above 1440px.
+- Never stretch, rotate, recolour, add effects, hand-edit the SVG paths, or retype the name in a font.
 - Always render through the `<Logo variant tone />` component.
 
 ### Motifs
 Pointed arch (mehrab) frames, a faint tiled arch pattern, gold lotus, four-point gold sparkle.
 Use sparingly — one motif per section is plenty.
+Illustration: flat shapes in the five brand colours, instead of hero and story photos on the home page
+and Our Story (`illustrated-pages.ts`), and wherever those sections have no photo. Home:
+`<PouchIllustration>`, `<DawnLotus>`. Elsewhere: `<GiftBoxIllustration>`, `<HandTied>`. Contact: `<EnvelopeIllustration>`. Page
+openings (`<FirstScreen>`) are an
+arch, story pictures are round. Collection tiles are maroon/plum panels with a `<Botanical>` plant,
+chosen by position so new collections need no code. Flowers open once in view and a little on hover
+(`<Bloom>`).
 
 ### Voice
 Warm, refined, sincere. Quietly Indian, never loud. Short sentences. Say "thank you" plainly.
@@ -168,4 +184,4 @@ See `.env.example`. Never commit `.env.local`. Secrets only via Vercel env setti
 - Work in small steps. Explain the reasoning for each decision briefly.
 - When there is a real choice, give 2–3 options with trade-offs and a recommendation.
 - If something is unclear, ask before building.
-- Never change brand tokens, logos, fonts or voice rules without asking.
+- Never change brand tokens, logos, fonts or voice rules unless Nithin asks for it.
