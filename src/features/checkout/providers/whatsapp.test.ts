@@ -182,8 +182,24 @@ describe(`the URL budget (${URL_BUDGET} characters)`, () => {
     const url = buildOrderUrl(NUMBER, worst);
     expect(url.length).toBeLessThanOrEqual(URL_BUDGET);
     const text = textOf(url);
-    expect(text.match(/^- .+ x 999: ₹[0-9,.]+$/gm)).toHaveLength(20);
+    // Every line keeps its quantity and total; names and options are cut.
+    expect(text.match(/^- Wedding Favou.+ x 999: ₹[0-9,.]+$/gm)).toHaveLength(
+      20,
+    );
     expect(text).toContain("Delivery: Thiruvananthapuram, 695001");
+  });
+
+  it("keeps options whole while cutting names is enough", () => {
+    const longNames = bag(20, (i) => ({
+      name: "Wedding Favour Pouch with Jasmine and Kerala Cashews",
+      variantLabel: i % 2 ? "Gold ribbon" : "Maroon ribbon",
+      qty: 50,
+      unitPrice: 18000,
+      lineTotal: 900000,
+    }));
+    const text = textOf(buildOrderUrl(NUMBER, longNames));
+    expect(text).toContain(", Gold ribbon x 50");
+    expect(text).toContain(", Maroon ribbon x 50");
   });
 
   it("tries the steps in order and the last one is the shortest", () => {

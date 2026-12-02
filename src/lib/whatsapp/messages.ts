@@ -129,8 +129,13 @@ export type BagOrderMessage = {
 };
 
 export type BagMessageLimits = {
-  /** Longest "name, option" per line, in characters, before the ellipsis. */
+  /** Longest product name per line, in characters, before the ellipsis. */
   maxNameLength?: number;
+  /**
+   * Longest "name, option" per line. A last resort: cutting the option can
+   * make similar lines look alike.
+   */
+  maxLabelLength?: number;
   /** Longest note, in characters, before the ellipsis. */
   maxNoteLength?: number;
   /**
@@ -186,7 +191,12 @@ function subtotalLine(subtotal: number, hasPriceOnRequest: boolean): string {
  */
 export function buildBagOrderMessage(
   order: BagOrderMessage,
-  { maxNameLength, maxNoteLength, plain = false }: BagMessageLimits = {},
+  {
+    maxNameLength,
+    maxLabelLength,
+    maxNoteLength,
+    plain = false,
+  }: BagMessageLimits = {},
 ): string {
   if (order.lines.length === 0) {
     throw new RangeError("An order message needs at least one line");
@@ -195,9 +205,11 @@ export function buildBagOrderMessage(
   const lines = order.lines.map(
     ({ name, variantLabel, quantity, lineTotal }) => {
       assertQuantity(quantity);
+      // Only the name is cut: the option tells similar lines apart.
+      const short = shorten(name, maxNameLength, p.ellipsis);
       const label = shorten(
-        variantLabel ? `${name}, ${variantLabel}` : name,
-        maxNameLength,
+        variantLabel ? `${short}, ${variantLabel}` : short,
+        maxLabelLength,
         p.ellipsis,
       );
       const price =

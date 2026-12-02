@@ -16,7 +16,8 @@ export const URL_BUDGET = 2000;
 /**
  * Ever shorter versions of the message, tried in order until the URL fits.
  * First the note (the customer can add more in WhatsApp), then plain
- * punctuation, then names. Every line, quantity and total always stays.
+ * punctuation, then names, and only then options. Every line, quantity
+ * and total always stays.
  * Deterministic: the same order always gives the same message.
  */
 export const SHORTENING_STEPS: readonly BagMessageLimits[] = [
@@ -26,6 +27,8 @@ export const SHORTENING_STEPS: readonly BagMessageLimits[] = [
   { maxNoteLength: 80, maxNameLength: 32, plain: true },
   { maxNoteLength: 40, maxNameLength: 22, plain: true },
   { maxNoteLength: 24, maxNameLength: 16, plain: true },
+  // Last resort, for bags of long names with long options.
+  { maxNoteLength: 24, maxNameLength: 16, maxLabelLength: 24, plain: true },
 ];
 
 export function toBagMessage(draft: OrderDraft): BagOrderMessage {
