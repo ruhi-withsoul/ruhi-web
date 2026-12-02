@@ -18,7 +18,7 @@ export type ShareCardProps = {
   title: string;
   /** Price, "Price on request" or a short line; Cormorant. */
   line: string | null;
-  /** A data: URI of the photo (JPEG/PNG), or null for a text-only card. */
+  /** A data: URI of the photo or illustration, or null for a text-only card. */
   photo: string | null;
   /** A data: URI of the maroon wordmark SVG. */
   wordmark: string;

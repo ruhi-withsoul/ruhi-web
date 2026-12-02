@@ -1,4 +1,9 @@
-import { getAllCategoryPaths, getCategoryByPath } from "@/lib/cms";
+import { categoryIndex } from "@/components/shop/category-options";
+import {
+  getAllCategoryPaths,
+  getCategoryByPath,
+  getCategoryTree,
+} from "@/lib/cms";
 import {
   categoryShareImage,
   renderShareImage,
@@ -18,8 +23,14 @@ export async function GET(
   _request: Request,
   { params }: RouteContext<"/share-image/category/[...path]">,
 ) {
-  const category = await getCategoryByPath((await params).path);
+  const { path } = await params;
+  const [category, tree] = await Promise.all([
+    getCategoryByPath(path),
+    getCategoryTree(),
+  ]);
   return renderShareImage(
-    category ? categoryShareImage(category) : await siteShareImage(),
+    category
+      ? categoryShareImage(category, categoryIndex(tree, path))
+      : await siteShareImage(),
   );
 }
