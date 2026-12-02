@@ -114,14 +114,18 @@ test("add two products, check out, and send the order on WhatsApp", async ({
     page.getByText("We deliver within Kerala for now.", { exact: false }),
   ).toBeHidden();
 
-  // Favours take 10 days: the earliest date is the input's min.
-  const neededBy = page.getByLabel("Needed by");
-  const earliest = await neededBy.getAttribute("min");
-  expect(earliest).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  // Favours take 10 days: the calendar opens on the earliest date.
+  const neededBy = page.getByRole("combobox", { name: "Needed by" });
   await expect(
     page.getByText(/^Earliest: \d{1,2} [A-Z][a-z]{2}$/),
   ).toBeVisible();
-  await neededBy.fill(earliest ?? "");
+  await neededBy.click();
+  const calendar = page.getByRole("dialog", { name: "Choose a date" });
+  await expect(calendar).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(calendar).toBeHidden();
+  await expect(neededBy).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  const needed = await neededBy.textContent();
   await page.getByLabel("Note (optional)").fill("Gold ribbons, please.");
   await expect(page.getByText("21 / 300")).toBeVisible();
 
@@ -131,21 +135,6 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   const text = url.searchParams.get("text") ?? "";
   const ref = text.match(/^Ref: (RUHI-[2-9A-HJ-NP-Z]{4})$/m)?.[1];
   expect(ref).toBeDefined();
-  const [year, month, day] = (earliest ?? "").split("-").map(Number);
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
   expect(text).toBe(
     [
       "Hello Ruhi, I would like to order:",
@@ -155,7 +144,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
       "Subtotal: ₹840, plus price on request (delivery to be confirmed)",
       "Name: Anjali Menon",
       "Delivery: Thrissur, 680001",
-      `Needed by: ${day} ${months[(month ?? 1) - 1]} ${year}`,
+      `Needed by: ${needed}`,
       "Note: Gold ribbons, please.",
       `Ref: ${ref}`,
     ].join("\n"),
