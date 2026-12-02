@@ -1,59 +1,72 @@
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { ArchFrame } from "@/components/brand/arch-frame";
+import { Botanical } from "@/components/brand/botanical/botanical";
+import { Bloom } from "@/components/motion/bloom";
 import type { CollectionCard as CollectionCardData } from "@/lib/cms";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 
 type CollectionCardProps = {
   collection: CollectionCardData;
-  /** The image's `sizes`, matching the grid it sits in. */
-  sizes: string;
+  /** Place in the grid: picks the tile's ground and plant. */
+  index: number;
   headingLevel?: "h2" | "h3";
   className?: string;
 };
 
 /**
- * A collection tile: its image in a 3:4 arch, title and a short line. The
- * title is the one link; its ::after covers the tile (see ProductCard).
- * Without an image the arch shows its blush ground.
+ * A collection tile: title and a short line on a dark panel, with a plant
+ * growing from its floor that blooms in view and opens a little on hover.
+ * Plants go by position, so a new collection needs no artwork; its photo
+ * shows on its own page. The title is the one link; its ::after covers the
+ * tile (see ProductCard).
  */
 export function CollectionCard({
   collection,
-  sizes,
+  index,
   headingLevel: Title = "h3",
   className,
 }: CollectionCardProps) {
-  const { title, slug, description, heroImage } = collection;
+  const { title, slug, description } = collection;
   return (
     <article
+      data-tone={index % 2 === 0 ? "maroon" : "plum"}
       className={cn(
-        "relative flex flex-col items-center text-center",
-        "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-(--focus)",
-        "rounded-brand",
+        "group @container relative h-full overflow-hidden rounded-brand bg-(--bg) text-(--fg)",
         className,
       )}
     >
-      <ArchFrame ratio="3/4" outline className="w-full">
-        {heroImage && (
-          <Image
-            src={heroImage.url}
-            alt={heroImage.alt}
-            fill
-            sizes={sizes}
-            className="object-cover"
+      <div className="flex h-full min-h-60 flex-col @min-[20rem]:flex-row @min-[34rem]:min-h-96">
+        <div className="flex flex-1 flex-col p-6 @min-[20rem]:pr-2 @min-[34rem]:p-10 @min-[34rem]:pr-2">
+          <Title className="font-display text-h3 font-bold text-(--heading) @min-[34rem]:text-h2">
+            <Link
+              href={routes.collection(slug)}
+              className="after:absolute after:inset-0 after:rounded-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--focus)"
+            >
+              {title}
+            </Link>
+          </Title>
+          {description && (
+            <p className="mt-3 max-w-sm text-small text-pretty @min-[34rem]:text-body">
+              {description}
+            </p>
+          )}
+          <span
+            aria-hidden="true"
+            className="mt-auto hidden pt-6 @min-[20rem]:block"
+          >
+            <span className="inline-flex size-11 items-center justify-center rounded-full border border-(--rule) transition-colors duration-(--duration-fast) ease-brand group-hover:bg-(--btn-bg) group-hover:text-(--btn-fg)">
+              <ArrowRight className="size-5" />
+            </span>
+          </span>
+        </div>
+        <Bloom className="relative min-h-52 @min-[20rem]:w-[46%] @min-[20rem]:shrink-0">
+          <Botanical
+            index={index}
+            className="absolute inset-x-2 top-4 bottom-0 h-[calc(100%-1rem)] w-[calc(100%-1rem)]"
           />
-        )}
-      </ArchFrame>
-      <Title className="mt-5 font-display text-h3 font-bold text-(--heading)">
-        <Link
-          href={routes.collection(slug)}
-          className="after:absolute after:inset-0 after:rounded-brand focus-visible:outline-none"
-        >
-          {title}
-        </Link>
-      </Title>
-      {description && <p className="mt-2 max-w-sm text-small">{description}</p>}
+        </Bloom>
+      </div>
     </article>
   );
 }

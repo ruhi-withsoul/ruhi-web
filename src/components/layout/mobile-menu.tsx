@@ -20,7 +20,7 @@ const menuLinkClassName =
   "flex min-h-11 items-center font-display text-h3 font-bold text-(--heading) decoration-(color:--rule) decoration-1 underline-offset-8 aria-[current=page]:underline";
 
 /**
- * The menu below md: a button that opens a native modal <dialog> as a
+ * The menu below lg: a button that opens a native modal <dialog> as a
  * full-height sheet. The dialog gives focus trapping, Esc and the inert
  * page for free; this adds backdrop-tap close, body scroll lock, closing on
  * link click and returning focus to the button.

@@ -18,7 +18,6 @@ export function CollectionGridSection({
           eyebrow={eyebrow}
           heading={heading}
           headingId={headingId}
-          align="center"
         />
       </Reveal>
       <CollectionGrid collections={collections} className="mt-10" />

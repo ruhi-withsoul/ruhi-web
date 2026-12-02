@@ -41,12 +41,14 @@ const EMPTY_REASON: {
 
 /**
  * True when the sections already give the page its h1: a hero anywhere,
- * or a text section at the top. Otherwise the route adds one.
+ * or a text or WhatsApp section at the top. Otherwise the route adds one.
  */
 export function sectionsHaveH1(sections: readonly SectionData[]): boolean {
   const visible = sections.filter((section) => !skipReason(section));
   return (
-    visible.some((s) => s.type === "hero") || visible[0]?.type === "richText"
+    visible.some((s) => s.type === "hero") ||
+    visible[0]?.type === "richText" ||
+    visible[0]?.type === "whatsAppCallout"
   );
 }
 
@@ -69,6 +71,14 @@ function skipReason(section: SectionData): string | null {
   const empty = EMPTY_REASON[section.type] as
     ((s: SectionData) => string | null) | undefined;
   return empty?.(section) ?? null;
+}
+
+/** Sections drawn with <FirstScreen>, which brings its own spacing. */
+function fillsFirstScreen(section: SectionData, index: number): boolean {
+  return (
+    section.type === "hero" ||
+    (section.type === "whatsAppCallout" && index === 0)
+  );
 }
 
 type SectionRendererProps = {
@@ -96,7 +106,10 @@ export function SectionRenderer({ sections, context }: SectionRendererProps) {
       SectionProps<SectionType>
     >;
     const headingId = `section-${section.id}`;
-    const sameToneAbove = visible[index - 1]?.tone === section.tone;
+    const above = visible[index - 1];
+    // A first screen ends on its own edge, so what follows keeps its padding.
+    const sameToneAbove =
+      above?.tone === section.tone && !fillsFirstScreen(above, index - 1);
     return (
       <Section
         key={section.id}
@@ -105,8 +118,8 @@ export function SectionRenderer({ sections, context }: SectionRendererProps) {
         data-section={section.type}
         className={cn(
           "py-16 sm:py-24",
-          section.type === "hero" && "pt-8 sm:pt-12 lg:pt-16",
-          sameToneAbove && "pt-0 sm:pt-0 lg:pt-0",
+          fillsFirstScreen(section, index) && "py-0 sm:py-0",
+          sameToneAbove && "pt-0 sm:pt-0",
         )}
       >
         <Component

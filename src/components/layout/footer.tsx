@@ -30,14 +30,14 @@ type FooterProps = {
 };
 
 /**
- * Site footer on plum. Mobile: stacked. md and up: logo column beside the
+ * Site footer on plum. Up to lg: stacked. lg and up: logo column beside the
  * link columns. Link groups with no links are already left out (getSite).
  */
 export function Footer({ site, year = <CopyrightYear /> }: FooterProps) {
   return (
     <Section as="footer" tone="plum" className="pt-12 pb-8 md:pt-16">
-      <Container width="wide">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16">
+      <Container>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
           <div className="space-y-4">
             <Link href={routes.home} className="inline-block rounded-brand">
               {/* The full logo already reads "Crafted with Soul" under the

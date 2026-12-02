@@ -7,6 +7,10 @@ export type SectionOf<T extends SectionType> = Extract<Section, { type: T }>;
 export type SectionContext = {
   /** Digits with country code, from Site settings (or env). */
   whatsappNumber: string;
+  /** Shown on Contact. From Site settings, or the config's default. */
+  contactEmail?: string;
+  /** The page's slug: home and contact have their own illustrations. */
+  slug?: string;
 };
 
 /** What SectionRenderer passes every section component. */

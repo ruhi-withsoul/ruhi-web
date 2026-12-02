@@ -13,9 +13,10 @@ type ProductGalleryProps = {
 
 /*
  * The track is the full width of its column: the page container on phones
- * (minus 32px gutters), half the 1152px container from lg. `sizes` must match.
+ * (minus 32px gutters), at most half of it from md. `sizes` must match.
  */
-const SIZES = "(min-width: 1152px) 528px, (min-width: 1024px) 45vw, 100vw";
+const SIZES =
+  "(min-width: 1610px) calc(19.4vw + 410px), (min-width: 768px) 45vw, 100vw";
 
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -81,7 +81,7 @@ export function BagContents({ onNavigate }: { onNavigate: () => void }) {
               />
             ))}
           </ul>
-          <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6">
+          <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6 short:static">
             <BagTotals reconciliation={reconciliation} />
             <Link
               href={routes.checkout}

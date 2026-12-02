@@ -5,23 +5,24 @@ export type ProductGridColumns = 3 | 4;
 
 // Literal class names so Tailwind can see them.
 const columnClass: Record<ProductGridColumns, string> = {
-  3: "lg:grid-cols-3",
-  4: "lg:grid-cols-4",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
 };
 
 /**
  * `sizes` for a card image in a grid inside the default Container
- * (max 1152px, 32px gutters at lg). Two columns below lg.
+ * (96rem, growing with the root font size above 1440px). Two columns
+ * below md.
  */
 export const productGridImageSizes: Record<ProductGridColumns, string> = {
-  3: "(min-width: 1152px) 352px, (min-width: 1024px) 33vw, 50vw",
-  4: "(min-width: 1152px) 256px, (min-width: 1024px) 25vw, 50vw",
+  3: "(min-width: 1610px) calc(13.1vw + 277px), (min-width: 768px) 33vw, 50vw",
+  4: "(min-width: 1610px) calc(9.7vw + 204px), (min-width: 768px) 25vw, 50vw",
 };
 
 type ProductGridProps = {
   /** One <li> per product. */
   children: ReactNode;
-  /** Columns from lg up; always two below. */
+  /** Columns from md up; always two below. */
   columns?: ProductGridColumns;
   className?: string;
 };

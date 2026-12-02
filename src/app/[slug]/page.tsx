@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import { withIllustrations } from "@/components/sections/illustrated-pages";
 import {
   SectionRenderer,
   sectionsHaveH1,
@@ -54,14 +55,17 @@ export default async function CmsPage({ params }: PageProps<"/[slug]">) {
   const [page, site] = await Promise.all([getPage(slug), getSite()]);
   if (!page) notFound();
   if (page.sections.length === 0) return <ComingSoon heading={page.title} />;
+  const sections = withIllustrations(page.slug, page.sections);
   return (
     <>
-      {!sectionsHaveH1(page.sections) && (
-        <h1 className="sr-only">{page.title}</h1>
-      )}
+      {!sectionsHaveH1(sections) && <h1 className="sr-only">{page.title}</h1>}
       <SectionRenderer
-        sections={page.sections}
-        context={{ whatsappNumber: site.whatsappNumber }}
+        sections={sections}
+        context={{
+          whatsappNumber: site.whatsappNumber,
+          contactEmail: site.contactEmail,
+          slug: page.slug,
+        }}
       />
     </>
   );
