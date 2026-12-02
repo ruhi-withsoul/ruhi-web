@@ -13,6 +13,8 @@ export const routes = {
   home: "/",
   shop: "/shop",
   collections: "/collections",
+  checkout: "/checkout",
+  checkoutSent: "/checkout/sent",
   /** A CMS page: "home" → "/", anything else → "/<slug>". */
   page: (slug: string) => (slug === HOME_SLUG ? "/" : `/${slug}`),
   product: (slug: string) => `/products/${slug}`,

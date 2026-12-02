@@ -12,8 +12,13 @@ type QuantityStepperProps = {
   /** The minimum order; the hint "Minimum order: N" shows when above 1. */
   min?: number;
   max?: number;
-  /** Visible label. Name the item when there are several (the cart). */
+  /** Visible label. */
   label?: string;
+  /**
+   * The item's name, for screen readers, when there are several steppers
+   * (the bag): "Quantity, The Ruhi Box", "Increase quantity, The Ruhi Box".
+   */
+  itemName?: string;
   className?: string;
 };
 
@@ -29,8 +34,10 @@ export function QuantityStepper({
   min = 1,
   max = MAX_QUANTITY,
   label = "Quantity",
+  itemName,
   className,
 }: QuantityStepperProps) {
+  const of = itemName ? `, ${itemName}` : "";
   const id = useId();
   const hintId = `${id}-hint`;
   // What's in the box while typing; null once committed.
@@ -71,7 +78,7 @@ export function QuantityStepper({
       <div className="mt-2 flex w-fit items-center rounded-brand border border-(--heading)">
         <button
           type="button"
-          aria-label="Decrease quantity"
+          aria-label={`Decrease quantity${of}`}
           aria-disabled={atMin || undefined}
           onClick={() => !atMin && set(current - 1)}
           className={stepClass(atMin)}
@@ -88,12 +95,14 @@ export function QuantityStepper({
           onChange={(event) => setDraft(event.target.value)}
           onBlur={() => draft !== null && set(current)}
           onKeyDown={onKeyDown}
+          // Starts with the visible label, so voice control still matches it.
+          aria-label={of ? `${label}${of}` : undefined}
           aria-describedby={min > 1 ? hintId : undefined}
           className="h-11 w-16 bg-transparent text-center font-body text-body font-semibold text-(--fg) tabular-nums"
         />
         <button
           type="button"
-          aria-label="Increase quantity"
+          aria-label={`Increase quantity${of}`}
           aria-disabled={atMax || undefined}
           onClick={() => !atMax && set(current + 1)}
           className={stepClass(atMax)}
@@ -108,7 +117,7 @@ export function QuantityStepper({
       )}
       {/* The buttons change the number without moving focus: say it. */}
       <p aria-live="polite" className="sr-only">
-        {draft === null ? `${label}: ${value}` : ""}
+        {draft === null ? `${label}${of}: ${value}` : ""}
       </p>
     </div>
   );
