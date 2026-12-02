@@ -13,6 +13,8 @@ export const fixtureImagePath = (assetId: string) =>
  * flat (unlocalised) fields, links as Link objects, local image paths.
  * Used by seed.test.ts and by the app's fixture CMS (CMS_SOURCE=fixtures)
  * for CI and end-to-end tests, so both read exactly what `cms:seed` writes.
+ * Drafts are included, as in a preview, so tests cover the policy pages
+ * before the owner has published them.
  */
 
 export type CdaEntry = {

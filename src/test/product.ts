@@ -32,6 +32,8 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     availability: "inStock",
     featured: true,
     variants: [],
+    food: null,
+    countryOfOrigin: "India",
     seo: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",

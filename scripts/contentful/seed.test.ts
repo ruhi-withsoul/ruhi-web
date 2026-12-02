@@ -13,6 +13,7 @@ import { contentModel } from "./model-recorder.ts";
 import { resolveLink } from "../../src/lib/routes.ts";
 import { seedAsCda } from "./seed/cda.ts";
 import { seedContent, type FieldValue } from "./seed/content.ts";
+import { FILL_MARKER } from "./seed/policies.ts";
 
 const { assets, entries } = seedContent("919812345678");
 const model = contentModel();
@@ -103,6 +104,30 @@ describe("seed content", () => {
     expect(onRequest.map((p) => [p.fields.slug, p.fields.minOrderQty])).toEqual(
       [["wedding-favour-pouch", 25]],
     );
+  });
+
+  it("leaves the policy pages and Contact details as drafts for review", () => {
+    const drafts = entries.filter((e) => e.draft).map((e) => e.id);
+    expect(drafts.sort()).toEqual(
+      [
+        "seed-page-privacy",
+        "seed-page-returns-and-refunds",
+        "seed-page-shipping-and-delivery",
+        "seed-page-terms",
+        "seed-section-contact-details",
+        "seed-section-policy-privacy",
+        "seed-section-policy-returns-and-refunds",
+        "seed-section-policy-shipping-and-delivery",
+        "seed-section-policy-terms",
+      ].sort(),
+    );
+  });
+
+  it("only puts “[to fill: …]” markers in drafts, so none can go live", () => {
+    for (const entry of entries) {
+      const marked = JSON.stringify(entry.fields).includes(FILL_MARKER);
+      if (marked) expect(entry.draft, entry.id).toBe(true);
+    }
   });
 
   it("never says “gift shop” and uses at most one exclamation mark per page", () => {
@@ -199,8 +224,24 @@ describe("seed content through the site's mappers", () => {
         ],
       ],
       ["Ruhi", ["/our-story", "/contact"]],
-      ["Help", []],
+      [
+        "Help",
+        [
+          "/shipping-and-delivery",
+          "/returns-and-refunds",
+          "/privacy",
+          "/terms",
+        ],
+      ],
     ]);
+    expect(mapped?.businessName).toBe("Ruhi");
+    // Facts only the owner knows are left empty, so nothing is made up.
+    expect(mapped).toMatchObject({
+      businessAddress: [],
+      contactEmail: null,
+      grievanceOfficer: null,
+      fssaiNumber: null,
+    });
     expect(errors).not.toHaveBeenCalled();
   });
 
@@ -210,7 +251,8 @@ describe("seed content through the site's mappers", () => {
       withBackfill.map((e) => [e.contentType, e.backfill]),
     );
     expect(Object.fromEntries(byType)).toEqual({
-      siteSettings: ["footerLinkGroups"],
+      siteSettings: ["footerLinkGroups", "businessName"],
+      linkGroup: ["links"],
       sectionHero: ["tone"],
       sectionProductGrid: ["tone"],
       sectionCollectionGrid: ["tone"],
@@ -225,6 +267,52 @@ describe("seed content through the site's mappers", () => {
       for (const field of entry.backfill ?? []) {
         expect(migrated?.has(field), `${entry.id}.${field}`).toBe(true);
       }
+    }
+  });
+
+  it("maps each policy page to one text section headed by its title", () => {
+    const pages = response("page");
+    const ctx = createMapContext(pages, categories);
+    for (const slug of [
+      "shipping-and-delivery",
+      "returns-and-refunds",
+      "privacy",
+      "terms",
+    ]) {
+      const entry = pages.items.find((p) => p.fields.slug === slug);
+      if (!entry) throw new Error(`no ${slug} page`);
+      const page = mapPage(entry, ctx);
+      const [section, ...rest] = page?.sections ?? [];
+      expect(rest, slug).toEqual([]);
+      expect(section?.type, slug).toBe("richText");
+      if (section?.type !== "richText") continue;
+      expect(section.heading).toBe(page?.title);
+      expect(section.body.some((b) => b.type === "heading")).toBe(true);
+    }
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("starts the Contact page with its details, then the WhatsApp band", () => {
+    const pages = response("page");
+    const entry = pages.items.find((p) => p.fields.slug === "contact");
+    if (!entry) throw new Error("no contact page");
+    const page = mapPage(entry, createMapContext(pages, categories));
+    expect(page?.sections.map((s) => s.type)).toEqual([
+      "richText",
+      "whatsAppCallout",
+    ]);
+  });
+
+  it("gives every sample product food details and a country of origin", () => {
+    const products = response("product");
+    const mapped = mapProducts(
+      products.items,
+      createMapContext(products, categories),
+    );
+    for (const product of mapped) {
+      expect(product.countryOfOrigin, product.slug).toBe("India");
+      expect(product.food, product.slug).toMatchObject({ vegMark: "veg" });
+      expect(product.food?.allergens, product.slug).toMatch(/^Contains/);
     }
   });
 

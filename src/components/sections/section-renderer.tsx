@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils/cn";
 import { CollectionGridSection } from "./collection-grid-section";
 import { HeroSection } from "./hero-section";
 import { ProductGridSection } from "./product-grid-section";
+import { RichTextSection } from "./rich-text-section";
 import { StorySection } from "./story-section";
 import { TestimonialsSection } from "./testimonials-section";
 import type { SectionContext, SectionOf, SectionProps } from "./types";
@@ -20,6 +21,7 @@ const SECTION_COMPONENTS: {
   story: StorySection,
   testimonials: TestimonialsSection,
   whatsAppCallout: WhatsAppCalloutSection,
+  richText: RichTextSection,
 };
 
 /** Why a section has nothing to show, or null if it has. */
@@ -34,7 +36,19 @@ const EMPTY_REASON: {
     s.testimonials.length === 0
       ? "none of its testimonials are published"
       : null,
+  richText: (s) => (s.body.length === 0 ? "its text is empty" : null),
 };
+
+/**
+ * True when the sections already give the page its h1: a hero anywhere,
+ * or a text section at the top. Otherwise the route adds one.
+ */
+export function sectionsHaveH1(sections: readonly SectionData[]): boolean {
+  const visible = sections.filter((section) => !skipReason(section));
+  return (
+    visible.some((s) => s.type === "hero") || visible[0]?.type === "richText"
+  );
+}
 
 const logged = new Set<string>();
 

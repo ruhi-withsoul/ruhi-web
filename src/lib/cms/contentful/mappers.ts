@@ -1,6 +1,9 @@
 import { z } from "zod";
 import {
+  EMAIL_PATTERN,
+  FSSAI_PATTERN,
   LINK_URL_PATTERN,
+  PHONE_PATTERN,
   SLUG_PATTERN,
   WHATSAPP_NUMBER_PATTERN,
 } from "@/config/patterns";
@@ -11,6 +14,8 @@ import type {
   Collection,
   CollectionCard,
   CollectionSummary,
+  FoodDetails,
+  GrievanceOfficer,
   Image,
   Link,
   LinkGroup,
@@ -101,6 +106,11 @@ function parseFields<T extends z.ZodType>(
   if (result.success) return result.data;
   cmsLog.skipped(kind, refOf(entry), describeIssues(result.error));
   return null;
+}
+
+/** Trimmed text, or null if empty or missing. */
+function textOrNull(value: string | undefined): string | null {
+  return value?.trim() || null;
 }
 
 function nonNull<T>(value: T | null | undefined): value is T {
@@ -419,7 +429,29 @@ const productFields = z.object({
   featured: z.boolean().optional(),
   variants: z.array(linkSchema).optional(),
   seo: linkSchema.optional(),
+  isFood: z.boolean().optional(),
+  ingredients: z.string().optional(),
+  allergens: z.string().optional(),
+  vegMark: z.enum(["veg", "nonVeg", "none"]).optional(),
+  bestBefore: z.string().optional(),
+  countryOfOrigin: z.string().optional(),
 });
+
+/** Where a product is made when the editor leaves it empty. */
+export const DEFAULT_COUNTRY_OF_ORIGIN = "India";
+
+function mapFood(fields: z.infer<typeof productFields>): FoodDetails | null {
+  if (!fields.isFood) return null;
+  return {
+    ingredients: textOrNull(fields.ingredients),
+    allergens: textOrNull(fields.allergens),
+    vegMark:
+      fields.vegMark === undefined || fields.vegMark === "none"
+        ? null
+        : fields.vegMark,
+    bestBefore: textOrNull(fields.bestBefore),
+  };
+}
 
 const variantFields = z.object({
   label: text,
@@ -513,6 +545,9 @@ export function mapProduct(entry: RawEntry, ctx: MapContext): Product | null {
       .filter(nonNull)
       .map(mapVariant)
       .filter(nonNull),
+    food: mapFood(fields),
+    countryOfOrigin:
+      textOrNull(fields.countryOfOrigin) ?? DEFAULT_COUNTRY_OF_ORIGIN,
     seo: resolveSeo(fields.seo, ctx),
     createdAt: entry.sys.createdAt ?? null,
     updatedAt: entry.sys.updatedAt ?? null,
@@ -592,6 +627,7 @@ export const DEFAULT_SECTION_TONE: Record<SectionType, SectionTone> = {
   story: "cream",
   testimonials: "blush",
   whatsAppCallout: "maroon",
+  richText: "cream",
 };
 
 /** Typed into WhatsApp when the editor leaves "Pre-filled message" empty. */
@@ -644,6 +680,12 @@ const whatsAppCalloutFields = z.object({
   body: optionalText,
   buttonLabel: text,
   prefillMessage: optionalText,
+});
+
+const richTextSectionFields = z.object({
+  tone,
+  heading: text,
+  body: richTextDocumentSchema,
 });
 
 const testimonialFields = z.object({
@@ -780,6 +822,17 @@ export function mapSection(entry: RawEntry, ctx: MapContext): Section | null {
         prefillMessage: f.prefillMessage ?? DEFAULT_WHATSAPP_PREFILL,
       };
     }
+    case CONTENT_TYPE.sectionRichText: {
+      const f = parseFields(richTextSectionFields, entry, "text section");
+      if (!f) return null;
+      return {
+        type: "richText",
+        id,
+        tone: f.tone ?? DEFAULT_SECTION_TONE.richText,
+        heading: f.heading,
+        body: toRichText(f.body),
+      };
+    }
     default:
       cmsLog.skipped(
         "section",
@@ -828,7 +881,57 @@ const siteSettingsFields = z.object({
   navLinks: z.array(linkSchema).optional(),
   footerLinkGroups: z.array(linkSchema).optional(),
   defaultSeo: linkSchema,
+  // Checked one by one below: a typo here drops that one line, not the
+  // whole settings entry (and with it the menu and footer).
+  businessName: z.string().optional(),
+  businessAddress: z.string().optional(),
+  contactEmail: z.string().optional(),
+  contactPhone: z.string().optional(),
+  grievanceOfficerName: z.string().optional(),
+  grievanceOfficerDesignation: z.string().optional(),
+  grievanceOfficerEmail: z.string().optional(),
+  grievanceOfficerPhone: z.string().optional(),
+  fssaiNumber: z.string().optional(),
 });
+
+/** A settings value that must match `pattern`, or null (logged) if it doesn't. */
+function checked(
+  value: string | undefined,
+  pattern: RegExp,
+  label: string,
+): string | null {
+  const trimmed = textOrNull(value);
+  if (trimmed === null) return null;
+  if (pattern.test(trimmed)) return trimmed;
+  cmsLog.warn(
+    `Site settings: “${label}” doesn't look right (${trimmed}); left out.`,
+  );
+  return null;
+}
+
+function mapGrievanceOfficer(
+  f: z.infer<typeof siteSettingsFields>,
+): GrievanceOfficer | null {
+  const name = textOrNull(f.grievanceOfficerName);
+  const designation = textOrNull(f.grievanceOfficerDesignation);
+  const email = checked(
+    f.grievanceOfficerEmail,
+    EMAIL_PATTERN,
+    "Grievance officer · email",
+  );
+  const phone = checked(
+    f.grievanceOfficerPhone,
+    PHONE_PATTERN,
+    "Grievance officer · phone",
+  );
+  if (name && designation && email) return { name, designation, email, phone };
+  if (name || designation || email) {
+    cmsLog.warn(
+      "Site settings: the grievance officer needs a name, role and email; the footer line is hidden until all three are filled in.",
+    );
+  }
+  return null;
+}
 
 export function mapSiteSettings(
   entry: RawEntry,
@@ -858,6 +961,15 @@ export function mapSiteSettings(
     navLinks: mapLinks(fields.navLinks, ctx, mapLink),
     footerLinkGroups: mapLinks(fields.footerLinkGroups, ctx, mapLinkGroup),
     defaultSeo,
+    businessName: textOrNull(fields.businessName),
+    businessAddress: (fields.businessAddress ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
+    contactEmail: checked(fields.contactEmail, EMAIL_PATTERN, "Contact email"),
+    contactPhone: checked(fields.contactPhone, PHONE_PATTERN, "Contact phone"),
+    grievanceOfficer: mapGrievanceOfficer(fields),
+    fssaiNumber: checked(fields.fssaiNumber, FSSAI_PATTERN, "FSSAI number"),
   };
 }
 
@@ -881,6 +993,7 @@ export const FIELD_SCHEMAS = {
   [CONTENT_TYPE.sectionStory]: storyFields,
   [CONTENT_TYPE.sectionTestimonials]: testimonialsFields,
   [CONTENT_TYPE.sectionWhatsAppCallout]: whatsAppCalloutFields,
+  [CONTENT_TYPE.sectionRichText]: richTextSectionFields,
   [CONTENT_TYPE.testimonial]: testimonialFields,
   [CONTENT_TYPE.siteSettings]: siteSettingsFields,
 } satisfies Record<ContentTypeId, z.ZodObject>;

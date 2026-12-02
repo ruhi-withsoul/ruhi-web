@@ -528,3 +528,186 @@ describe("mapSiteSettings", () => {
     );
   });
 });
+
+describe("mapSiteSettings · business details", () => {
+  function settingsWith(extra: Record<string, unknown>) {
+    const response = load(siteSettingsJson);
+    const [entry] = response.items;
+    if (!entry) throw new Error("fixture missing");
+    return mapSiteSettings(
+      { ...entry, fields: { ...entry.fields, ...extra } },
+      createMapContext(response, categories()),
+    );
+  }
+
+  const officer = {
+    grievanceOfficerName: "Anjali Menon",
+    grievanceOfficerDesignation: "Proprietor",
+    grievanceOfficerEmail: "care@example.com",
+  };
+
+  it("leaves every detail empty until it is filled in", () => {
+    expect(settingsWith({})).toMatchObject({
+      businessName: null,
+      businessAddress: [],
+      contactEmail: null,
+      contactPhone: null,
+      grievanceOfficer: null,
+      fssaiNumber: null,
+    });
+  });
+
+  it("maps the business, splitting the address into lines", () => {
+    expect(
+      settingsWith({
+        businessName: " Ruhi ",
+        businessAddress: "12 Rose Street\n\n Kochi 682001 \n",
+        contactEmail: "hello@example.com",
+        contactPhone: "+91 98123 45678",
+        fssaiNumber: "12345678901234",
+        ...officer,
+        grievanceOfficerPhone: "+91 98123 45678",
+      }),
+    ).toMatchObject({
+      businessName: "Ruhi",
+      businessAddress: ["12 Rose Street", "Kochi 682001"],
+      contactEmail: "hello@example.com",
+      contactPhone: "+91 98123 45678",
+      fssaiNumber: "12345678901234",
+      grievanceOfficer: {
+        name: "Anjali Menon",
+        designation: "Proprietor",
+        email: "care@example.com",
+        phone: "+91 98123 45678",
+      },
+    });
+  });
+
+  it("keeps the grievance officer without a phone, but not without an email", () => {
+    expect(settingsWith(officer)?.grievanceOfficer).toMatchObject({
+      phone: null,
+    });
+    const partial = settingsWith({ ...officer, grievanceOfficerEmail: "" });
+    expect(partial?.grievanceOfficer).toBeNull();
+    expect(warnings).toHaveBeenCalledWith(
+      expect.stringContaining("grievance officer"),
+    );
+  });
+
+  it("drops a bad value with a log, keeping the rest of the settings", () => {
+    const settings = settingsWith({
+      fssaiNumber: "1234",
+      contactEmail: "not an email",
+    });
+    expect(settings).toMatchObject({
+      tagline: "Crafted with Soul",
+      fssaiNumber: null,
+      contactEmail: null,
+    });
+    expect(warnings).toHaveBeenCalledWith(
+      expect.stringContaining("FSSAI number"),
+    );
+  });
+});
+
+describe("mapProduct · food details", () => {
+  function productWith(extra: Record<string, unknown>) {
+    const { response, ctx } = productsById();
+    const entry = response.items.find((item) => item.sys.id === "prod-cashew");
+    if (!entry) throw new Error("fixture missing");
+    return mapProduct({ ...entry, fields: { ...entry.fields, ...extra } }, ctx);
+  }
+
+  it("has no food details unless it contains food, and is made in India by default", () => {
+    expect(productWith({ ingredients: "Cashews" })).toMatchObject({
+      food: null,
+      countryOfOrigin: "India",
+    });
+  });
+
+  it("maps the label details of a food product", () => {
+    expect(
+      productWith({
+        isFood: true,
+        ingredients: " Cashews (98%), salt ",
+        allergens: "Contains cashew.",
+        vegMark: "veg",
+        bestBefore: "Best within 30 days",
+        countryOfOrigin: "Sri Lanka",
+      }),
+    ).toMatchObject({
+      food: {
+        ingredients: "Cashews (98%), salt",
+        allergens: "Contains cashew.",
+        vegMark: "veg",
+        bestBefore: "Best within 30 days",
+      },
+      countryOfOrigin: "Sri Lanka",
+    });
+  });
+
+  it("shows no veg mark for “none” and leaves empty details null", () => {
+    expect(productWith({ isFood: true, vegMark: "none" })?.food).toEqual({
+      ingredients: null,
+      allergens: null,
+      vegMark: null,
+      bestBefore: null,
+    });
+    expect(
+      productWith({ isFood: true, vegMark: "nonVeg" })?.food?.vegMark,
+    ).toBe("nonVeg");
+  });
+});
+
+describe("mapSection · text", () => {
+  const entry = (fields: Record<string, unknown>) => ({
+    sys: {
+      id: "text-1",
+      type: "Entry" as const,
+      contentType: { sys: { id: "sectionRichText" } },
+    },
+    fields,
+  });
+  const ctx = () =>
+    createMapContext({ total: 0, skip: 0, limit: 0, items: [] }, categories());
+  const body = {
+    nodeType: "document",
+    content: [
+      {
+        nodeType: "heading-2",
+        content: [{ nodeType: "text", value: "Where we deliver" }],
+      },
+      {
+        nodeType: "paragraph",
+        content: [{ nodeType: "text", value: "Kochi and Thrissur." }],
+      },
+    ],
+  };
+
+  it("maps a heading and its text, cream by default", () => {
+    expect(mapSection(entry({ heading: "Shipping", body }), ctx())).toEqual({
+      type: "richText",
+      id: "text-1",
+      tone: "cream",
+      heading: "Shipping",
+      body: [
+        {
+          type: "heading",
+          level: 3,
+          children: [{ type: "text", value: "Where we deliver" }],
+        },
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Kochi and Thrissur." }],
+        },
+      ],
+    });
+  });
+
+  it("skips a text section without its text", () => {
+    expect(mapSection(entry({ heading: "Shipping" }), ctx())).toBeNull();
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining("text section"),
+    );
+  });
+});

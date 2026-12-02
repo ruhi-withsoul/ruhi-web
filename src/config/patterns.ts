@@ -13,3 +13,12 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** A link URL editors may type: https/http, mailto:, tel:, or a site path ("/shop"). */
 export const LINK_URL_PATTERN =
   /^(?:https?:\/\/\S+|mailto:\S+|tel:\+?[\d\s-]+|\/\S*)$/;
+
+/** An email address, loosely: something@something.tld, no spaces. */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A phone number as people write it: optional +, then 8–15 digits with spaces or hyphens. */
+export const PHONE_PATTERN = /^\+?\d[\d\s-]{6,18}\d$/;
+
+/** FSSAI licence or registration number: exactly 14 digits. */
+export const FSSAI_PATTERN = /^\d{14}$/;

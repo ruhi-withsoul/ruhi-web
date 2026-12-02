@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/coming-soon";
-import { SectionRenderer } from "@/components/sections/section-renderer";
+import {
+  SectionRenderer,
+  sectionsHaveH1,
+} from "@/components/sections/section-renderer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -63,7 +66,7 @@ export default async function HomePage() {
     <>
       {jsonLd}
       {/* The hero's heading is the page's h1; without a hero, name the page. */}
-      {!page.sections.some((s) => s.type === "hero") && (
+      {!sectionsHaveH1(page.sections) && (
         <h1 className="sr-only">{page.title}</h1>
       )}
       <SectionRenderer

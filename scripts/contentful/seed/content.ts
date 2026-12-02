@@ -1,4 +1,6 @@
 import { CONTENT_TYPE } from "../../../src/lib/cms/contentful/content-types.ts";
+import { contactDetailsBody, policySeeds } from "./policies.ts";
+import { paragraphs, type RichTextDocument } from "./rich-text.ts";
 
 /**
  * Starter content for a fresh space. Copy follows the voice rules in
@@ -11,11 +13,6 @@ import { CONTENT_TYPE } from "../../../src/lib/cms/contentful/content-types.ts";
 
 export type Ref = { ref: string };
 export type AssetRef = { asset: string };
-type RichTextDocument = {
-  nodeType: "document";
-  data: object;
-  content: object[];
-};
 export type FieldValue =
   | string
   | number
@@ -35,6 +32,11 @@ export type SeedEntry = {
    * seed fills these in on the existing entry, but only while they are empty.
    */
   backfill?: string[];
+  /**
+   * Created but never published by the seed: content for the owner to
+   * review first (policy pages). The fixture CMS shows drafts, like a preview.
+   */
+  draft?: boolean;
 };
 
 export type SeedAsset = {
@@ -50,19 +52,6 @@ export type SeedAsset = {
 
 const ref = (id: string): Ref => ({ ref: id });
 const asset = (id: string): AssetRef => ({ asset: id });
-
-/** A rich text document of plain paragraphs. */
-function paragraphs(...texts: string[]): RichTextDocument {
-  return {
-    nodeType: "document",
-    data: {},
-    content: texts.map((value) => ({
-      nodeType: "paragraph",
-      data: {},
-      content: [{ nodeType: "text", value, marks: [], data: {} }],
-    })),
-  };
-}
 
 // --- Images ------------------------------------------------------------
 
@@ -155,11 +144,31 @@ type ProductSeed = {
   variants?: { id: string; label: string; priceInr?: number; sku: string }[];
   /** More views after the main image, for the product gallery. */
   moreViews?: string[];
+  /** Label details. Sample wording: real products need their real labels. */
+  food?: { ingredients: string; allergens: string; bestBefore: string };
+};
+
+const CASHEW_LABEL = {
+  ingredients: "Cashews (98%), salt, sunflower oil",
+  allergens: "Contains cashew (a tree nut).",
+  bestBefore: "Best within 30 days",
+};
+const CHOCOLATE_LABEL = {
+  ingredients:
+    "Chocolate (sugar, cocoa solids, cocoa butter, milk solids, emulsifier: soy lecithin), cardamom",
+  allergens: "Contains milk and soy. Made where nuts are handled.",
+  bestBefore: "Best within 21 days",
+};
+const BOX_LABEL = {
+  ingredients: `${CHOCOLATE_LABEL.ingredients}; ${CASHEW_LABEL.ingredients}`,
+  allergens: "Contains milk, soy and cashew (a tree nut).",
+  bestBefore: "Best within 21 days",
 };
 
 const products: ProductSeed[] = [
   {
     slug: "cashew-thank-you-pouch",
+    food: CASHEW_LABEL,
     name: "Cashew Thank-you Pouch",
     category: "thank-you-pouches",
     collections: ["thank-you"],
@@ -186,6 +195,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "chocolate-thank-you-pouch",
+    food: CHOCOLATE_LABEL,
     name: "Chocolate Thank-you Pouch",
     category: "thank-you-pouches",
     collections: ["thank-you"],
@@ -204,6 +214,10 @@ const products: ProductSeed[] = [
   },
   {
     slug: "rose-and-cashew-pouch",
+    food: {
+      ...CASHEW_LABEL,
+      ingredients: "Cashews (95%), dried rose petals, salt, sunflower oil",
+    },
     name: "Rose and Cashew Pouch",
     category: "thank-you-pouches",
     collections: ["thank-you"],
@@ -224,6 +238,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "the-ruhi-box",
+    food: BOX_LABEL,
     name: "The Ruhi Box",
     category: "gift-boxes",
     collections: ["thank-you"],
@@ -249,6 +264,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "celebration-box",
+    food: BOX_LABEL,
     name: "Celebration Box",
     category: "gift-boxes",
     collections: ["wedding-favours"],
@@ -271,6 +287,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "rose-and-chocolate-box",
+    food: CHOCOLATE_LABEL,
     name: "Rose and Chocolate Box",
     category: "gift-boxes",
     collections: ["thank-you"],
@@ -285,6 +302,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "wedding-favour-pouch",
+    food: BOX_LABEL,
     name: "Wedding Favour Pouch",
     category: "wedding-favours",
     collections: ["wedding-favours"],
@@ -307,6 +325,7 @@ const products: ProductSeed[] = [
   },
   {
     slug: "wedding-favour-box",
+    food: CHOCOLATE_LABEL,
     name: "Wedding Favour Box",
     category: "wedding-favours",
     collections: ["wedding-favours"],
@@ -359,9 +378,15 @@ export function seedContent(whatsappNumber: string): {
     id: string,
     contentType: string,
     fields: SeedEntry["fields"],
-    backfill?: string[],
+    { backfill, draft }: Pick<SeedEntry, "backfill" | "draft"> = {},
   ) => {
-    entries.push({ id, contentType, fields, ...(backfill && { backfill }) });
+    entries.push({
+      id,
+      contentType,
+      fields,
+      ...(backfill && { backfill }),
+      ...(draft && { draft }),
+    });
     return id;
   };
 
@@ -422,6 +447,9 @@ export function seedContent(whatsappNumber: string): {
       availability: p.availability,
       featured: p.featured ?? false,
       variants: variants.length > 0 ? variants.map(ref) : undefined,
+      isFood: p.food !== undefined,
+      ...(p.food && { ...p.food, vegMark: "veg" }),
+      countryOfOrigin: "India",
     });
   }
 
@@ -446,14 +474,12 @@ export function seedContent(whatsappNumber: string): {
     contentType: string,
     fields: SeedEntry["fields"],
   ) =>
-    add(
-      id,
-      contentType,
-      fields,
-      contentType === CONTENT_TYPE.sectionWhatsAppCallout
-        ? ["tone", "prefillMessage"]
-        : ["tone"],
-    );
+    add(id, contentType, fields, {
+      backfill:
+        contentType === CONTENT_TYPE.sectionWhatsAppCallout
+          ? ["tone", "prefillMessage"]
+          : ["tone"],
+    });
 
   // Links and pages. Pages link to each other through Link entries.
   const link = (
@@ -587,6 +613,17 @@ export function seedContent(whatsappNumber: string): {
     title: "Contact",
     slug: "contact",
     sections: [
+      // A draft: until it is published, the page shows only the WhatsApp band.
+      add(
+        "seed-section-contact-details",
+        CONTENT_TYPE.sectionRichText,
+        {
+          tone: "cream",
+          heading: "Contact us",
+          body: contactDetailsBody(whatsappNumber),
+        },
+        { draft: true },
+      ),
       section(
         "seed-section-contact-whatsapp",
         CONTENT_TYPE.sectionWhatsAppCallout,
@@ -608,13 +645,53 @@ export function seedContent(whatsappNumber: string): {
     ),
   });
 
-  // Footer columns. "Help" starts empty (the site hides it) and is ready for
-  // delivery and care pages when they exist.
-  const linkGroup = (id: string, title: string, links: string[]) =>
-    add(`seed-link-group-${id}`, CONTENT_TYPE.linkGroup, {
-      title,
-      links: links.length > 0 ? links.map(ref) : undefined,
-    });
+  // Policy pages: drafts for the owner to review. Their footer links are
+  // published, but the site leaves a link out until its page is published.
+  const policyLinks = policySeeds(whatsappNumber).map((policy) => {
+    const pageId = `seed-page-${policy.slug}`;
+    add(
+      pageId,
+      CONTENT_TYPE.page,
+      {
+        title: policy.title,
+        slug: policy.slug,
+        sections: [
+          ref(
+            add(
+              `seed-section-policy-${policy.slug}`,
+              CONTENT_TYPE.sectionRichText,
+              { tone: "cream", heading: policy.title, body: policy.body },
+              { draft: true },
+            ),
+          ),
+        ],
+        seo: ref(
+          seo(
+            `policy-${policy.slug}`,
+            `${policy.title} · Ruhi`,
+            policy.description,
+          ),
+        ),
+      },
+      { draft: true },
+    );
+    return link(`footer-${policy.slug}`, policy.title, { internal: pageId });
+  });
+
+  // Footer columns. "Help" holds the policy pages (filled in on spaces
+  // seeded before they existed, while its links are still empty).
+  const linkGroup = (
+    id: string,
+    title: string,
+    links: string[],
+    backfill?: string[],
+  ) =>
+    add(
+      `seed-link-group-${id}`,
+      CONTENT_TYPE.linkGroup,
+      { title, links: links.length > 0 ? links.map(ref) : undefined },
+      { backfill },
+    );
   const footerLinkGroups = [
     linkGroup(
       "shop",
@@ -629,7 +706,7 @@ export function seedContent(whatsappNumber: string): {
       link("footer-our-story", "Our Story", { internal: storyPageId }),
       link("footer-contact", "Contact", { internal: contactPageId }),
     ]),
-    linkGroup("help", "Help", []),
+    linkGroup("help", "Help", policyLinks, ["links"]),
   ];
 
   add(
@@ -655,8 +732,11 @@ export function seedContent(whatsappNumber: string): {
         ),
       ),
       footerLinkGroups: footerLinkGroups.map(ref),
+      // The other business details (address, email, grievance officer,
+      // FSSAI number) are facts only the owner can fill in.
+      businessName: "Ruhi",
     },
-    ["footerLinkGroups"],
+    { backfill: ["footerLinkGroups", "businessName"] },
   );
 
   return { assets: [...assets], entries };

@@ -42,12 +42,17 @@ function Inline({ nodes }: { nodes: readonly RichTextInline[] }) {
  * CMS rich text in our type styles: paragraphs in body text, headings
  * through <Heading>, lists with maroon markers. Only the node types the
  * CMS model allows exist (see RichTextBlock).
+ *
+ * `topLevel` is the document level of the text's own top headings: 3 below
+ * an h2 (the default, e.g. product details), 2 below a page's h1.
  */
 export function RichText({
   content,
+  topLevel = 3,
   className,
 }: {
   content: RichTextData;
+  topLevel?: 2 | 3;
   className?: string;
 }) {
   return (
@@ -60,12 +65,20 @@ export function RichText({
                 <Inline nodes={block.children} />
               </p>
             );
-          case "heading":
+          case "heading": {
+            const top = block.level === 3;
+            const level = top ? topLevel : topLevel + 1;
             return (
-              <Heading key={index} as={`h${block.level}`} size="h4">
+              <Heading
+                key={index}
+                as={`h${level as 2 | 3 | 4}`}
+                size={top && topLevel === 2 ? "h3" : "h4"}
+                className={cn(index > 0 && "pt-4")}
+              >
                 <Inline nodes={block.children} />
               </Heading>
             );
+          }
           case "list": {
             const List = block.ordered ? "ol" : "ul";
             return (
