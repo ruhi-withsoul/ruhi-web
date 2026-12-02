@@ -1,5 +1,6 @@
 import type { Product, ProductVariant } from "@/lib/cms";
 import { absoluteUrl } from "@/lib/absolute-url";
+import { formatLongDate } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
@@ -96,6 +97,125 @@ export function buildOrderMessage(
       }),
     ),
     ...QUESTIONS,
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Bag orders (checkout)
+
+/** One bag line, already priced by the server. */
+export type BagMessageLine = {
+  name: string;
+  variantLabel: string | null;
+  quantity: number;
+  /** Paise, or null for price on request. */
+  lineTotal: number | null;
+};
+
+export type BagOrderMessage = {
+  ref: string;
+  lines: readonly BagMessageLine[];
+  /** Paise, over the priced lines. */
+  subtotal: number;
+  hasPriceOnRequest: boolean;
+  customerName: string;
+  /** "Kochi", "Thrissur" or the town they typed. */
+  place: string;
+  pincode: string;
+  /** YYYY-MM-DD. */
+  neededBy: string;
+  /** Optional; left out when empty. */
+  note: string;
+};
+
+export type BagMessageLimits = {
+  /** Longest "name, option" per line, in characters, before the ellipsis. */
+  maxNameLength?: number;
+  /** Longest note, in characters, before the ellipsis. */
+  maxNoteLength?: number;
+  /**
+   * Plain punctuation ("-", "x", ":", "...") instead of "•", "×", "—" and
+   * "…": each of those takes 6 to 9 characters in a URL.
+   */
+  plain?: boolean;
+};
+
+const PUNCTUATION = {
+  fancy: { bullet: "•", times: "×", dash: " — ", ellipsis: "…" },
+  plain: { bullet: "-", times: "x", dash: ": ", ellipsis: "..." },
+} as const;
+
+/** Cut to `max` characters, counting the ellipsis, on code points. */
+export function shorten(text: string, max = Infinity, ellipsis = "…"): string {
+  const chars = Array.from(text);
+  if (chars.length <= max) return text;
+  const keep = max - Array.from(ellipsis).length;
+  if (keep <= 0) return "";
+  return `${chars.slice(0, keep).join("").trimEnd()}${ellipsis}`;
+}
+
+function subtotalLine(subtotal: number, hasPriceOnRequest: boolean): string {
+  const amount =
+    subtotal === 0 && hasPriceOnRequest
+      ? "price on request"
+      : hasPriceOnRequest
+        ? `${formatPrice(subtotal)}, plus price on request`
+        : formatPrice(subtotal);
+  return `Subtotal: ${amount} (delivery to be confirmed)`;
+}
+
+/**
+ * The order message for a whole bag. No product URLs (the bag can be
+ * long); per-line totals, the subtotal and the customer's details:
+ *
+ *     Hello Ruhi, I would like to order:
+ *     • Cashew Thank-you Pouch, 200 g × 2 — ₹1,300
+ *     • Wedding Favour Pouch × 25 — price on request
+ *
+ *     Subtotal: ₹1,300, plus price on request (delivery to be confirmed)
+ *     Name: Anjali Menon
+ *     Delivery: Kochi, 682001
+ *     Needed by: 5 Dec 2026
+ *     Note: …            (only if given)
+ *     Ref: RUHI-7K3M
+ *
+ * `limits` shorten names and the note and plain the punctuation, for when
+ * the URL would be too long.
+ *
+ * @throws {RangeError} With no lines, or a quantity that isn't a whole number ≥ 1.
+ */
+export function buildBagOrderMessage(
+  order: BagOrderMessage,
+  { maxNameLength, maxNoteLength, plain = false }: BagMessageLimits = {},
+): string {
+  if (order.lines.length === 0) {
+    throw new RangeError("An order message needs at least one line");
+  }
+  const p = PUNCTUATION[plain ? "plain" : "fancy"];
+  const lines = order.lines.map(
+    ({ name, variantLabel, quantity, lineTotal }) => {
+      assertQuantity(quantity);
+      const label = shorten(
+        variantLabel ? `${name}, ${variantLabel}` : name,
+        maxNameLength,
+        p.ellipsis,
+      );
+      const price =
+        lineTotal === null ? "price on request" : formatPrice(lineTotal);
+      return `${p.bullet} ${label} ${p.times} ${quantity}${p.dash}${price}`;
+    },
+  );
+  const note = shorten(order.note.trim(), maxNoteLength, p.ellipsis);
+  return [
+    GREETING,
+    ...lines,
+    "",
+    subtotalLine(order.subtotal, order.hasPriceOnRequest),
+    `Name: ${order.customerName}`,
+    `Delivery: ${order.place}, ${order.pincode}`,
+    `Needed by: ${formatLongDate(order.neededBy)}`,
+    ...(note ? [`Note: ${note}`] : []),
+    `Ref: ${order.ref}`,
   ].join("\n");
 }
 

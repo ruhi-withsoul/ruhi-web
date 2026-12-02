@@ -251,6 +251,33 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return mapProduct(entry, createMapContext(response, categories));
 }
 
+/** Most products one checkout read asks for; the bag holds fewer. */
+const MAX_IDS = 100;
+
+/**
+ * Products by ID, read fresh (not cached), for pricing the bag and placing
+ * an order: a price must never come from a stale cache. One request for
+ * every ID, so a bag of any size is one API call. Missing, unpublished and
+ * invalid products are left out; the caller treats them as removed.
+ */
+export async function getProductsByIds(
+  ids: readonly string[],
+): Promise<Product[]> {
+  const unique = [...new Set(ids)].slice(0, MAX_IDS);
+  if (unique.length === 0) return [];
+  const [response, categories] = await Promise.all([
+    fetchEntries({
+      content_type: CONTENT_TYPE.product,
+      "sys.id[in]": unique.join(","),
+      limit: unique.length,
+      include: 2,
+    }),
+    // The category tree is cached; it only names paths.
+    getCategories(),
+  ]);
+  return mapProducts(response.items, createMapContext(response, categories));
+}
+
 /** All categories as a tree, siblings sorted by their order, then name. */
 export async function getCategoryTree(): Promise<CategoryNode[]> {
   return buildCategoryTree(await getCategories());

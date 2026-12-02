@@ -5,6 +5,7 @@ import {
   buildProductEnquiry,
   formatOrderLine,
   lineTotal,
+  shorten,
 } from "./messages";
 import { buildWhatsAppUrl } from "./url";
 
@@ -136,5 +137,16 @@ describe("buildProductEnquiry", () => {
     ).toBe(
       "Hello Ruhi, I am interested in Rose and Chocolate Box. Will it be available again?",
     );
+  });
+});
+
+describe("shorten", () => {
+  it("leaves short text alone", () => {
+    expect(shorten("The Ruhi Box", 20)).toBe("The Ruhi Box");
+  });
+  it("cuts on code points, counting the ellipsis, without a trailing space", () => {
+    expect(shorten("The Ruhi Box", 9)).toBe("The Ruhi…");
+    expect(shorten("The Ruhi Box", 10, "...")).toBe("The Ruh...");
+    expect(shorten("₹₹₹₹", 3)).toBe("₹₹…");
   });
 });
