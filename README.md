@@ -10,6 +10,9 @@ come later.
 Brand, architecture and code rules live in [CLAUDE.md](./CLAUDE.md). Read it before
 contributing.
 
+- Editing content: [docs/editor-guide.md](./docs/editor-guide.md) (for the shop, no code).
+- Going live, env vars and rollback: [docs/launch-runbook.md](./docs/launch-runbook.md).
+
 ## Stack
 
 - [Next.js](https://nextjs.org) (App Router) with React Server Components
@@ -102,12 +105,17 @@ pnpm test:e2e
 
 ### Lighthouse
 
-[lighthouserc.json](./lighthouserc.json) checks the home page on mobile: performance ≥ 90,
-accessibility 100, CLS < 0.1, as warnings. After the build above:
+[lighthouserc.json](./lighthouserc.json) checks the key pages on mobile (home, shop, a
+category, a collection, a product, checkout, the thank-you page, a policy page). It fails
+on accessibility below 100 or CLS above 0.1, and warns on performance below 90. After the
+build above (Lighthouse needs Chrome; Playwright's Chromium works via `CHROME_PATH`):
 
 ```sh
 CMS_SOURCE=fixtures pnpm dlx @lhci/cli@0.16.1 autorun   # reports in .lighthouseci/
 ```
+
+axe-core runs inside the e2e suite (`e2e/a11y.spec.ts`): no serious or critical
+violations on the same pages, the 404 and Contact.
 
 ## Content (Contentful)
 
