@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
@@ -40,6 +42,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer site={site} />
+        {/* Cookieless page views and Core Web Vitals; custom events go
+            through @/lib/analytics. */}
+        <Analytics />
+        <SpeedInsights />
         {/* Without JS, Reveal content would stay at opacity 0. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
