@@ -79,7 +79,7 @@ export default async function CollectionPage({
         // Not listed yet (a cache a moment behind): the first look.
         index={Math.max(0, index)}
       />
-      <Section tone="cream" className="pt-12 pb-20 sm:pt-16 sm:pb-28">
+      <Section tone="cream" space="after-header">
         <Container>
           <ProductListing
             products={collection.products}

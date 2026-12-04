@@ -78,7 +78,7 @@ export default async function CategoryPage({
         description={category.description}
         index={categoryIndex(tree, category.path)}
       />
-      <Section tone="cream" className="pb-20 sm:pb-28">
+      <Section tone="cream" space="end">
         <Container>
           <SortedProducts
             query={{ categoryPath: category.path, includeDescendants: true }}

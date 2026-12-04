@@ -151,11 +151,7 @@ export default async function ProductPage({
       </Section>
 
       {related.length > 0 && (
-        <Section
-          tone="cream"
-          aria-labelledby="related-heading"
-          className="pb-20 sm:pb-28"
-        >
+        <Section tone="cream" aria-labelledby="related-heading" space="end">
           {/* Cream, not blush: the cards' image frames are blush. */}
           <Container>
             <GoldRule variant="sparkle" className="mb-12" />
