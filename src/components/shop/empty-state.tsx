@@ -1,6 +1,7 @@
 import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { headingClassName } from "@/components/ui/heading";
 
 /** Pre-typed when someone asks for something we don't list yet. */
 const CUSTOM_REQUEST_MESSAGE =
@@ -14,9 +15,7 @@ export function EmptyState({ whatsappNumber }: { whatsappNumber: string }) {
   return (
     <div className="mx-auto flex max-w-prose flex-col items-center gap-4 py-12 text-center">
       <EmptyPouch />
-      <p className="font-display text-h4 font-bold text-(--heading)">
-        Nothing here just yet.
-      </p>
+      <p className={headingClassName("h4")}>Nothing here just yet.</p>
       <p>
         We are making more with care. If you have something in mind, tell us and
         we will make it for you.

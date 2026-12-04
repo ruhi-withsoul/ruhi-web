@@ -10,15 +10,14 @@ import { bagStore } from "./bag";
 import { BagLineItem } from "./bag-line-item";
 import { BagTotals } from "./bag-totals";
 import { useReconciledBag } from "./use-reconciled-bag";
+import { headingClassName } from "@/components/ui/heading";
 
 /** Shown when the bag has nothing in it. */
 export function EmptyBag({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 py-12 text-center">
       <EmptyPouch />
-      <p className="font-display text-h4 font-bold text-(--heading)">
-        Your bag is empty.
-      </p>
+      <p className={headingClassName("h4")}>Your bag is empty.</p>
       <p>
         Take your time. When something feels right, it will wait here for you.
       </p>

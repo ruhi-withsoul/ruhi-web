@@ -4,6 +4,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { usePointerDownOutside } from "@/hooks/use-pointer-down-outside";
 import { cn } from "@/lib/utils/cn";
+import { eyebrowClassName } from "./eyebrow";
 
 export type SelectOption<T extends string> = {
   value: T;
@@ -118,10 +119,7 @@ export function Select<T extends string>({
 
   return (
     <div ref={root} className={cn("min-w-0", className)}>
-      <span
-        id={`${id}-label`}
-        className="block font-body text-label font-semibold tracking-label text-(--accent-text) uppercase"
-      >
+      <span id={`${id}-label`} className={cn("block", eyebrowClassName)}>
         {label}
       </span>
       <div className="relative mt-2">

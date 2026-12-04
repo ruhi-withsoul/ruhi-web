@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 import { lineNote } from "./line-note";
+import { Heading } from "@/components/ui/heading";
 
 type BagLineItemProps = {
   line: ReconciledLine;
@@ -58,7 +59,7 @@ export function BagLineItem({
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-display text-h4 font-bold text-(--heading)">
+            <Heading as="h3" size="h4">
               {details ? (
                 <Link href={routes.product(details.slug)} onClick={onNavigate}>
                   {name}
@@ -66,7 +67,7 @@ export function BagLineItem({
               ) : (
                 name
               )}
-            </h3>
+            </Heading>
             {details?.variantLabel && (
               <p className="text-small">{details.variantLabel}</p>
             )}

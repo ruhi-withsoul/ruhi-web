@@ -5,6 +5,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { clampQuantity, MAX_QUANTITY, parseQuantity } from "@/lib/quantity";
 import { cn } from "@/lib/utils/cn";
+import { eyebrowClassName } from "./eyebrow";
 
 type QuantityStepperProps = {
   value: number;
@@ -69,10 +70,7 @@ export function QuantityStepper({
 
   return (
     <div className={className}>
-      <label
-        htmlFor={id}
-        className="font-body text-label font-semibold tracking-label text-(--accent-text) uppercase"
-      >
+      <label htmlFor={id} className={eyebrowClassName}>
         {label}
       </label>
       <div className="mt-2 flex w-fit items-center rounded-brand border border-(--heading)">

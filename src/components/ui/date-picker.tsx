@@ -14,6 +14,7 @@ import {
   weekday,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
+import { headingClassName } from "./heading";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
 
@@ -175,10 +176,7 @@ export function DatePicker({
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
-          <p
-            aria-live="polite"
-            className="font-display text-h4 font-bold text-(--heading)"
-          >
+          <p aria-live="polite" className={headingClassName("h4")}>
             {formatMonth(day)}
           </p>
           <button

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { eyebrowClassName } from "@/components/ui/eyebrow";
 import { cn } from "@/lib/utils/cn";
 
 /** Shared input look: 44px tall, hairline in the heading colour. */
@@ -7,9 +8,6 @@ export const inputClassName = cn(
   "font-body text-body text-(--fg)",
   "aria-invalid:border-2",
 );
-
-const labelClassName =
-  "font-body text-label font-semibold tracking-label text-(--accent-text) uppercase";
 
 type FieldProps = {
   id: string;
@@ -35,7 +33,7 @@ export function describedBy(
 export function Field({ id, label, hint, error, after, children }: FieldProps) {
   return (
     <div className="space-y-2">
-      <label id={`${id}-label`} htmlFor={id} className={labelClassName}>
+      <label id={`${id}-label`} htmlFor={id} className={eyebrowClassName}>
         {label}
       </label>
       {hint && (
