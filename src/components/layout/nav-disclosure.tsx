@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { usePointerDownOutside } from "@/hooks/use-pointer-down-outside";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import type { NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
@@ -19,14 +20,7 @@ export function NavDisclosure({ item }: { item: NavItem }) {
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  usePointerDownOutside(root, open, () => setOpen(false));
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape" && open) {

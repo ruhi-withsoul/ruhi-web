@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { usePointerDownOutside } from "@/hooks/use-pointer-down-outside";
 import { cn } from "@/lib/utils/cn";
 
 export type SelectOption<T extends string> = {
@@ -50,14 +51,7 @@ export function Select<T extends string>({
   const [active, setActive] = useState(selected);
   const optionId = (index: number) => `${id}-option-${index}`;
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  usePointerDownOutside(root, open, () => setOpen(false));
 
   // Keep the active option in view when the list scrolls.
   useEffect(() => {
