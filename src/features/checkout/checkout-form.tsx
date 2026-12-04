@@ -2,31 +2,22 @@
 
 import { MessageCircle } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { pillClassName } from "@/components/ui/pill";
 import { buttonClassName } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { addDays, formatShortDate } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
 import {
-  CITIES,
   MAX_DAYS_AHEAD,
   NAME_MAX,
   NOTE_MAX,
-  OTHER_CITY,
-  OTHER_CITY_MAX,
+  TOWN_MAX,
   checkDetails,
   isOutsideKerala,
   type DetailsDraft,
   type DetailsField,
   type FieldErrors,
 } from "./details";
-import {
-  Field,
-  FieldError,
-  describedBy,
-  inputClassName,
-  labelClassName,
-} from "./field";
+import { Field, describedBy, inputClassName } from "./field";
 import { loadDetails, saveDetails } from "./session";
 
 export const OUTSIDE_KERALA_MESSAGE =
@@ -35,14 +26,7 @@ export const BLOCKED_MESSAGE =
   "Please remove the items marked above to continue.";
 
 /** Fields in page order, for moving focus to the first problem. */
-const ORDER: DetailsField[] = [
-  "name",
-  "city",
-  "otherCity",
-  "pincode",
-  "neededBy",
-  "note",
-];
+const ORDER: DetailsField[] = ["name", "town", "pincode", "neededBy", "note"];
 
 type CheckoutFormProps = {
   /** YYYY-MM-DD, from the server. */
@@ -108,11 +92,7 @@ export function CheckoutForm({
   function focusFirst(found: FieldErrors) {
     const first = ORDER.find((field) => found[field]);
     if (!first) return;
-    const target =
-      first === "city"
-        ? document.querySelector<HTMLInputElement>(`input[name="${id}-city"]`)
-        : document.getElementById(fieldId(first));
-    target?.focus();
+    document.getElementById(fieldId(first))?.focus();
   }
 
   function submit(event: FormEvent) {
@@ -152,63 +132,21 @@ export function CheckoutForm({
         />
       </Field>
 
-      <fieldset
-        className="space-y-2"
-        aria-describedby={shown.city ? `${fieldId("city")}-error` : undefined}
-      >
-        <legend className={labelClassName}>Deliver to</legend>
-        <div className="flex flex-wrap gap-2 pt-2">
-          {CITIES.map((city) => (
-            <label key={city} className="cursor-pointer">
-              <input
-                type="radio"
-                name={`${id}-city`}
-                value={city}
-                checked={details.city === city}
-                onChange={() => update("city", city)}
-                className="peer sr-only"
-              />
-              <span
-                className={cn(
-                  pillClassName({
-                    interactive: true,
-                    active: details.city === city,
-                  }),
-                  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--focus)",
-                )}
-              >
-                {city}
-              </span>
-            </label>
-          ))}
-        </div>
-        {shown.city && (
-          <FieldError id={`${fieldId("city")}-error`}>{shown.city}</FieldError>
-        )}
-      </fieldset>
-
-      {details.city === OTHER_CITY && (
-        <Field
-          id={fieldId("otherCity")}
-          label="Town or city"
-          error={shown.otherCity}
-        >
-          <input
-            id={fieldId("otherCity")}
-            name="otherCity"
-            type="text"
-            autoComplete="address-level2"
-            maxLength={OTHER_CITY_MAX}
-            value={details.otherCity}
-            onChange={(e) => update("otherCity", e.target.value)}
-            aria-invalid={invalid("otherCity")}
-            aria-describedby={describedBy(fieldId("otherCity"), {
-              error: shown.otherCity,
-            })}
-            className={inputClassName}
-          />
-        </Field>
-      )}
+      <Field id={fieldId("town")} label="Town or city" error={shown.town}>
+        <input
+          id={fieldId("town")}
+          name="town"
+          type="text"
+          autoComplete="address-level2"
+          maxLength={TOWN_MAX}
+          required
+          value={details.town}
+          onChange={(e) => update("town", e.target.value)}
+          aria-invalid={invalid("town")}
+          aria-describedby={describedBy(fieldId("town"), { error: shown.town })}
+          className={inputClassName}
+        />
+      </Field>
 
       <Field
         id={fieldId("pincode")}

@@ -33,8 +33,7 @@ const draft: OrderDraft = {
   hasPriceOnRequest: true,
   details: {
     name: "Anjali Menon",
-    city: "Kochi",
-    otherCity: "",
+    town: "Kochi",
     pincode: "682001",
     neededBy: "2026-12-12",
     note: "Ribbons in gold, please.",
@@ -70,8 +69,7 @@ function bag(count: number, line: (i: number) => OrderLine): OrderDraft {
     details: {
       ...draft.details,
       name: "Anjali Krishnan Menon",
-      city: "Elsewhere in Kerala",
-      otherCity: "Thiruvananthapuram",
+      town: "Thiruvananthapuram",
       pincode: "695001",
       note: LONG_NOTE,
     },
@@ -100,15 +98,14 @@ describe("the bag message", () => {
     );
   });
 
-  it("leaves out the note when there is none, and names the town for Elsewhere", () => {
+  it("leaves out the note when there is none, and names the town", () => {
     const text = textOf(
       buildOrderUrl(NUMBER, {
         ...draft,
         details: {
           ...draft.details,
           note: "",
-          city: "Elsewhere in Kerala",
-          otherCity: "Kottayam",
+          town: "Kottayam",
           pincode: "686001",
         },
       }),

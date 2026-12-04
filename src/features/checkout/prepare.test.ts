@@ -24,7 +24,7 @@ function deps(overrides: Partial<Deps> = {}): Deps & {
 
 const details = {
   name: "Anjali Menon",
-  city: "Thrissur",
+  town: "Thrissur",
   pincode: "680001",
   neededBy: "2026-12-12",
   note: "Ribbons in gold, please.",
@@ -107,7 +107,7 @@ describe("prepare", () => {
         ],
         subtotal: 130000,
         hasPriceOnRequest: true,
-        details: { ...details, otherCity: "" },
+        details,
         earliestDate: "2026-12-12",
       },
     });
