@@ -97,7 +97,11 @@ test("the layout fills a 4K screen instead of staying laptop-sized", async ({
   await page.setViewportSize({ width: 3840, height: 2160 });
   await page.goto("/shop");
   const grid = page.locator("main ul:has(article)");
-  expect((await grid.boundingBox())?.width).toBeGreaterThan(3840 * 0.6);
+  // /shop swaps its static grid for the ?sort= aware one after load, and a
+  // box read mid-swap is null; poll until the grid has settled.
+  await expect
+    .poll(async () => (await grid.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(3840 * 0.6);
 });
 
 test("the product photo fits a laptop screen", async ({ page }) => {
