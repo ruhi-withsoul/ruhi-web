@@ -1,6 +1,6 @@
 // Brand guardrail (CI): fail if code hard-codes what the tokens own.
 // - Hex colours in src/**/*.{ts,tsx}, except the two token files.
-// - Shadow and gradient utilities anywhere in src/**/*.{ts,tsx} (CLAUDE.md §1).
+// - Shadow and gradient utilities anywhere in src/**/*.{ts,tsx} (docs/agents/brand.md).
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 

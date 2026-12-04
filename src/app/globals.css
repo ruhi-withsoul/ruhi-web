@@ -7,7 +7,7 @@
 @custom-variant split (@media (min-width: 640px) and (min-aspect-ratio: 1/1));
 
 /*
- * Ruhi design tokens. The brand rules live in CLAUDE.md; this file is the
+ * Ruhi design tokens. The brand rules live in docs/agents/brand.md; this file is the
  * only place colour values are written down (plus src/config/brand-assets.ts,
  * which mirrors them for metadata and is checked against this file in tests).
  */

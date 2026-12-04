@@ -4,7 +4,7 @@ import { paragraphs, type RichTextDocument } from "./rich-text.ts";
 
 /**
  * Starter content for a fresh space. Copy follows the voice rules in
- * CLAUDE.md: short, warm, names the thing, says thank you plainly.
+ * docs/agents/brand.md (Voice): short, warm, names the thing, says thank you plainly.
  * Prices are whole rupees, as editors type them. Every image is a
  * generated placeholder (see placeholder.ts): no stock photos.
  *
@@ -12,7 +12,7 @@ import { paragraphs, type RichTextDocument } from "./rich-text.ts";
  */
 
 export type Ref = { ref: string };
-export type AssetRef = { asset: string };
+type AssetRef = { asset: string };
 export type FieldValue =
   | string
   | number

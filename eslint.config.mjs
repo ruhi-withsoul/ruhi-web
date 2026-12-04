@@ -46,7 +46,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // CMS boundary (CLAUDE.md §3): outside lib/cms, import "@/lib/cms" only.
+  // CMS boundary (docs/agents/architecture.md): outside lib/cms, import "@/lib/cms" only.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/cms/**"],
