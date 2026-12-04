@@ -7,7 +7,7 @@ import {
   sectionsHaveH1,
 } from "@/components/sections/section-renderer";
 import { getAllPageSlugs, getPage } from "@/lib/cms";
-import { entityMetadata } from "@/lib/metadata";
+import { entityMetadata, withBrandShareImage } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -36,7 +36,7 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!page) return {};
-  return entityMetadata(
+  const metadata = entityMetadata(
     {
       name: page.title,
       description: null,
@@ -46,6 +46,8 @@ export async function generateMetadata({
     },
     site.defaultSeo,
   );
+  // The page's own share image if it has one, else the brand card.
+  return page.seo?.ogImage ? metadata : withBrandShareImage(metadata);
 }
 
 export default async function CmsPage({ params }: PageProps<"/[slug]">) {

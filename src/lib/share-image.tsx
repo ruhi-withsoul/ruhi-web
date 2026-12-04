@@ -13,6 +13,7 @@ import {
   type Image,
   type Product,
 } from "@/lib/cms";
+import type { ListingPage } from "@/lib/listing-pages";
 import { priceText } from "@/lib/product-display";
 import { HOME_SLUG } from "@/lib/routes";
 import { getSite } from "@/lib/site";
@@ -43,6 +44,11 @@ const assets = Promise.all([
 export type ShareArt = "pouch" | { plant: number };
 
 async function loadArt(art: ShareArt): Promise<string> {
+  // Cached like the photo: an uncached file read at render makes the image
+  // routes dynamic (drawn on every request instead of prerendered).
+  "use cache";
+  // The files only change with a deploy.
+  cacheLife("max");
   const name = art === "pouch" ? art : `plant-${art.plant % 6}`;
   return dataUri(
     await readFile(join(root, "assets/illustrations", `${name}.svg`)),
@@ -172,5 +178,15 @@ export function collectionShareImage(
     line: shortLine(collection.description),
     image: null,
     art: { plant: index },
+  };
+}
+
+/** /shop or /collections: its heading, line and plant, as on the page. */
+export function listingShareImage(page: ListingPage): ShareImageInput {
+  return {
+    title: page.heading,
+    line: page.description,
+    image: null,
+    art: { plant: page.index },
   };
 }
