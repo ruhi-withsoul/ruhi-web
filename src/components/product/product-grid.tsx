@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-export type ProductGridColumns = 3 | 4;
+type ProductGridColumns = 3 | 4;
 
 // Literal class names so Tailwind can see them.
 const columnClass: Record<ProductGridColumns, string> = {

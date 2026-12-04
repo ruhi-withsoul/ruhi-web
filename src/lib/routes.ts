@@ -40,7 +40,7 @@ export const routes = {
 } as const;
 
 /** Anything on this site with its own URL. */
-export type Routable = Exclude<LinkTarget, { kind: "url" }>;
+type Routable = Exclude<LinkTarget, { kind: "url" }>;
 
 /** The site path for a page, category, collection or product. */
 export function hrefFor(target: Routable): string {

@@ -13,7 +13,7 @@ const ARCH_H = H - 2 * (FRAME + 36);
 const ARCH_W = Math.round((ARCH_H * 4) / 5);
 const WORDMARK_RATIO = logoAssets.word.width / logoAssets.word.height;
 
-export type ShareCardProps = {
+type ShareCardProps = {
   /** Product, category or collection name; Playfair. */
   title: string;
   /** Price, "Price on request" or a short line; Cormorant. */

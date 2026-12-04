@@ -285,14 +285,6 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   return buildCategoryTree(await getCategories());
 }
 
-/** One category by slug (with its parent and path), or null. */
-export async function getCategoryBySlug(
-  slug: string,
-): Promise<Category | null> {
-  const categories = await getCategories();
-  return categories.find((c) => c.slug === slug) ?? null;
-}
-
 /** One category by its full path, e.g. ["gifting", "gift-boxes"], or null. */
 export async function getCategoryByPath(
   path: readonly string[],
@@ -480,7 +472,7 @@ export const PREVIEWABLE_TYPES = [
   "category",
   "collection",
 ] as const;
-export type PreviewableType = (typeof PREVIEWABLE_TYPES)[number];
+type PreviewableType = (typeof PREVIEWABLE_TYPES)[number];
 
 /**
  * The site path for a draft or published entry, checked against the

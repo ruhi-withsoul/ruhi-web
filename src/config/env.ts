@@ -47,7 +47,7 @@ const serverSchema = z.object({
   ),
 });
 
-export const envSchema = publicSchema
+const envSchema = publicSchema
   .extend(serverSchema.shape)
   .refine(
     (env) =>
@@ -59,7 +59,7 @@ export const envSchema = publicSchema
   );
 
 export type Env = z.infer<typeof envSchema>;
-export type PublicEnv = z.infer<typeof publicSchema>;
+type PublicEnv = z.infer<typeof publicSchema>;
 
 /**
  * Validate a raw env source. Throws one readable error listing every

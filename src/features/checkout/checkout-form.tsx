@@ -20,10 +20,9 @@ import {
 import { Field, describedBy, inputClassName } from "./field";
 import { loadDetails, saveDetails } from "./session";
 
-export const OUTSIDE_KERALA_MESSAGE =
+const OUTSIDE_KERALA_MESSAGE =
   "We deliver within Kerala for now. Tell us where, and we will see what we can do.";
-export const BLOCKED_MESSAGE =
-  "Please remove the items marked above to continue.";
+const BLOCKED_MESSAGE = "Please remove the items marked above to continue.";
 
 /** Fields in page order, for moving focus to the first problem. */
 const ORDER: DetailsField[] = ["name", "town", "pincode", "neededBy", "note"];

@@ -9,7 +9,7 @@ import { MotifSvg, useSvgId } from "./motif-svg";
  */
 const ARCH = archPath(1, 1);
 
-export type ArchRatio = "3/4" | "4/5";
+type ArchRatio = "3/4" | "4/5";
 
 // Literal class names so Tailwind can see them.
 const ratioClass: Record<ArchRatio, string> = {

@@ -26,7 +26,7 @@ type Widget =
   | "assetLinksEditor"
   | "assetGalleryEditor";
 
-export type FieldSpec = Omit<IFieldOptions, "name"> & {
+type FieldSpec = Omit<IFieldOptions, "name"> & {
   id: string;
   name: string;
   /** Shown under the field in Contentful. Plain words, brand voice, ≤ 255 chars. */

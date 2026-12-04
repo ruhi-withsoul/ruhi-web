@@ -41,7 +41,7 @@ const assets = Promise.all([
  * An illustration saved by scripts/generate-share-art.mjs: the home pouch,
  * or a plant on its ground by place (three plants, two grounds).
  */
-export type ShareArt = "pouch" | { plant: number };
+type ShareArt = "pouch" | { plant: number };
 
 async function loadArt(art: ShareArt): Promise<string> {
   // Cached like the photo: an uncached file read at render makes the image
@@ -88,7 +88,7 @@ async function loadPhoto(image: Image): Promise<string | null> {
   }
 }
 
-export type ShareImageInput = {
+type ShareImageInput = {
   title: string;
   line: string | null;
   image: Image | null;
@@ -97,7 +97,7 @@ export type ShareImageInput = {
 };
 
 /** Shorten a long line at a word, so it fits two or three lines. */
-export function shortLine(text: string | null, max = 110): string | null {
+function shortLine(text: string | null, max = 110): string | null {
   if (!text) return null;
   if (text.length <= max) return text;
   const cut = text.slice(0, max);

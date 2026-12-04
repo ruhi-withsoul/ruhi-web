@@ -13,11 +13,9 @@ export const linkSchema = z.object({
   }),
 });
 
-export type RawLink = z.infer<typeof linkSchema>;
-
 const fieldsSchema = z.record(z.string(), z.unknown());
 
-export const rawEntrySchema = z.object({
+const rawEntrySchema = z.object({
   sys: z.object({
     id: z.string(),
     type: z.literal("Entry"),
@@ -31,7 +29,7 @@ export const rawEntrySchema = z.object({
 
 export type RawEntry = z.infer<typeof rawEntrySchema>;
 
-export const rawAssetSchema = z.object({
+const rawAssetSchema = z.object({
   sys: z.object({ id: z.string(), type: z.literal("Asset") }),
   fields: fieldsSchema,
 });

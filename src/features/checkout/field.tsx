@@ -8,7 +8,7 @@ export const inputClassName = cn(
   "aria-invalid:border-2",
 );
 
-export const labelClassName =
+const labelClassName =
   "font-body text-label font-semibold tracking-label text-(--accent-text) uppercase";
 
 type FieldProps = {
@@ -50,13 +50,7 @@ export function Field({ id, label, hint, error, after, children }: FieldProps) {
   );
 }
 
-export function FieldError({
-  id,
-  children,
-}: {
-  id: string;
-  children: ReactNode;
-}) {
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p id={id} className="text-small font-semibold text-(--accent-text)">
       {children}

@@ -22,7 +22,7 @@ type BagLineItemProps = {
 };
 
 /** Fallback name for a line whose product is gone. */
-export const REMOVED_NAME = "An item you added";
+const REMOVED_NAME = "An item you added";
 
 /**
  * One line of the bag: photo, name, option, price, quantity, remove, and

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils/cn";
 type LogoSize =
   { width: number; height?: never } | { height: number; width?: never };
 
-export type LogoProps = LogoSize & {
+type LogoProps = LogoSize & {
   variant: LogoVariant;
   /** `maroon` on cream/blush grounds, `cream` on maroon/plum. */
   tone: LogoTone;

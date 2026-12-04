@@ -28,7 +28,7 @@ export const MESSAGES = {
     `The earliest we can have it ready is ${formatShortDate(earliest)}.`,
 } as const;
 
-export const detailsSchema = z.object({
+const detailsSchema = z.object({
   name: z.string().trim().min(1, MESSAGES.name).max(NAME_MAX, MESSAGES.name),
   // Anywhere in Kerala: the town as they write it, checked by the pincode.
   town: z.string().trim().min(1, MESSAGES.town).max(TOWN_MAX, MESSAGES.town),
@@ -73,7 +73,7 @@ export function dateProblem(
   return null;
 }
 
-export type DetailsCheck =
+type DetailsCheck =
   { ok: true; details: OrderDetails } | { ok: false; errors: FieldErrors };
 
 /** Validate the form against the schema and the date rules, together. */

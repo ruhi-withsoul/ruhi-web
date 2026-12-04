@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 
 /** Pre-typed when someone asks for something we don't list yet. */
-export const CUSTOM_REQUEST_MESSAGE =
+const CUSTOM_REQUEST_MESSAGE =
   "Hello Ruhi, I am looking for something made for me. Could you help?";
 
 /**
