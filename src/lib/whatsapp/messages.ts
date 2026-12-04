@@ -119,7 +119,7 @@ export type BagOrderMessage = {
   subtotal: number;
   hasPriceOnRequest: boolean;
   customerName: string;
-  /** "Kochi", "Thrissur" or the town they typed. */
+  /** The town they typed, e.g. "Kottayam". */
   place: string;
   pincode: string;
   /** YYYY-MM-DD. */

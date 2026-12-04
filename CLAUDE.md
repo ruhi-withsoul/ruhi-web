@@ -1,9 +1,9 @@
 # Ruhi — website
 
 Storefront for **Ruhi** ("of the soul"). Tagline: **Crafted with Soul**.
-Starts with thank-you pouches, gift boxes and wedding favours (chocolates, cashews, flowers).
+Starts with thank-you pouches, gift boxes and wedding favours, filled with what the customer chooses.
 Will grow into clothing, accessories and jewellery, so nothing structural may assume "gifts only".
-Delivery: Kerala first (Kochi, Thrissur). Orders: cart → WhatsApp (Business account). Payments come later.
+Delivery: across Kerala (the customer types their town). Orders: cart → WhatsApp (Business account). Payments come later.
 
 Stack: Next.js (App Router) · TypeScript (strict) · Tailwind CSS · Contentful · Motion · pnpm · Vercel.
 
@@ -89,7 +89,9 @@ run it after changing the pouch or a plant. Flowers open once in view and a litt
 
 ### Voice
 Warm, refined, sincere. Quietly Indian, never loud. Short sentences. Say "thank you" plainly.
-Name the thing: chocolates, cashews, flowers. No hype words. At most one exclamation mark per page.
+Keep site-wide copy general: "filled as you choose", "the things you choose", not a fixed
+list of items (hero, story, categories, SEO, delivery). Product pages name what is inside, and vary
+the examples from product to product. No hype words. At most one exclamation mark per page.
 Words we use: soul · crafted · made with care · thoughtful · for you.
 Navigation and headlines must not say "gift shop" or read as gifts-only
 (e.g. nav = Shop · Collections · Our Story · Contact).

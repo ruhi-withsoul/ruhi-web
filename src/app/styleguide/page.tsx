@@ -62,7 +62,7 @@ const typeScale = [
   ],
   [
     "text-h2",
-    "Chocolates, cashews, flowers",
+    "Filled as you choose",
     "font-display font-bold text-h2 text-(--heading)",
   ],
   [
@@ -75,8 +75,12 @@ const typeScale = [
     "Wedding favours",
     "font-display font-bold text-h4 text-(--heading)",
   ],
-  ["text-body", "Each pouch is filled and tied by hand in Kochi.", "text-body"],
-  ["text-small", "Delivered across Kochi and Thrissur.", "text-small"],
+  [
+    "text-body",
+    "Each pouch is filled and tied by hand in Kerala.",
+    "text-body",
+  ],
+  ["text-small", "Delivered across Kerala.", "text-small"],
   [
     "text-label",
     "New collection",
@@ -149,7 +153,7 @@ export default function StyleguidePage() {
             <Eyebrow>Tone · {tone}</Eyebrow>
             <Heading as="h2">Made with care, for you</Heading>
             <p className="max-w-prose">
-              Body text on {tone}. Chocolates, cashews and flowers, packed by
+              Body text on {tone}. Filled with the things you choose, packed by
               hand and tied with ribbon. Say thank you plainly.
             </p>
             <p className="font-display text-h3 font-bold text-(--accent-large)">
@@ -254,7 +258,7 @@ export default function StyleguidePage() {
           reduced motion is on.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          {["Chocolates", "Cashews", "Flowers"].map((item, i) => (
+          {["Pouches", "Boxes", "Favours"].map((item, i) => (
             <Reveal key={item} delay={i * 0.08}>
               <Card className="space-y-1">
                 <Heading as="h3" size="h4">

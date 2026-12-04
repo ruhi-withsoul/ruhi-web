@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const site = {
   tagline: "Crafted with Soul",
-  deliveryNote: "We deliver across Kochi and Thrissur.",
+  deliveryNote: "We deliver across Kerala.",
   instagramUrl: null,
   whatsappUrl: "https://wa.me/919812345678",
   footerGroups: buildFooterGroups([

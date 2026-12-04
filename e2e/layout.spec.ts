@@ -67,9 +67,7 @@ test.describe("mobile menu", () => {
     await expect(menu).toBeVisible();
     await expect(button).toHaveAttribute("aria-expanded", "true");
     await expect(menu.getByRole("link", { name: "Our Story" })).toBeVisible();
-    await expect(
-      menu.getByText("We deliver across Kochi and Thrissur"),
-    ).toBeVisible();
+    await expect(menu.getByText("We deliver across Kerala")).toBeVisible();
     // Page scroll is locked while open.
     expect(
       await page.evaluate(() => document.documentElement.style.overflow),

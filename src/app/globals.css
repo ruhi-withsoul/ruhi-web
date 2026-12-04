@@ -204,6 +204,14 @@
     outline-offset: 2px;
   }
 
+  /* Tailwind v4 leaves buttons with the arrow cursor; anything you can
+     press shows the hand. Disabled controls keep their own cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
     background-color: var(--color-maroon);
     color: var(--color-cream);

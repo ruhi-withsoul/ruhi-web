@@ -20,7 +20,8 @@ type CollectionCardProps = {
  * growing from its floor that blooms in view and opens a little on hover.
  * Plants go by position, so a new collection needs no artwork; its page
  * opens with the same plant. The title is the one link; its ::after covers the
- * tile (see ProductCard).
+ * tile (see ProductCard), lifted above the plant panel, which is positioned
+ * and would otherwise take the clicks on its half.
  */
 export function CollectionCard({
   collection,
@@ -42,7 +43,7 @@ export function CollectionCard({
           <Title className="font-display text-h3 font-bold text-(--heading) @min-[34rem]:text-h2">
             <Link
               href={routes.collection(slug)}
-              className="after:absolute after:inset-0 after:rounded-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--focus)"
+              className="after:absolute after:inset-0 after:z-10 after:rounded-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--focus)"
             >
               {title}
             </Link>

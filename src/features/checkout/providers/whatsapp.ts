@@ -4,7 +4,6 @@ import {
   type BagOrderMessage,
 } from "@/lib/whatsapp/messages";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
-import { deliveryPlace } from "../details";
 import type { CheckoutProvider, OrderDraft } from "../types";
 
 /**
@@ -43,7 +42,7 @@ export function toBagMessage(draft: OrderDraft): BagOrderMessage {
     subtotal: draft.subtotal,
     hasPriceOnRequest: draft.hasPriceOnRequest,
     customerName: draft.details.name,
-    place: deliveryPlace(draft.details),
+    place: draft.details.town,
     pincode: draft.details.pincode,
     neededBy: draft.details.neededBy,
     note: draft.details.note,

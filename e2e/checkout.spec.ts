@@ -92,7 +92,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await send.click();
   await expect(page.getByText("Please tell us your name.")).toBeVisible();
   await expect(
-    page.getByText("Please choose where we should deliver."),
+    page.getByText("Please tell us the town or city."),
   ).toBeVisible();
   await expect(page.getByText("Please enter a 6-digit pincode.")).toBeVisible();
   await expect(page.getByText("Please choose a date.")).toBeVisible();
@@ -101,7 +101,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await expect(name).toHaveAttribute("aria-invalid", "true");
 
   await name.fill("Anjali Menon");
-  await page.getByText("Thrissur", { exact: true }).click();
+  await page.getByLabel("Town or city").fill("Thrissur");
   const pincode = page.getByLabel("Pincode");
   await pincode.fill("560001");
   await expect(
@@ -183,7 +183,6 @@ test("the form is kept when going back to the bag", async ({ page }) => {
   await addToBag(page, "the-ruhi-box");
   await page.goto("/checkout");
   await page.getByLabel("Your name").fill("Rahul");
-  await page.getByText("Elsewhere in Kerala", { exact: true }).click();
   await page.getByLabel("Town or city").fill("Kottayam");
   await page.goto("/products/the-ruhi-box");
   await page.goto("/checkout");

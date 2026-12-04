@@ -5,11 +5,10 @@ import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
 import { Lotus } from "@/components/brand/lotus";
 import { Bloom } from "@/components/motion/bloom";
 import { Reveal } from "@/components/motion/reveal";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClassName } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { isDarkTone } from "@/components/ui/section-tones";
-import { quietLinkClassName } from "@/components/ui/quiet-link-class";
 import { CONTACT_SLUG } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
@@ -33,10 +32,14 @@ export function WhatsAppCalloutSection({
   const dark = isDarkTone(section.tone);
   // Contact only: elsewhere WhatsApp is the one thing to do.
   const email = context.slug === CONTACT_SLUG ? context.contactEmail : null;
+  // With an email, the two are a matched pair: solid WhatsApp over outlined
+  // email, one column so both take the wider one's width. Full width on phones.
   const actions = (className: string) => (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-center gap-x-8 gap-y-1",
+        email
+          ? "mx-auto grid w-full max-w-sm gap-3 sm:w-fit sm:max-w-none split:mx-0"
+          : "flex justify-center",
         className,
       )}
     >
@@ -46,7 +49,7 @@ export function WhatsAppCalloutSection({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <MessageCircle aria-hidden="true" className="size-5" />
+          <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
           {buttonLabel}
         </Button>
       </TrackClicks>
@@ -55,7 +58,7 @@ export function WhatsAppCalloutSection({
         <a
           href={`mailto:${email}`}
           aria-label={`Email us: ${email}`}
-          className={quietLinkClassName("min-w-0")}
+          className={buttonClassName("secondary", "min-w-0")}
         >
           <Mail aria-hidden="true" className="size-5 shrink-0" />
           <span className="min-w-0 wrap-anywhere">{email}</span>
