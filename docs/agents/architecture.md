@@ -9,6 +9,7 @@ src/
     layout/       header, footer, nav
     sections/     one renderer per CMS section type + section-renderer map
     product/ shop/ collection/ seo/ og/ motion/
+  hooks/          shared client hooks (usePointerDownOutside, useModalDialog)
   features/
     cart/         bag store, hooks, drawer
     checkout/     provider interface + providers (whatsapp now, payments later)
@@ -16,7 +17,8 @@ src/
     cms/          the ONLY code that knows Contentful
       types.ts    domain types · tags.ts cache tags · index.ts public API
       contentful/ fetch client, zod mappers, webhook → tags, image loader
-    routes.ts     URL scheme · format.ts money/date formatting
+    routes.ts     URL scheme, NEW_TAB · format.ts money/date formatting
+    utils/        cn(), storage (safe local/session storage, zod-checked)
   config/         site.ts, env.ts (zod, fails the build), patterns.ts (shared regexes)
 scripts/contentful/  content model as code: migrations/NNNN-*.ts, migrate, seed
 ```

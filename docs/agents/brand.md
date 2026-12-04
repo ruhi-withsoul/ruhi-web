@@ -33,6 +33,11 @@ When Nithin asks for a design change, update this file, the tokens and the tests
 List choice `<Select>` · date `<DatePicker>` · sold out: greyscale photo under `<SoldOutOverlay>` ·
 known-shape wait `<Skeleton>` · unknown wait `<LotusLoader>` · both inside `<LoadingStatus>`.
 
+- Buttons: `<Button>` (`href` for links, `newTab` for other sites); WhatsApp: `<WhatsAppButton>`.
+- Text styles off-element: `eyebrowClassName`, `headingClassName(size)`, `buttonClassName()`.
+- Band spacing: `<Section space="page | end | after-header">`. Short messages: `<MessageBody>` /
+  `<PageMessage>`. Modal sheets: `useModalDialog` + `sheetClassName()`.
+
 ## Logo
 
 Files in `public/brand/logos/` (outlined SVG), drawn by `scripts/generate-logos.mjs`. Always render
