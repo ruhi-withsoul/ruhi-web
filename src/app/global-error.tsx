@@ -11,6 +11,7 @@ import { routes } from "@/lib/routes";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 import { fontVariables } from "./fonts";
 import "./globals.css";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 /**
  * Shown only when the root layout itself fails, so it replaces the whole
@@ -48,14 +49,10 @@ export default function GlobalError({
             actions={
               <>
                 <Button onClick={() => retry()}>Try again</Button>
-                <Button
+                <WhatsAppButton
                   href={buildWhatsAppUrl(env.NEXT_PUBLIC_WHATSAPP_NUMBER)}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   variant="secondary"
-                >
-                  Message us on WhatsApp
-                </Button>
+                />
               </>
             }
           >

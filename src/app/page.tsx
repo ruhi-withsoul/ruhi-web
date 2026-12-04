@@ -6,7 +6,6 @@ import {
   sectionsHaveH1,
 } from "@/components/sections/section-renderer";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { getPage } from "@/lib/cms";
 import {
@@ -18,6 +17,7 @@ import {
 } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 /*
  * "/" is the CMS page with slug "home". Static: every read is 'use cache'
@@ -59,15 +59,7 @@ export default async function HomePage() {
         <ComingSoon
           eyebrow="Coming soon"
           heading={site.tagline}
-          actions={
-            <Button
-              href={site.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Message us on WhatsApp
-            </Button>
-          }
+          actions={<WhatsAppButton href={site.whatsappUrl} />}
         >
           <p>{siteConfig.description}</p>
           <p>Until then, message us and we will help you choose.</p>

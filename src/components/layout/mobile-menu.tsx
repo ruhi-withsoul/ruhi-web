@@ -1,16 +1,16 @@
 "use client";
 
-import { Menu, MessageCircle, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { ArchPattern } from "@/components/brand/arch-pattern";
-import { buttonClassName } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { sheetClassName } from "@/components/ui/sheet-class";
 import type { NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
 import { NavLink } from "./nav-link";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 type MobileMenuProps = {
   nav: NavItem[];
@@ -121,15 +121,7 @@ export function MobileMenu({
 
           <div className="mt-auto space-y-4 pt-12">
             <p>{deliveryNote}</p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClassName("primary", "w-full")}
-            >
-              <MessageCircle aria-hidden="true" className="size-5" />
-              Message us on WhatsApp
-            </a>
+            <WhatsAppButton href={whatsappUrl} className="w-full" />
           </div>
         </div>
       </dialog>

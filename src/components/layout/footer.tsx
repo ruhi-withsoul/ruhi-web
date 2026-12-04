@@ -7,7 +7,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Section } from "@/components/ui/section";
 import { SiteLink } from "@/components/ui/site-link";
 import { siteConfig } from "@/config/site";
-import { routes } from "@/lib/routes";
+import { NEW_TAB, routes } from "@/lib/routes";
 import type { Site } from "@/lib/site";
 import { CopyrightYear } from "./copyright-year";
 import { FooterLegal } from "./footer-legal";
@@ -83,8 +83,7 @@ export function Footer({ site, year = <CopyrightYear /> }: FooterProps) {
               <li>
                 <a
                   href={site.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...NEW_TAB}
                   className={footerLinkClassName}
                 >
                   Instagram
@@ -94,8 +93,7 @@ export function Footer({ site, year = <CopyrightYear /> }: FooterProps) {
             <li>
               <a
                 href={site.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...NEW_TAB}
                 className={footerLinkClassName}
               >
                 WhatsApp

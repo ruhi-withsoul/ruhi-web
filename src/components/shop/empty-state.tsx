@@ -1,6 +1,5 @@
-import { MessageCircle } from "lucide-react";
 import { EmptyPouch } from "@/components/brand/empty-pouch";
-import { Button } from "@/components/ui/button";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 
 /** Pre-typed when someone asks for something we don't list yet. */
@@ -22,15 +21,12 @@ export function EmptyState({ whatsappNumber }: { whatsappNumber: string }) {
         We are making more with care. If you have something in mind, tell us and
         we will make it for you.
       </p>
-      <Button
+      <WhatsAppButton
         href={buildWhatsAppUrl(whatsappNumber, CUSTOM_REQUEST_MESSAGE)}
-        target="_blank"
-        rel="noopener noreferrer"
         className="mt-2"
       >
-        <MessageCircle aria-hidden="true" className="size-5" />
         Ask us on WhatsApp
-      </Button>
+      </WhatsAppButton>
     </div>
   );
 }

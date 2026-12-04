@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { RichText as RichTextData, RichTextInline } from "@/lib/cms";
-import { opensInNewTab } from "@/lib/routes";
+import { NEW_TAB, opensInNewTab } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 import { Heading } from "./heading";
 
@@ -25,7 +25,7 @@ function Inline({ nodes }: { nodes: readonly RichTextInline[] }) {
           key={index}
           href={node.href}
           className={LINK_CLASS}
-          {...(newTab && { target: "_blank", rel: "noopener noreferrer" })}
+          {...(newTab && NEW_TAB)}
         >
           {children}
         </a>

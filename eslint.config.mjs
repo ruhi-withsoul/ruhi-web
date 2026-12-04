@@ -34,6 +34,11 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      // `const { drop, ...rest } = props` is how a prop is left out.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
       "no-restricted-imports": ["error", { paths: contentfulPackages }],
       "no-restricted-syntax": [
         "error",
