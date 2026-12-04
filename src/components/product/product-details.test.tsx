@@ -20,7 +20,7 @@ const renderDetails = (
   render(
     <ProductDetails
       product={makeProduct(overrides)}
-      deliveryNote="We deliver across Kochi and Thrissur."
+      deliveryNote="We deliver across Kerala."
       fssaiNumber={fssaiNumber}
     />,
   );

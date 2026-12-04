@@ -2,9 +2,9 @@
 
 Storefront for **Ruhi** ("of the soul"), _Crafted with Soul_.
 
-Ruhi starts with thank-you pouches, gift boxes and wedding favours (chocolates, cashews,
-flowers), and will grow into clothing, accessories and jewellery. Delivery is Kerala first
-(Kochi, Thrissur). Customers build a cart and send the order over WhatsApp. Online payments
+Ruhi starts with thank-you pouches, gift boxes and wedding favours, filled with what the
+customer chooses, and will grow into clothing, accessories and jewellery. Delivery is across
+Kerala. Customers build a cart and send the order over WhatsApp. Online payments
 come later.
 
 Brand, architecture and code rules live in [CLAUDE.md](./CLAUDE.md). Read it before
