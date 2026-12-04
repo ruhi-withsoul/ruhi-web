@@ -2,11 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchFrame } from "@/components/brand/arch-frame";
 import { ArchPattern } from "@/components/brand/arch-pattern";
+import { Botanical } from "@/components/brand/botanical/botanical";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { LotusLoader } from "@/components/brand/lotus-loader";
+import { OpenDoorway } from "@/components/brand/open-doorway";
+import { SpilledPouch } from "@/components/brand/spilled-pouch";
 import { GoldRule } from "@/components/brand/gold-rule";
 import { Logo } from "@/components/brand/logo";
 import { Lotus } from "@/components/brand/lotus";
+import { PouchIllustration } from "@/components/brand/pouch-illustration";
 import { Sparkle } from "@/components/brand/sparkle";
 import { Reveal } from "@/components/motion/reveal";
+import { listingTone } from "@/components/shop/listing-tone";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -22,6 +29,7 @@ import {
   type LogoVariant,
 } from "@/config/brand-assets";
 import { env } from "@/config/env";
+import { BagLoading } from "@/features/cart/bag-contents";
 import { GuideSection } from "./_components/guide-section";
 
 export const metadata: Metadata = {
@@ -59,7 +67,7 @@ const typeScale = [
   ],
   [
     "text-h2",
-    "Chocolates, cashews, flowers",
+    "Filled as you choose",
     "font-display font-bold text-h2 text-(--heading)",
   ],
   [
@@ -72,8 +80,12 @@ const typeScale = [
     "Wedding favours",
     "font-display font-bold text-h4 text-(--heading)",
   ],
-  ["text-body", "Each pouch is filled and tied by hand in Kochi.", "text-body"],
-  ["text-small", "Delivered across Kochi and Thrissur.", "text-small"],
+  [
+    "text-body",
+    "Each pouch is filled and tied by hand in Kerala.",
+    "text-body",
+  ],
+  ["text-small", "Delivered across Kerala.", "text-small"],
   [
     "text-label",
     "New collection",
@@ -81,7 +93,7 @@ const typeScale = [
   ],
 ] as const;
 
-// Width that keeps each logo comfortably above the 120px minimum.
+// Width that keeps each logo comfortably above the 80px minimum.
 const logoWidth: Record<LogoVariant, number> = {
   full: 220,
   word: 180,
@@ -146,7 +158,7 @@ export default function StyleguidePage() {
             <Eyebrow>Tone · {tone}</Eyebrow>
             <Heading as="h2">Made with care, for you</Heading>
             <p className="max-w-prose">
-              Body text on {tone}. Chocolates, cashews and flowers, packed by
+              Body text on {tone}. Filled with the things you choose, packed by
               hand and tied with ribbon. Say thank you plainly.
             </p>
             <p className="font-display text-h3 font-bold text-(--accent-large)">
@@ -251,7 +263,7 @@ export default function StyleguidePage() {
           reduced motion is on.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
-          {["Chocolates", "Cashews", "Flowers"].map((item, i) => (
+          {["Pouches", "Boxes", "Favours"].map((item, i) => (
             <Reveal key={item} delay={i * 0.08}>
               <Card className="space-y-1">
                 <Heading as="h3" size="h4">
@@ -261,6 +273,67 @@ export default function StyleguidePage() {
               </Card>
             </Reveal>
           ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection id="illustrations" eyebrow="Brand" title="Illustrations">
+        {/* [data-art]: scripts/generate-share-art.mjs saves these. */}
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
+          <div data-art="pouch">
+            <PouchIllustration />
+          </div>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} data-art={`plant-${index}`}>
+              <div
+                data-tone={listingTone(index)}
+                className="rounded-brand bg-(--bg) p-4"
+              >
+                <Botanical index={index} className="w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection
+        id="messages"
+        eyebrow="Brand"
+        title="Message pictures"
+        tone="blush"
+      >
+        <p className="max-w-prose">
+          Round pictures for short messages: an empty bag or listing, a page
+          that isn’t there, something gone wrong.
+        </p>
+        <div className="grid grid-cols-2 justify-items-center gap-8 md:grid-cols-3">
+          {[
+            ["Empty", <EmptyPouch key="empty" />],
+            ["Not found", <OpenDoorway key="doorway" />],
+            ["Error", <SpilledPouch key="spilled" />],
+          ].map(([label, picture]) => (
+            <figure
+              key={String(label)}
+              className="flex flex-col items-center gap-3"
+            >
+              {picture}
+              <figcaption className="text-small">{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection id="loading" eyebrow="Motion" title="Loading">
+        <p className="max-w-prose">
+          Pages arrive whole, so they never need a loader. Waits inside the
+          browser do: a skeleton where the shape is known (the bag), the lotus
+          where it isn’t (the thank-you page). Both are still under reduced
+          motion.
+        </p>
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <LotusLoader />
+          <div className="max-w-md">
+            <BagLoading />
+          </div>
         </div>
       </GuideSection>
 

@@ -18,16 +18,21 @@ type HeadingProps = ComponentPropsWithoutRef<"h2"> & {
   size?: keyof typeof sizes;
 };
 
+/** The heading look, for text that looks like a heading but isn't one. */
+export function headingClassName(
+  size: keyof typeof sizes,
+  className?: string,
+): string {
+  return cn(
+    "font-display font-bold text-balance text-(--heading)",
+    sizes[size],
+    className,
+  );
+}
+
 /** A Playfair heading in the section's heading colour. */
 export function Heading({ as: Tag, size, className, ...props }: HeadingProps) {
   return (
-    <Tag
-      className={cn(
-        "font-display font-bold text-balance text-(--heading)",
-        sizes[size ?? Tag],
-        className,
-      )}
-      {...props}
-    />
+    <Tag className={headingClassName(size ?? Tag, className)} {...props} />
   );
 }

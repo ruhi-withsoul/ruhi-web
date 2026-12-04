@@ -111,7 +111,7 @@ be in several.
 
 1. **Content → Add entry → Collection.**
 2. Give it a **Title**, a one-line **Description** and a **Main image** (wide, subject in
-   the centre: cards crop it to an arch).
+   the centre). Not shown for now: the site and share previews use an illustration.
 3. Under **Products**, add products and drag them into the order you want. The collection
    page keeps exactly that order.
 4. **Publish.**
@@ -130,12 +130,18 @@ category** if it belongs under another. **Order** sets its place among its neigh
 The home page is the **Page** called **Home** (web address `home`). It is made of
 **sections**, top to bottom:
 
-- **Hero:** the opening: a heading, a line, a photo and up to two buttons.
+- **Hero:** the opening: a heading, a line, a photo and up to two links (the first is a
+  button). Home and Our Story show an illustration instead of the photo; other pages show
+  one when the photo is left empty.
 - **Product grid:** featured products, or a category or collection.
-- **Collection grid:** cards for the collections you pick.
-- **Story:** a photo in an arch beside a few paragraphs.
+- **Collection grid:** cards for the collections you pick, with illustrated flowers. A
+  collection's page opens with the same flowers.
+- **Story:** a round photo (keep the subject in the centre) beside a few paragraphs. The
+  first paragraph is set larger, so keep it to one short sentence. Home and Our Story show
+  an illustration instead of the photo; other pages show one when it is left empty.
 - **Testimonials:** kind words from customers, with their permission.
-- **WhatsApp:** an invitation to message you.
+- **WhatsApp:** an invitation to message you. First on a page, as on Contact, it opens the
+  page with an illustration.
 - **Text:** a heading and formatted text (used for policy pages).
 
 To change the order, drag the sections in the **Sections** list. To change a section,
@@ -187,7 +193,8 @@ For **Contact**, the Contact page already exists. Open it, check that **Contact 
 In **Site settings**, fill in:
 
 - **Business name** and **Business address**
-- **Contact email** and **Contact phone**
+- **Contact email** (shown on the Contact page, beside WhatsApp; left empty,
+  the page shows ruhi.withsoul@gmail.com) and **Contact phone**
 - **Grievance officer · name, role, email** (and phone if you like). Indian e-commerce
   rules ask shops to name the person who handles complaints. The footer line appears once
   name, role and email are all filled in.

@@ -11,10 +11,10 @@ import { drawerStore } from "./drawer-store";
 import { readSeenPrices, rememberSeenPrices } from "./seen-prices";
 
 /** How long the button says "Added · View bag". */
-export const ADDED_MS = 4000;
+const ADDED_MS = 4000;
 
-export const ADDED_MESSAGE = "Added to bag";
-export const BAG_FULL_MESSAGE = `Your bag holds up to ${MAX_LINES} different things. For a larger order, message us on WhatsApp.`;
+const ADDED_MESSAGE = "Added to bag";
+const BAG_FULL_MESSAGE = `Your bag holds up to ${MAX_LINES} different things. For a larger order, message us on WhatsApp.`;
 
 type AddToBagButtonProps = {
   product: Pick<

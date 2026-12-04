@@ -1,7 +1,7 @@
 import type { VegMark as VegMarkKind } from "@/lib/cms";
 import { cn } from "@/lib/utils/cn";
 
-export const VEG_MARK_LABEL: Record<VegMarkKind, string> = {
+const VEG_MARK_LABEL: Record<VegMarkKind, string> = {
   veg: "Vegetarian",
   nonVeg: "Non-vegetarian",
 };

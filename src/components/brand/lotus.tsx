@@ -13,9 +13,9 @@ const {
 } = LOTUS;
 
 /**
- * The gold lotus from the logo. Decorative.
+ * The gold lotus motif. Decorative.
  *
- * The masks cut the thin gaps between petals, as in the original; mask fills
+ * The masks cut the thin gaps between petals, as drawn; mask fills
  * are luminance values (white = keep, black = cut), not brand colours.
  */
 export function Lotus(props: MotifProps) {

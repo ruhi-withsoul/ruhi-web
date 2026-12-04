@@ -1,4 +1,4 @@
-import type { CategorySummary } from "@/lib/cms";
+import type { CategorySummary, CollectionSummary } from "@/lib/cms";
 import { routes } from "@/lib/routes";
 
 export type Crumb = { name: string; href: string };
@@ -16,5 +16,16 @@ export function shopCrumbs(
     { name: "Shop", href: routes.shop },
     ...trail.map((c) => ({ name: c.name, href: routes.category(c.path) })),
     ...(current ? [current] : []),
+  ];
+}
+
+/** Home › Collections › this collection (the current page). */
+export function collectionCrumbs(
+  collection: Pick<CollectionSummary, "title" | "slug">,
+): Crumb[] {
+  return [
+    { name: "Home", href: routes.home },
+    { name: "Collections", href: routes.collections },
+    { name: collection.title, href: routes.collection(collection.slug) },
   ];
 }

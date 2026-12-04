@@ -5,8 +5,13 @@ import { ListingHeader } from "@/components/shop/listing-header";
 import { ProductListing } from "@/components/shop/product-listing";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { getAllCollectionSlugs, getCollectionBySlug } from "@/lib/cms";
-import { entityMetadata, withShareImage } from "@/lib/metadata";
+import {
+  getAllCollectionSlugs,
+  getCollectionBySlug,
+  getCollections,
+} from "@/lib/cms";
+import { collectionCrumbs } from "@/lib/breadcrumbs";
+import { entityMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -34,20 +39,17 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!collection) return {};
-  const metadata = entityMetadata(
+  return entityMetadata(
     {
       name: collection.title,
       description: collection.description,
       image: collection.heroImage,
       seo: collection.seo,
       path: routes.collection(collection.slug),
+      shareImage: routes.collectionShareImage(collection.slug),
     },
     site.defaultSeo,
   );
-  return withShareImage(metadata, {
-    url: routes.collectionShareImage(collection.slug),
-    alt: `${collection.title} at Ruhi`,
-  });
 }
 
 /**
@@ -58,39 +60,33 @@ export async function generateMetadata({
 export default async function CollectionPage({
   params,
 }: PageProps<"/collections/[slug]">) {
-  const [collection, site] = await Promise.all([
-    getCollectionBySlug((await params).slug),
+  const { slug } = await params;
+  const [collection, collections, site] = await Promise.all([
+    getCollectionBySlug(slug),
+    getCollections(),
     getSite(),
   ]);
   if (!collection) notFound();
+  const index = collections.findIndex((c) => c.slug === slug);
 
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={
-            <Breadcrumbs
-              crumbs={[
-                { name: "Home", href: routes.home },
-                { name: "Collections", href: routes.collections },
-                {
-                  name: collection.title,
-                  href: routes.collection(collection.slug),
-                },
-              ]}
-            />
-          }
-          eyebrow="Collection"
-          heading={collection.title}
-          description={collection.description}
-          image={collection.heroImage}
-        />
-        <ProductListing
-          products={collection.products}
-          whatsappNumber={site.whatsappNumber}
-          className="mt-12"
-        />
-      </Container>
-    </Section>
+    <>
+      <ListingHeader
+        before={<Breadcrumbs crumbs={collectionCrumbs(collection)} />}
+        eyebrow="Collection"
+        heading={collection.title}
+        description={collection.description}
+        // Not listed yet (a cache a moment behind): the first look.
+        index={Math.max(0, index)}
+      />
+      <Section tone="cream" space="after-header">
+        <Container>
+          <ProductListing
+            products={collection.products}
+            whatsappNumber={site.whatsappNumber}
+          />
+        </Container>
+      </Section>
+    </>
   );
 }

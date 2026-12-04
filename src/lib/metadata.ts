@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site";
 import { absoluteUrl } from "@/lib/absolute-url";
 import type { Image, Product, Seo } from "@/lib/cms";
 import { priceSummary } from "@/lib/product-display";
+import { routes } from "@/lib/routes";
 
 type PageSeo = {
   title: string;
@@ -72,9 +73,11 @@ export function seoMetadata(
 export function organizationJsonLd({
   siteUrl,
   instagramUrl,
+  email,
 }: {
   siteUrl: string;
   instagramUrl: string | null;
+  email: string;
 }) {
   const base = siteUrl.replace(/\/$/, "");
   return {
@@ -84,7 +87,22 @@ export function organizationJsonLd({
     url: `${base}/`,
     logo: `${base}${logoAssets.full.src.maroon}`,
     slogan: siteConfig.tagline,
+    description: siteConfig.description,
+    email,
     ...(instagramUrl && { sameAs: [instagramUrl] }),
+  };
+}
+
+/**
+ * schema.org WebSite for the home page: how Google learns the site's name
+ * for search results ("Ruhi", not the domain). `siteUrl` is absolute.
+ */
+export function websiteJsonLd(siteUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    url: `${siteUrl.replace(/\/$/, "")}/`,
   };
 }
 
@@ -174,6 +192,8 @@ type EntityMetadataInput = {
   seo: Seo | null;
   /** Canonical path. */
   path: string;
+  /** Its generated share card, e.g. `routes.productShareImage(slug)`. */
+  shareImage?: string;
 };
 
 /**
@@ -183,7 +203,7 @@ type EntityMetadataInput = {
  * name goes through the layout's "%s · Ruhi" template.
  */
 export function entityMetadata(
-  { name, description, image, seo, path }: EntityMetadataInput,
+  { name, description, image, seo, path, shareImage }: EntityMetadataInput,
   fallback: Seo | null,
 ): Metadata {
   const resolved = resolveSeo(
@@ -195,9 +215,15 @@ export function entityMetadata(
     },
     fallback,
   );
-  const metadata = seoMetadata(resolved, path);
-  return seo?.title
-    ? { ...metadata, title: { absolute: seo.title } }
+  const base = seoMetadata(resolved, path);
+  const metadata = seo?.title
+    ? { ...base, title: { absolute: seo.title } }
+    : base;
+  return shareImage
+    ? withShareImage(metadata, {
+        url: shareImage,
+        alt: `${name} at ${siteConfig.name}`,
+      })
     : metadata;
 }
 
@@ -217,4 +243,15 @@ export function withShareImage(
     openGraph: { ...metadata.openGraph, images: [image] },
     twitter: { card: "summary_large_image", images: [image] },
   };
+}
+
+/**
+ * The brand card (the home share image): for home, CMS pages without a
+ * share image of their own, and anything else without a card.
+ */
+export function withBrandShareImage(metadata: Metadata): Metadata {
+  return withShareImage(metadata, {
+    url: routes.homeShareImage,
+    alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+  });
 }

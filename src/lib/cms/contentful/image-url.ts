@@ -11,7 +11,7 @@ export const DEFAULT_IMAGE_QUALITY = 75;
 /** The Images API rejects widths above this. */
 const MAX_WIDTH = 4000;
 
-export type ImageFormat = "webp" | "avif" | "jpg" | "png";
+type ImageFormat = "webp" | "avif" | "jpg" | "png";
 
 /**
  * `src` resized to `width` in `format`. An `fm` already on the URL wins

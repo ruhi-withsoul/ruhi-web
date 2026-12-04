@@ -9,6 +9,9 @@ import type { Link, LinkTarget } from "@/lib/cms";
 /** The page slug that is served at "/". */
 export const HOME_SLUG = "home";
 
+/** The contact page, which has its own illustration. */
+export const CONTACT_SLUG = "contact";
+
 export const routes = {
   home: "/",
   shop: "/shop",
@@ -23,6 +26,8 @@ export const routes = {
   collection: (slug: string) => `/collections/${slug}`,
   /** Share images (opengraph-image routes), set explicitly in metadata. */
   homeShareImage: "/opengraph-image",
+  shopShareImage: "/shop/opengraph-image",
+  collectionsShareImage: "/collections/opengraph-image",
   productShareImage: (slug: string) => `/products/${slug}/opengraph-image`,
   collectionShareImage: (slug: string) =>
     `/collections/${slug}/opengraph-image`,
@@ -35,7 +40,7 @@ export const routes = {
 } as const;
 
 /** Anything on this site with its own URL. */
-export type Routable = Exclude<LinkTarget, { kind: "url" }>;
+type Routable = Exclude<LinkTarget, { kind: "url" }>;
 
 /** The site path for a page, category, collection or product. */
 export function hrefFor(target: Routable): string {
@@ -71,3 +76,9 @@ export function resolveLink({ label, target }: Link): ResolvedLink {
 export function opensInNewTab(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
+
+/** Spread on an <a> that opens another site in a new tab. */
+export const NEW_TAB = {
+  target: "_blank",
+  rel: "noopener noreferrer",
+} as const;

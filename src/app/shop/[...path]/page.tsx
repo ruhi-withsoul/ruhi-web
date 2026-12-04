@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
-import { CategoryPills } from "@/components/shop/category-pills";
+import { categoryIndex } from "@/components/shop/category-options";
+import { CategorySelect } from "@/components/shop/category-select";
 import { ListingHeader } from "@/components/shop/listing-header";
 import { SortedProducts } from "@/components/shop/sorted-products";
 import { Container } from "@/components/ui/container";
@@ -13,7 +14,7 @@ import {
   getCategoryTree,
 } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { entityMetadata, withShareImage } from "@/lib/metadata";
+import { entityMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -42,20 +43,17 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!category) return {};
-  const metadata = entityMetadata(
+  return entityMetadata(
     {
       name: category.name,
       description: category.description,
       image: category.image,
       seo: null,
       path: routes.category(category.path),
+      shareImage: routes.categoryShareImage(category.path),
     },
     site.defaultSeo,
   );
-  return withShareImage(metadata, {
-    url: routes.categoryShareImage(category.path),
-    alt: `${category.name} at Ruhi`,
-  });
 }
 
 /** One category, with every product in it and in the categories below it. */
@@ -72,25 +70,23 @@ export default async function CategoryPage({
   if (!category || !trail) notFound();
 
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={<Breadcrumbs crumbs={shopCrumbs(trail)} />}
-          eyebrow={category.parent?.name ?? "Shop"}
-          heading={category.name}
-          description={category.description}
-          image={category.image}
-        />
-        <CategoryPills
-          tree={tree}
-          currentPath={category.path}
-          className="mt-8"
-        />
-        <SortedProducts
-          query={{ categoryPath: category.path, includeDescendants: true }}
-          whatsappNumber={site.whatsappNumber}
-        />
-      </Container>
-    </Section>
+    <>
+      <ListingHeader
+        before={<Breadcrumbs crumbs={shopCrumbs(trail)} />}
+        eyebrow={category.parent?.name ?? "Shop"}
+        heading={category.name}
+        description={category.description}
+        index={categoryIndex(tree, category.path)}
+      />
+      <Section tone="cream" space="end">
+        <Container>
+          <SortedProducts
+            query={{ categoryPath: category.path, includeDescendants: true }}
+            whatsappNumber={site.whatsappNumber}
+            filter={<CategorySelect tree={tree} currentPath={category.path} />}
+          />
+        </Container>
+      </Section>
+    </>
   );
 }

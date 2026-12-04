@@ -1,26 +1,79 @@
-# Ruhi — website
+<div align="center">
 
-Storefront for **Ruhi** ("of the soul"), _Crafted with Soul_.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logos/ruhi-full-cream.svg">
+  <img src="public/brand/logos/ruhi-full-maroon.svg" alt="Ruhi" width="240">
+</picture>
 
-Ruhi starts with thank-you pouches, gift boxes and wedding favours (chocolates, cashews,
-flowers), and will grow into clothing, accessories and jewellery. Delivery is Kerala first
-(Kochi, Thrissur). Customers build a cart and send the order over WhatsApp. Online payments
-come later.
+### Crafted with Soul
 
-Brand, architecture and code rules live in [CLAUDE.md](./CLAUDE.md). Read it before
-contributing.
+_Ruhi_ means "of the soul". Thank-you pouches, gift boxes and wedding favours,<br>
+filled with the things you choose and delivered across Kerala.
 
-- Editing content: [docs/editor-guide.md](./docs/editor-guide.md) (for the shop, no code).
-- Going live, env vars and rollback: [docs/launch-runbook.md](./docs/launch-runbook.md).
+[![CI](https://github.com/ruhi-withsoul/ruhi-web/actions/workflows/ci.yml/badge.svg)](https://github.com/ruhi-withsoul/ruhi-web/actions/workflows/ci.yml)
+![Accessibility](https://img.shields.io/badge/Lighthouse_a11y-100-CC9B60?style=flat-square&labelColor=4A1421)
+![WCAG](https://img.shields.io/badge/WCAG-2.2_AA-CC9B60?style=flat-square&labelColor=4A1421)
+![Node](https://img.shields.io/badge/node-26-CC9B60?style=flat-square&logo=nodedotjs&logoColor=FEF7E7&labelColor=4A1421)
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-722132?style=for-the-badge&logo=nextdotjs&logoColor=FEF7E7)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-722132?style=for-the-badge&logo=react&logoColor=FEF7E7)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-722132?style=for-the-badge&logo=typescript&logoColor=FEF7E7)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-722132?style=for-the-badge&logo=tailwindcss&logoColor=FEF7E7)](https://tailwindcss.com)
+[![Contentful](https://img.shields.io/badge/Contentful-CMS-722132?style=for-the-badge&logo=contentful&logoColor=FEF7E7)](https://www.contentful.com)
+[![Vercel](https://img.shields.io/badge/Vercel-deployed-722132?style=for-the-badge&logo=vercel&logoColor=FEF7E7)](https://vercel.com)
+
+[![pnpm](https://img.shields.io/badge/pnpm-11-4A1421?style=flat-square&logo=pnpm&logoColor=CC9B60)](https://pnpm.io)
+[![zod](https://img.shields.io/badge/zod-4-4A1421?style=flat-square&logo=zod&logoColor=CC9B60)](https://zod.dev)
+[![Motion](https://img.shields.io/badge/Motion-14-4A1421?style=flat-square&logo=framer&logoColor=CC9B60)](https://motion.dev)
+[![Vitest](https://img.shields.io/badge/Vitest-5-4A1421?style=flat-square&logo=vitest&logoColor=CC9B60)](https://vitest.dev)
+[![Playwright](https://img.shields.io/badge/Playwright-e2e-4A1421?style=flat-square)](https://playwright.dev)
+[![WhatsApp](https://img.shields.io/badge/orders_via-WhatsApp-4A1421?style=flat-square&logo=whatsapp&logoColor=CC9B60)](#how-an-order-works)
+
+[Editor guide](./docs/editor-guide.md) · [Launch runbook](./docs/launch-runbook.md) ·
+[Rules for contributors and AI agents](./AGENTS.md) · [Brand](./docs/agents/brand.md)
+
+</div>
+
+---
+
+## About
+
+Ruhi starts with thank-you pouches, gift boxes and wedding favours, filled with what the
+customer chooses, and will grow into clothing, accessories and jewellery. Customers build a
+bag and send the order over WhatsApp. Online payments come later.
+
+### Palette
+
+![maroon](https://img.shields.io/badge/maroon-%23722132-722132?style=flat-square)
+![gold](https://img.shields.io/badge/gold-%23CC9B60-CC9B60?style=flat-square)
+![cream](https://img.shields.io/badge/cream-%23FEF7E7-FEF7E7?style=flat-square&labelColor=722132)
+![blush](https://img.shields.io/badge/blush-%23F3DCCB-F3DCCB?style=flat-square&labelColor=722132)
+![plum](https://img.shields.io/badge/plum-%234A1421-4A1421?style=flat-square)
+
+Playfair Display for headings, Cormorant Garamond for body. Full rules:
+[docs/agents/brand.md](./docs/agents/brand.md).
+
+### How an order works
+
+```mermaid
+flowchart LR
+  CMS[(Contentful)] -->|lib/cms · cached + tagged| Pages[Next.js pages]
+  Pages --> Bag[Bag]
+  Bag -->|"submit(draft)"| Provider{{Checkout provider}}
+  Provider --> WA[WhatsApp Business]
+  Provider -.->|later| Pay[Payments]
+  CMS -->|webhook| Revalidate["/api/revalidate"]
+  Revalidate -.-> Pages
+```
 
 ## Stack
 
 - [Next.js](https://nextjs.org) (App Router) with React Server Components
 - TypeScript (strict, `noUncheckedIndexedAccess`)
-- Tailwind CSS v4
+- Tailwind CSS v4, with only the brand tokens
 - Contentful (CMS), read through a small fetch client in `src/lib/cms`
 - zod for validating env and CMS data
-- Vitest for unit tests, Prettier and ESLint for code style
+- Vitest for unit tests, Playwright and axe-core for e2e, Prettier and ESLint for style
 - pnpm, deployed on Vercel
 
 ## Setup
@@ -56,6 +109,9 @@ pnpm dev                    # http://localhost:3000
 
 ## Environment variables
 
+<details>
+<summary>All variables and what they do</summary>
+
 All variables are validated with zod in [src/config/env.ts](./src/config/env.ts). The build
 fails with a clear message if a required one is missing or malformed. See
 [.env.example](./.env.example) for the template.
@@ -73,6 +129,8 @@ fails with a clear message if a required one is missing or malformed. See
 | `CONTENTFUL_MANAGEMENT_TOKEN`  | Scripts  | Local only, for `cms:*` scripts. Never set it in Vercel    |
 | `CMS_SOURCE`                   | No       | `fixtures` serves the seed content from memory: CI and e2e |
 
+</details>
+
 Never commit `.env.local`. Production secrets are set in Vercel project settings only.
 
 ## Branch workflow
@@ -82,7 +140,7 @@ Never commit `.env.local`. Production secrets are set in Vercel project settings
   into `main`.
 - Use [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `chore:`,
   `refactor:`, `docs:`, `ci:`.
-- Before every commit, run `pnpm lint && pnpm typecheck && pnpm test`.
+- Before every commit, run `pnpm lint && pnpm check:brand && pnpm typecheck && pnpm test`.
 - CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
   typecheck, tests, a build, the Playwright smoke tests and Lighthouse on the home page
   (mobile; warnings only) on every PR and on pushes to `main`.

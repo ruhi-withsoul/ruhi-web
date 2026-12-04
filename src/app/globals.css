@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
+/* Phones on their side: too little height to spend on sticky bars. */
+@custom-variant short (@media (max-height: 480px));
+
+/* Wider than tall, with room for two columns. Portrait tablets stay stacked. */
+@custom-variant split (@media (min-width: 640px) and (min-aspect-ratio: 1/1));
+
 /*
- * Ruhi design tokens. The brand rules live in CLAUDE.md; this file is the
+ * Ruhi design tokens. The brand rules live in docs/agents/brand.md; this file is the
  * only place colour values are written down (plus src/config/brand-assets.ts,
  * which mirrors them for metadata and is checked against this file in tests).
  */
@@ -84,6 +90,31 @@
     --duration-fast: 200ms;
     --duration-base: 300ms;
     --duration-slow: 400ms;
+
+    /* One screen, less what sits above the page: the header (wordmark or
+       44px buttons + padding + hairline) and the announcement bar while it shows. */
+    /* The header's wordmark: 88px on phones to 120px on laptops. */
+    --header-logo: max(80px, clamp(5.5rem, 4.75rem + 3.2vw, 7.5rem));
+    --header-height: calc(
+      max(var(--header-logo) * 0.4036, 2.75rem) + 1rem + 1px
+    );
+    --announcement-height: 0px;
+    --first-screen: calc(
+      100svh - var(--header-height) - var(--announcement-height)
+    );
+
+    /* The width at which a 4:5 picture still fits the screen height. Use as
+       a cap: max-w-[clamp(min,var(--fit-portrait),max)]. */
+    --fit-portrait: calc((100svh - 10rem) * 0.8);
+  }
+
+  /* Usually two lines on phones, one above. */
+  :root:has([data-announcement]:not([hidden])) {
+    --announcement-height: 4rem;
+
+    @media (min-width: 640px) {
+      --announcement-height: 2.75rem;
+    }
   }
 
   :root,
@@ -135,7 +166,11 @@
     --focus: var(--color-gold);
   }
 
+  /* Past a laptop (1440px) the whole layout grows gently with the screen,
+     since type, spacing and containers are all in rem: 18px at 1920, 21px at
+     2560, 27px at 4K. Starts from 100% to respect the reader's own size. */
   html {
+    font-size: calc(100% + clamp(0px, (100vw - 1440px) * 0.0045, 10.8px));
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -148,7 +183,7 @@
   h2,
   h3,
   h4 {
-    @apply font-display font-bold text-balance text-(--heading);
+    @apply font-display font-bold text-balance wrap-break-word text-(--heading);
   }
   h1 {
     @apply text-h1;
@@ -169,9 +204,84 @@
     outline-offset: 2px;
   }
 
+  /* Tailwind v4 leaves buttons with the arrow cursor; anything you can
+     press shows the hand. Disabled controls keep their own cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
     background-color: var(--color-maroon);
     color: var(--color-cream);
+  }
+}
+
+/*
+ * Botanical drawings. Open by default; inside a closed <Bloom> the petals are
+ * folded and the stems undrawn, and both transition as it opens.
+ */
+@layer components {
+  .petal {
+    transform: rotate(var(--turn, 0deg));
+    transition: transform var(--duration-slow) var(--ease-brand)
+      var(--wait, 0ms);
+  }
+
+  .stem {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset var(--duration-slow) var(--ease-brand)
+      var(--wait, 0ms);
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-bloom="closed"] .petal {
+      transform: rotate(0deg) scale(0);
+    }
+
+    [data-bloom="closed"] .stem {
+      stroke-dashoffset: 1;
+    }
+
+    @media (hover: hover) {
+      .group:hover [data-bloom="open"] .petal {
+        transform: rotate(var(--turn, 0deg)) scale(1.08);
+        transition-delay: 0ms;
+      }
+    }
+  }
+}
+
+/*
+ * Loading. The loader fades in only after a short wait, so a fast load never
+ * flashes it; its lotus then folds and opens slowly until the page arrives
+ * (the one looping motion on the site, and only while waiting).
+ */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lotus-breathe {
+  from {
+    transform: rotate(0deg) scale(0.55);
+  }
+  to {
+    transform: rotate(var(--turn, 0deg)) scale(1);
+  }
+}
+
+@layer components {
+  .loader-appear {
+    animation: appear var(--duration-slow) var(--ease-brand) 300ms both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lotus-breathe .petal {
+      animation: lotus-breathe 1.4s ease-in-out infinite alternate;
+    }
   }
 }
 

@@ -11,7 +11,7 @@ import { SectionIntro } from "./section-intro";
 import type { SectionProps } from "./types";
 
 /** Where "View all" goes: the full list the grid is a slice of. */
-export function viewAllHref(source: ProductGridSource): string {
+function viewAllHref(source: ProductGridSource): string {
   switch (source.kind) {
     case "featured":
       return routes.shop;
@@ -39,7 +39,7 @@ export function ProductGridSection({
           action={
             <Link
               href={viewAllHref(source)}
-              className="inline-flex min-h-11 items-center gap-2 font-body text-label font-semibold tracking-label text-(--accent-text) uppercase underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 font-body text-body font-semibold text-(--accent-text) underline-offset-4 hover:underline"
             >
               View all
               {/* "View all" alone is ambiguous between sections. */}

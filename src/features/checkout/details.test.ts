@@ -4,15 +4,13 @@ import {
   NOTE_MAX,
   checkDetails,
   dateProblem,
-  deliveryPlace,
   isOutsideKerala,
 } from "./details";
 
 const dates = { today: "2026-12-02", earliestDate: "2026-12-05" };
 const valid = {
   name: "  Anjali Menon ",
-  city: "Kochi",
-  otherCity: "",
+  town: " Kochi ",
   pincode: "682001",
   neededBy: "2026-12-05",
   note: "",
@@ -41,7 +39,7 @@ describe("checkDetails", () => {
     const result = checkDetails(valid, dates);
     expect(result).toEqual({
       ok: true,
-      details: { ...valid, name: "Anjali Menon" },
+      details: { ...valid, name: "Anjali Menon", town: "Kochi" },
     });
   });
 
@@ -53,7 +51,7 @@ describe("checkDetails", () => {
     const result = checkDetails(
       {
         name: " ",
-        city: "",
+        town: "",
         pincode: "68200",
         neededBy: "",
         note: "x".repeat(NOTE_MAX + 1),
@@ -64,7 +62,7 @@ describe("checkDetails", () => {
       ok: false,
       errors: {
         name: MESSAGES.name,
-        city: MESSAGES.city,
+        town: MESSAGES.town,
         pincode: MESSAGES.pincode,
         neededBy: MESSAGES.neededBy,
         note: MESSAGES.note,
@@ -72,26 +70,9 @@ describe("checkDetails", () => {
     });
   });
 
-  it("asks for the town when Elsewhere in Kerala is chosen", () => {
-    const result = checkDetails(
-      { ...valid, city: "Elsewhere in Kerala", otherCity: " " },
-      dates,
-    );
-    expect(result).toEqual({
-      ok: false,
-      errors: { otherCity: MESSAGES.otherCity },
-    });
-    const ok = checkDetails(
-      { ...valid, city: "Elsewhere in Kerala", otherCity: "Kottayam" },
-      dates,
-    );
-    expect(ok.ok && deliveryPlace(ok.details)).toBe("Kottayam");
-  });
-
-  it("drops a town typed before switching back to Kochi", () => {
-    const result = checkDetails({ ...valid, otherCity: "Kottayam" }, dates);
-    expect(result.ok && result.details.otherCity).toBe("");
-    expect(result.ok && deliveryPlace(result.details)).toBe("Kochi");
+  it("takes any town in Kerala, as they write it", () => {
+    const result = checkDetails({ ...valid, town: "Kottayam" }, dates);
+    expect(result.ok && result.details.town).toBe("Kottayam");
   });
 
   it("refuses a date before the earliest", () => {

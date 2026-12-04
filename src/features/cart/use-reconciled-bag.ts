@@ -8,7 +8,7 @@ import { useBag, useBagHydrated } from "./bag";
 import { lineKey, selectLines, type BagLine } from "./bag-store";
 import { readSeenPrices, rememberSeenPrices } from "./seen-prices";
 
-export type ReconciledBag =
+type ReconciledBag =
   | { state: "loading" }
   | { state: "empty" }
   | { state: "error"; message: string; retry: () => void }

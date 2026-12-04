@@ -1,11 +1,11 @@
 /**
  * Calendar dates for ordering, in India Standard Time. Dates are plain
- * "YYYY-MM-DD" strings (what <input type="date"> uses), so no time zone
+ * "YYYY-MM-DD" strings (as in ISO 8601), so no time zone
  * can shift them once computed. Only "today" depends on the clock.
  */
 
 /** Where we bake and deliver. Every "today" is today here. */
-export const ORDER_TIME_ZONE = "Asia/Kolkata";
+const ORDER_TIME_ZONE = "Asia/Kolkata";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -51,6 +51,31 @@ function parts(isoDate: string): { year: number; month: number; day: number } {
   return { year, month, day };
 }
 
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
 /** Today's date in India, e.g. 2 Dec at 23:30 UTC is already "2026-12-03". */
 export function todayInKolkata(now: Date = new Date()): string {
   return kolkataDay.format(now);
@@ -73,4 +98,45 @@ export function formatShortDate(isoDate: string): string {
 /** "2026-12-05" → "5 Dec 2026" (d MMM yyyy). */
 export function formatLongDate(isoDate: string): string {
   return `${formatShortDate(isoDate)} ${parts(isoDate).year}`;
+}
+
+/** `isoDate` a number of months on, kept within the month: 31 Jan → 28 Feb. */
+export function addMonths(isoDate: string, months: number): string {
+  const { year, month, day } = parts(isoDate);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay)))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** 0 for Sunday to 6 for Saturday. */
+export function weekday(isoDate: string): number {
+  const { year, month, day } = parts(isoDate);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** The month of `isoDate` as weeks from Sunday; null outside the month. */
+export function monthWeeks(isoDate: string): (string | null)[][] {
+  const { year, month } = parts(isoDate);
+  const first = `${isoDate.slice(0, 7)}-01`;
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cells = [
+    ...Array.from({ length: weekday(first) }, () => null),
+    ...Array.from({ length }, (_, i) => addDays(first, i)),
+  ];
+  while (cells.length % 7 !== 0) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) =>
+    cells.slice(i * 7, i * 7 + 7),
+  );
+}
+
+/** "2026-12-05" → "December 2026". */
+export function formatMonth(isoDate: string): string {
+  const { year, month } = parts(isoDate);
+  return `${MONTH_NAMES[month - 1]} ${year}`;
+}
+
+/** "2026-12-05" → "Saturday, 5 December 2026". */
+export function formatDay(isoDate: string): string {
+  return `${DAY_NAMES[weekday(isoDate)]}, ${parts(isoDate).day} ${formatMonth(isoDate)}`;
 }

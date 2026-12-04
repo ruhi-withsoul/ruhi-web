@@ -11,7 +11,7 @@ import { SLUG_PATTERN } from "@/config/patterns";
  */
 
 /** Subtotal ranges in rupees, so no exact order value is sent. */
-export const SUBTOTAL_BUCKETS = [
+const SUBTOTAL_BUCKETS = [
   "0",
   "1-499",
   "500-999",
@@ -19,7 +19,7 @@ export const SUBTOTAL_BUCKETS = [
   "2500-4999",
   "5000+",
 ] as const;
-export type SubtotalBucket = (typeof SUBTOTAL_BUCKETS)[number];
+type SubtotalBucket = (typeof SUBTOTAL_BUCKETS)[number];
 
 /** Paise → its bucket. 0 when every line is price on request. */
 export function subtotalBucket(paise: number): SubtotalBucket {
@@ -48,10 +48,8 @@ const EVENTS = {
   whatsapp_callout_click: z.object({}),
 } as const;
 
-export type AnalyticsEvent = keyof typeof EVENTS;
-export type EventProperties<E extends AnalyticsEvent> = z.infer<
-  (typeof EVENTS)[E]
->;
+type AnalyticsEvent = keyof typeof EVENTS;
+type EventProperties<E extends AnalyticsEvent> = z.infer<(typeof EVENTS)[E]>;
 
 /** Sent as snake_case, like the event names. */
 const snake = (key: string) =>

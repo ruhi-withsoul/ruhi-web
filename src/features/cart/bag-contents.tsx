@@ -1,42 +1,49 @@
 "use client";
 
-import Link from "next/link";
-import { Sparkle } from "@/components/brand/sparkle";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { LoadingStatus } from "@/components/layout/loading-status";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/lib/routes";
 import { bagStore } from "./bag";
 import { BagLineItem } from "./bag-line-item";
 import { BagTotals } from "./bag-totals";
 import { useReconciledBag } from "./use-reconciled-bag";
+import { headingClassName } from "@/components/ui/heading";
 
 /** Shown when the bag has nothing in it. */
 export function EmptyBag({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 py-12 text-center">
-      <Sparkle size={20} />
-      <p className="font-display text-h4 font-bold text-(--heading)">
-        Your bag is empty.
-      </p>
+      <EmptyPouch />
+      <p className={headingClassName("h4")}>Your bag is empty.</p>
       <p>
         Take your time. When something feels right, it will wait here for you.
       </p>
-      <Link
-        href={routes.shop}
-        onClick={onNavigate}
-        className={buttonClassName("primary", "mt-2")}
-      >
+      <Button href={routes.shop} onClick={onNavigate} className="mt-2">
         Browse the shop
-      </Link>
+      </Button>
     </div>
   );
 }
 
-/** A quiet line while the bag is priced. */
+/** While the bag is priced: two lines in the shape of BagLineItem. */
 export function BagLoading() {
   return (
-    <p role="status" className="py-12 text-center">
-      Getting your bag ready…
-    </p>
+    <LoadingStatus label="Getting your bag ready…">
+      <ul className="divide-y divide-(--rule)">
+        {[0, 1].map((i) => (
+          <li key={i} className="flex gap-4 py-5">
+            <Skeleton block className="aspect-4/5 w-20 shrink-0" />
+            <div className="flex-1 space-y-3 pt-1">
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="w-1/3" />
+              <Skeleton className="mt-5 h-11 w-32" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </LoadingStatus>
   );
 }
 
@@ -81,15 +88,15 @@ export function BagContents({ onNavigate }: { onNavigate: () => void }) {
               />
             ))}
           </ul>
-          <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6">
+          <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6 short:static">
             <BagTotals reconciliation={reconciliation} />
-            <Link
+            <Button
               href={routes.checkout}
               onClick={onNavigate}
-              className={buttonClassName("primary", "w-full")}
+              className="w-full"
             >
               Continue to checkout
-            </Link>
+            </Button>
           </div>
         </div>
       );

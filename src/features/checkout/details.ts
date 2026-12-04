@@ -7,12 +7,8 @@ import { addDays, formatShortDate, isIsoDate } from "@/lib/dates";
  * voice rules: plain, warm, no blame.
  */
 
-export const CITIES = ["Kochi", "Thrissur", "Elsewhere in Kerala"] as const;
-export type City = (typeof CITIES)[number];
-export const OTHER_CITY: City = "Elsewhere in Kerala";
-
 export const NAME_MAX = 80;
-export const OTHER_CITY_MAX = 60;
+export const TOWN_MAX = 60;
 export const NOTE_MAX = 300;
 /** How far ahead an order can be placed. */
 export const MAX_DAYS_AHEAD = 365;
@@ -23,8 +19,7 @@ const PINCODE = /^\d{6}$/;
 
 export const MESSAGES = {
   name: "Please tell us your name.",
-  city: "Please choose where we should deliver.",
-  otherCity: "Please tell us the town or city.",
+  town: "Please tell us the town or city.",
   pincode: "Please enter a 6-digit pincode.",
   neededBy: "Please choose a date.",
   note: `Please keep the note to ${NOTE_MAX} characters.`,
@@ -33,55 +28,29 @@ export const MESSAGES = {
     `The earliest we can have it ready is ${formatShortDate(earliest)}.`,
 } as const;
 
-export const detailsSchema = z
-  .object({
-    name: z.string().trim().min(1, MESSAGES.name).max(NAME_MAX, MESSAGES.name),
-    city: z.enum(CITIES, { error: MESSAGES.city }),
-    otherCity: z
-      .string()
-      .trim()
-      .max(OTHER_CITY_MAX, MESSAGES.otherCity)
-      .default(""),
-    pincode: z.string().trim().regex(PINCODE, MESSAGES.pincode),
-    neededBy: z.string().refine(isIsoDate, MESSAGES.neededBy),
-    note: z.string().trim().max(NOTE_MAX, MESSAGES.note).default(""),
-  })
-  .superRefine((details, ctx) => {
-    if (details.city === OTHER_CITY && details.otherCity === "") {
-      ctx.addIssue({
-        code: "custom",
-        path: ["otherCity"],
-        message: MESSAGES.otherCity,
-      });
-    }
-  })
-  // Only Elsewhere needs a town; drop a leftover one so it can't leak out.
-  .transform((details) =>
-    details.city === OTHER_CITY ? details : { ...details, otherCity: "" },
-  );
+const detailsSchema = z.object({
+  name: z.string().trim().min(1, MESSAGES.name).max(NAME_MAX, MESSAGES.name),
+  // Anywhere in Kerala: the town as they write it, checked by the pincode.
+  town: z.string().trim().min(1, MESSAGES.town).max(TOWN_MAX, MESSAGES.town),
+  pincode: z.string().trim().regex(PINCODE, MESSAGES.pincode),
+  neededBy: z.string().refine(isIsoDate, MESSAGES.neededBy),
+  note: z.string().trim().max(NOTE_MAX, MESSAGES.note).default(""),
+});
 
 /** Validated checkout details. */
 export type OrderDetails = z.output<typeof detailsSchema>;
-/** What the form holds while someone types: no city chosen yet is "". */
-export type DetailsDraft = {
-  [K in keyof OrderDetails]: K extends "city" ? City | "" : string;
-};
+/** What the form holds while someone types. */
+export type DetailsDraft = Record<keyof OrderDetails, string>;
 export type DetailsField = keyof DetailsDraft;
 export type FieldErrors = Partial<Record<DetailsField, string>>;
 
 export const EMPTY_DETAILS: DetailsDraft = {
   name: "",
-  city: "",
-  otherCity: "",
+  town: "",
   pincode: "",
   neededBy: "",
   note: "",
 };
-
-/** Where the order goes, as one phrase: "Kochi" or the town they typed. */
-export function deliveryPlace(details: OrderDetails): string {
-  return details.city === OTHER_CITY ? details.otherCity : details.city;
-}
 
 /**
  * A pincode outside Kerala, worth a gentle word. False while the pincode is
@@ -104,7 +73,7 @@ export function dateProblem(
   return null;
 }
 
-export type DetailsCheck =
+type DetailsCheck =
   { ok: true; details: OrderDetails } | { ok: false; errors: FieldErrors };
 
 /** Validate the form against the schema and the date rules, together. */

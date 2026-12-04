@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import { withIllustrations } from "@/components/sections/illustrated-pages";
 import {
   SectionRenderer,
   sectionsHaveH1,
 } from "@/components/sections/section-renderer";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { getPage } from "@/lib/cms";
 import {
   organizationJsonLd,
   resolveSeo,
   seoMetadata,
-  withShareImage,
+  websiteJsonLd,
+  withBrandShareImage,
 } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 /*
  * "/" is the CMS page with slug "home". Static: every read is 'use cache'
@@ -28,21 +30,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const seo = resolveSeo(page?.seo ?? null, site.defaultSeo);
   // Home is the brand itself: no "· Ruhi" suffix.
-  return withShareImage(
-    { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } },
-    { url: routes.homeShareImage, alt: "Ruhi — Crafted with Soul" },
-  );
+  return withBrandShareImage({
+    ...seoMetadata(seo, routes.home),
+    title: { absolute: seo.title },
+  });
 }
 
 export default async function HomePage() {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const jsonLd = (
-    <JsonLd
-      data={organizationJsonLd({
-        siteUrl: siteConfig.url,
-        instagramUrl: site.instagramUrl,
-      })}
-    />
+    <>
+      <JsonLd data={websiteJsonLd(siteConfig.url)} />
+      <JsonLd
+        data={organizationJsonLd({
+          siteUrl: siteConfig.url,
+          instagramUrl: site.instagramUrl,
+          email: site.contactEmail,
+        })}
+      />
+    </>
   );
 
   // No published home page yet (e.g. a fresh space): a calm placeholder.
@@ -53,15 +59,7 @@ export default async function HomePage() {
         <ComingSoon
           eyebrow="Coming soon"
           heading={site.tagline}
-          actions={
-            <Button
-              href={site.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Message us on WhatsApp
-            </Button>
-          }
+          actions={<WhatsAppButton href={site.whatsappUrl} />}
         >
           <p>{siteConfig.description}</p>
           <p>Until then, message us and we will help you choose.</p>
@@ -70,16 +68,16 @@ export default async function HomePage() {
     );
   }
 
+  const sections = withIllustrations(page.slug, page.sections);
+
   return (
     <>
       {jsonLd}
       {/* The hero's heading is the page's h1; without a hero, name the page. */}
-      {!sectionsHaveH1(page.sections) && (
-        <h1 className="sr-only">{page.title}</h1>
-      )}
+      {!sectionsHaveH1(sections) && <h1 className="sr-only">{page.title}</h1>}
       <SectionRenderer
-        sections={page.sections}
-        context={{ whatsappNumber: site.whatsappNumber }}
+        sections={sections}
+        context={{ whatsappNumber: site.whatsappNumber, slug: page.slug }}
       />
     </>
   );

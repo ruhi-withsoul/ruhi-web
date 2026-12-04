@@ -19,35 +19,32 @@ async function whatsappText(link: Locator): Promise<string> {
 const cardNames = (page: Page) =>
   page.locator("main article h2:visible").allTextContents();
 
+const sortBy = (page: Page) => page.getByRole("combobox", { name: "Sort by" });
+
 const orderButton = (page: Page) =>
   page.getByRole("link", { name: "Order on WhatsApp" });
 
 test.describe("shop to order", () => {
-  test("/shop → category pill → product → quantity → WhatsApp message", async ({
+  test("/shop → category → product → quantity → WhatsApp message", async ({
     page,
   }) => {
     await page.goto("/shop");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Everything we make",
     );
-    const pills = page.getByRole("navigation", { name: "Categories" });
-    await expect(pills.getByRole("link", { name: "All" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    // Visible only: Next keeps the page before it in the document, hidden.
+    const category = page.locator("main").getByRole("combobox", {
+      name: "Category",
+    });
+    await expect(category).toHaveText("All");
 
-    await pills.getByRole("link", { name: "Thank-you Pouches" }).click();
+    await category.click();
+    await page.getByRole("option", { name: "Thank-you Pouches" }).click();
     await expect(page).toHaveURL(/\/shop\/gifting\/thank-you-pouches$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Thank-you Pouches",
     );
-    await expect(
-      pills.getByRole("link", { name: "Thank-you Pouches" }),
-    ).toHaveAttribute("aria-current", "page");
-    await expect(pills.getByRole("link", { name: "Gifting" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    await expect(category).toHaveText("Thank-you Pouches");
 
     await page.getByRole("link", { name: "Chocolate Thank-you Pouch" }).click();
     await expect(page).toHaveURL(/\/products\/chocolate-thank-you-pouch$/);
@@ -119,7 +116,7 @@ test.describe("sorting", () => {
     page,
   }) => {
     await page.goto("/shop?sort=price-asc");
-    await expect(page.getByLabel("Sort by")).toHaveValue("price-asc");
+    await expect(sortBy(page)).toHaveText("Price: low to high");
     await expect
       .poll(() => cardNames(page))
       .toEqual([
@@ -138,10 +135,11 @@ test.describe("sorting", () => {
     page,
   }) => {
     await page.goto("/shop");
-    const select = page.getByLabel("Sort by");
-    await expect(select).toHaveValue("featured");
+    const select = sortBy(page);
+    await expect(select).toHaveText("Featured");
 
-    await select.selectOption("price-desc");
+    await select.click();
+    await page.getByRole("option", { name: "Price: high to low" }).click();
     await expect(page).toHaveURL(/\/shop\?sort=price-desc$/);
     await expect
       .poll(async () => (await cardNames(page)).slice(0, 2))
@@ -149,13 +147,15 @@ test.describe("sorting", () => {
     expect((await cardNames(page)).at(-1)).toBe("Wedding Favour Pouch");
 
     // Back to the default: the URL is clean again.
-    await select.selectOption("featured");
+    await select.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/shop$/);
   });
 
   test("an unknown ?sort= falls back to featured", async ({ page }) => {
     await page.goto("/shop?sort=cheapest");
-    await expect(page.getByLabel("Sort by")).toHaveValue("featured");
+    await expect(sortBy(page)).toHaveText("Featured");
     // Featured first (by name), then the rest by name.
     await expect
       .poll(async () => (await cardNames(page))[0])
@@ -173,13 +173,19 @@ test.describe("not found", () => {
 });
 
 test.describe("sold out", () => {
-  test("order is disabled and “Ask when it’s back” asks on WhatsApp", async ({
+  test("it can’t be ordered, and “Ask when it’s back” asks on WhatsApp", async ({
     page,
   }) => {
+    await page.goto("/shop");
+    const card = page
+      .getByRole("article")
+      .filter({ hasText: "Rose and Chocolate Box" });
+    await expect(card.getByText("Sold out")).toBeVisible();
+
     await page.goto("/products/rose-and-chocolate-box");
     await expect(
-      page.getByRole("button", { name: "Order on WhatsApp" }),
-    ).toBeDisabled();
+      page.locator("[data-gallery]").getByText("Sold out"),
+    ).toBeVisible();
     await expect(orderButton(page)).toHaveCount(0);
     await expect(page.getByLabel("Quantity", { exact: true })).toHaveCount(0);
     const ask = page.getByRole("link", { name: "Ask when it’s back" });
@@ -301,6 +307,12 @@ test.describe("collections", () => {
       .getByRole("link", { name: "Wedding Favours" })
       .click();
     await expect(page).toHaveURL(/\/collections\/wedding-favours$/);
+    // The page opens in its tile's ground, with a plant instead of a photo.
+    // (Next.js keeps the page before it in the document, hidden.)
+    const header = page.locator("main header:visible");
+    await expect(header).toHaveAttribute("data-tone", "plum");
+    await expect(header.locator("[data-bloom]")).toBeVisible();
+    await expect(header.locator("img")).toHaveCount(0);
     await expect
       .poll(() => cardNames(page))
       .toEqual([

@@ -17,7 +17,7 @@ export function pillClassName({
 }: PillOptions = {}): string {
   return cn(
     "inline-flex items-center rounded-full border px-4 whitespace-nowrap",
-    "font-body text-label font-semibold tracking-label uppercase",
+    "font-body text-small font-semibold",
     interactive
       ? "min-h-11 px-5 transition-colors duration-(--duration-fast) ease-brand"
       : "min-h-8",
@@ -31,7 +31,7 @@ export function pillClassName({
   );
 }
 
-/** Small caps tag in a gold hairline pill, as on the brand board. */
+/** A short tag in a gold hairline pill. */
 export function Pill({
   className,
   ...props

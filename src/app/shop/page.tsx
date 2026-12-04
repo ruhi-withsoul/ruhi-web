@@ -1,35 +1,36 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
-import { CategoryPills } from "@/components/shop/category-pills";
+import { CategorySelect } from "@/components/shop/category-select";
 import { ListingHeader } from "@/components/shop/listing-header";
 import { SortedProducts } from "@/components/shop/sorted-products";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { getCategoryTree } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { resolveSeo, seoMetadata } from "@/lib/metadata";
+import { listingPages } from "@/lib/listing-pages";
+import { entityMetadata, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 
-const HEADING = "Everything we make";
-const DESCRIPTION =
-  "Thoughtful things, made with care, for the people you love.";
+const page = listingPages.shop;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { defaultSeo } = await getSite();
-  return seoMetadata(
-    resolveSeo(
-      {
-        title: "Shop",
-        description: DESCRIPTION,
-        ogImage: null,
-        noindex: false,
-      },
-      defaultSeo,
-    ),
-    // ?sort= views are the same page: one canonical.
-    routes.shop,
+  const metadata = entityMetadata(
+    {
+      name: page.title,
+      description: page.description,
+      image: null,
+      seo: null,
+      // ?sort= views are the same page: one canonical.
+      path: routes.shop,
+    },
+    defaultSeo,
   );
+  return withShareImage(metadata, {
+    url: routes.shopShareImage,
+    alt: `Ruhi: ${page.heading}`,
+  });
 }
 
 /**
@@ -39,17 +40,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShopPage() {
   const [tree, site] = await Promise.all([getCategoryTree(), getSite()]);
   return (
-    <Section tone="cream" className="pt-4 pb-20 sm:pb-28">
-      <Container>
-        <ListingHeader
-          before={<Breadcrumbs crumbs={shopCrumbs([])} />}
-          eyebrow="Shop"
-          heading={HEADING}
-          description={DESCRIPTION}
-        />
-        <CategoryPills tree={tree} className="mt-8" />
-        <SortedProducts query={{}} whatsappNumber={site.whatsappNumber} />
-      </Container>
-    </Section>
+    <>
+      <ListingHeader
+        before={<Breadcrumbs crumbs={shopCrumbs([])} />}
+        eyebrow={page.title}
+        heading={page.heading}
+        description={page.description}
+        index={page.index}
+      />
+      <Section tone="cream" space="end">
+        <Container>
+          <SortedProducts
+            query={{}}
+            whatsappNumber={site.whatsappNumber}
+            filter={<CategorySelect tree={tree} />}
+          />
+        </Container>
+      </Section>
+    </>
   );
 }

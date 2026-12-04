@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
  * functions, so every case is unit-tested; components only lay them out.
  */
 
-export type PriceSummary =
+type PriceSummary =
   | { kind: "onRequest" }
   /** Options cost different amounts: show the lowest. */
   | { kind: "from"; amount: number }
@@ -59,6 +59,7 @@ const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 /**
  * Short notes under a product's price, e.g. ["Made to order · ready in
  * 2 days", "Min. 25"]. Ready-to-send products with no minimum have none.
+ * "Sold out" shows over the photo instead (SoldOutOverlay).
  */
 export function productNotes({
   availability,
@@ -66,7 +67,6 @@ export function productNotes({
   minOrderQty,
 }: NotedProduct): string[] {
   const notes: string[] = [];
-  if (availability === "soldOut") notes.push("Sold out");
   if (availability === "madeToOrder") {
     const note = leadTimeNote({ availability, leadTimeDays });
     if (note) notes.push(note);

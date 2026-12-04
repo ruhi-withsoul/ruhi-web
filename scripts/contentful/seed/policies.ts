@@ -12,7 +12,7 @@ import { doc, h2, ol, p, ul, type RichTextDocument } from "./rich-text.ts";
 export const FILL_MARKER = "[to fill:";
 export const fill = (what: string) => `${FILL_MARKER} ${what}]`;
 
-export type PolicySeed = {
+type PolicySeed = {
   slug: string;
   /** The page title, footer link label and the section's heading. */
   title: string;
@@ -39,9 +39,8 @@ export function policySeeds(whatsappNumber: string): PolicySeed[] {
           "Every order is packed by hand in Kerala. Here is where we deliver and how the day is set.",
         ),
         h2("Where we deliver"),
-        p("We deliver across Kochi and Thrissur."),
         p(
-          "Elsewhere in Kerala, ask us before you order. We will tell you if we can reach you, and when.",
+          "We deliver across Kerala. Tell us the town when you order and we will confirm the day with you.",
         ),
         p("We don't deliver outside Kerala yet."),
         h2("When it arrives"),
@@ -82,7 +81,7 @@ export function policySeeds(whatsappNumber: string): PolicySeed[] {
         ),
         h2("What we can take back"),
         p(
-          "Chocolates, cashews and other food can't be returned once delivered. Personalised items, with names, dates or your message, can't be returned either: they are made for you alone.",
+          "Food can't be returned once delivered. Personalised items, with names, dates or your message, can't be returned either: they are made for you alone.",
         ),
         p(
           "We will always replace or refund an order that arrives damaged, or that is not what you ordered.",

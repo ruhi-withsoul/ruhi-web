@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { eyebrowClassName } from "@/components/ui/eyebrow";
 import { cn } from "@/lib/utils/cn";
 
 /** Shared input look: 44px tall, hairline in the heading colour. */
@@ -7,9 +8,6 @@ export const inputClassName = cn(
   "font-body text-body text-(--fg)",
   "aria-invalid:border-2",
 );
-
-export const labelClassName =
-  "font-body text-label font-semibold tracking-label text-(--accent-text) uppercase";
 
 type FieldProps = {
   id: string;
@@ -22,12 +20,19 @@ type FieldProps = {
   children: ReactNode;
 };
 
-/** Ids a control should list in aria-describedby. */
+/**
+ * Ids a control should list in aria-describedby: its hint and error (as
+ * `Field` renders them), then any others it has, e.g. a counter.
+ */
 export function describedBy(
   id: string,
-  { hint, error }: { hint?: unknown; error?: string },
+  {
+    hint,
+    error,
+    also = [],
+  }: { hint?: unknown; error?: string; also?: (string | false)[] },
 ): string | undefined {
-  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null];
+  const ids = [hint && `${id}-hint`, error && `${id}-error`, ...also];
   return ids.filter(Boolean).join(" ") || undefined;
 }
 
@@ -35,7 +40,7 @@ export function describedBy(
 export function Field({ id, label, hint, error, after, children }: FieldProps) {
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className={labelClassName}>
+      <label id={`${id}-label`} htmlFor={id} className={eyebrowClassName}>
         {label}
       </label>
       {hint && (
@@ -50,13 +55,7 @@ export function Field({ id, label, hint, error, after, children }: FieldProps) {
   );
 }
 
-export function FieldError({
-  id,
-  children,
-}: {
-  id: string;
-  children: ReactNode;
-}) {
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
     <p id={id} className="text-small font-semibold text-(--accent-text)">
       {children}

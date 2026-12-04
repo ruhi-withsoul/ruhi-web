@@ -8,17 +8,9 @@ import { InlineScript } from "@/components/ui/inline-script";
 import { SiteLink } from "@/components/ui/site-link";
 import { dismissalKey } from "@/lib/announcement";
 import type { Announcement } from "@/lib/site";
+import { hasStored, writeStored } from "@/lib/utils/storage";
 
 const CHANGE_EVENT = "ruhi:announcement-dismissed";
-
-function readDismissed(key: string): boolean {
-  try {
-    return sessionStorage.getItem(key) !== null;
-  } catch {
-    // Storage blocked (e.g. some private modes): just show the bar.
-    return false;
-  }
-}
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -42,16 +34,14 @@ export function AnnouncementBar({
   const key = dismissalKey(announcement.text);
   const dismissed = useSyncExternalStore(
     subscribe,
-    () => readDismissed(key),
+    // Storage blocked (e.g. some private modes): just show the bar.
+    () => hasStored("session", key),
     () => false,
   );
 
   const dismiss = useCallback(() => {
-    try {
-      sessionStorage.setItem(key, "1");
-    } catch {
-      // Not remembered, but still closes for this page view.
-    }
+    // If storage is blocked it is not remembered, but still closes now.
+    writeStored("session", key, 1);
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, [key]);
 
@@ -62,13 +52,11 @@ export function AnnouncementBar({
       <div
         id={id}
         data-tone="maroon"
+        data-announcement=""
         suppressHydrationWarning
         className="bg-(--bg) text-(--fg)"
       >
-        <Container
-          width="wide"
-          className="flex min-h-11 items-center justify-center gap-2 pr-2 sm:pr-4"
-        >
+        <Container className="flex min-h-11 items-center justify-center gap-2 pr-2 sm:pr-4">
           <p className="flex-1 py-2 text-center text-small">
             {announcement.text}
             {announcement.link && (

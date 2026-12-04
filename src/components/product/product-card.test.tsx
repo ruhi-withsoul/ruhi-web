@@ -51,7 +51,7 @@ describe("ProductCard", () => {
     ).toBeTruthy();
   });
 
-  it("notes sold out", () => {
+  it("says sold out over the photo", () => {
     render(<ProductCard product={makeProduct({ availability: "soldOut" })} />);
     expect(screen.getByText("Sold out")).toBeTruthy();
   });

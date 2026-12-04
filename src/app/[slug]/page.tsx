@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ComingSoon } from "@/components/layout/coming-soon";
+import { withIllustrations } from "@/components/sections/illustrated-pages";
 import {
   SectionRenderer,
   sectionsHaveH1,
 } from "@/components/sections/section-renderer";
 import { getAllPageSlugs, getPage } from "@/lib/cms";
-import { entityMetadata } from "@/lib/metadata";
+import { entityMetadata, withBrandShareImage } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -35,7 +36,7 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!page) return {};
-  return entityMetadata(
+  const metadata = entityMetadata(
     {
       name: page.title,
       description: null,
@@ -45,6 +46,8 @@ export async function generateMetadata({
     },
     site.defaultSeo,
   );
+  // The page's own share image if it has one, else the brand card.
+  return page.seo?.ogImage ? metadata : withBrandShareImage(metadata);
 }
 
 export default async function CmsPage({ params }: PageProps<"/[slug]">) {
@@ -54,14 +57,17 @@ export default async function CmsPage({ params }: PageProps<"/[slug]">) {
   const [page, site] = await Promise.all([getPage(slug), getSite()]);
   if (!page) notFound();
   if (page.sections.length === 0) return <ComingSoon heading={page.title} />;
+  const sections = withIllustrations(page.slug, page.sections);
   return (
     <>
-      {!sectionsHaveH1(page.sections) && (
-        <h1 className="sr-only">{page.title}</h1>
-      )}
+      {!sectionsHaveH1(sections) && <h1 className="sr-only">{page.title}</h1>}
       <SectionRenderer
-        sections={page.sections}
-        context={{ whatsappNumber: site.whatsappNumber }}
+        sections={sections}
+        context={{
+          whatsappNumber: site.whatsappNumber,
+          contactEmail: site.contactEmail,
+          slug: page.slug,
+        }}
       />
     </>
   );

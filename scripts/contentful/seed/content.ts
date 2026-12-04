@@ -4,7 +4,7 @@ import { paragraphs, type RichTextDocument } from "./rich-text.ts";
 
 /**
  * Starter content for a fresh space. Copy follows the voice rules in
- * CLAUDE.md: short, warm, names the thing, says thank you plainly.
+ * docs/agents/brand.md (Voice): short, warm, names the thing, says thank you plainly.
  * Prices are whole rupees, as editors type them. Every image is a
  * generated placeholder (see placeholder.ts): no stock photos.
  *
@@ -12,7 +12,7 @@ import { paragraphs, type RichTextDocument } from "./rich-text.ts";
  */
 
 export type Ref = { ref: string };
-export type AssetRef = { asset: string };
+type AssetRef = { asset: string };
 export type FieldValue =
   | string
   | number
@@ -99,7 +99,7 @@ const categories: CategorySeed[] = [
     slug: "thank-you-pouches",
     name: "Thank-you Pouches",
     description:
-      "A pouch of something good, tied by hand. For teachers, neighbours and the friend who showed up.",
+      "A hand-tied pouch, filled as you choose. For teachers, neighbours and the friend who showed up.",
     parent: "gifting",
     order: 1,
   },
@@ -107,7 +107,7 @@ const categories: CategorySeed[] = [
     slug: "gift-boxes",
     name: "Gift Boxes",
     description:
-      "Chocolates, cashews and flowers, boxed and ribboned. For the bigger thank-yous.",
+      "Boxes filled with the things you choose, and ribboned. For the bigger thank-yous.",
     parent: "gifting",
     order: 2,
   },
@@ -516,7 +516,7 @@ export function seedContent(whatsappNumber: string): {
       tone: "cream",
       eyebrow: "Crafted with Soul",
       heading: "A thank you, made with care",
-      body: "Chocolates, cashews and flowers, packed by hand in Kerala. For the people who made the day.",
+      body: "A pouch or a box, filled with the things you choose and packed by hand in Kerala.",
       image: asset(image("hero-home", "A thank you, made with care", PORTRAIT)),
       ctas: [
         ref(
@@ -550,7 +550,7 @@ export function seedContent(whatsappNumber: string): {
       heading: "Ruhi means “of the soul”",
       body: [
         "We began with a simple wish: to help people say thank you well.",
-        "Every pouch and box is filled and tied by hand. We choose what goes inside with care. Kerala cashews, small-batch chocolates, flowers on the day.",
+        "Every pouch and box is filled with the things you choose, and finished with a card in your words.",
         "It is a small thing. We think small things matter.",
       ].join("\n\n"),
       image: asset(image("story-home", "Ruhi means of the soul", PORTRAIT)),
@@ -567,7 +567,7 @@ export function seedContent(whatsappNumber: string): {
       seo(
         "home",
         "Ruhi — Crafted with Soul",
-        "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
+        "Thoughtful things, made with care. Filled as you choose and delivered across Kerala.",
       ),
     ),
   });
@@ -590,7 +590,7 @@ export function seedContent(whatsappNumber: string): {
         eyebrow: "How we work",
         heading: "Filled and tied by hand",
         body: [
-          "Each order is packed by hand, in small batches. We roast the cashews, choose the chocolates and pick the flowers on the day we send them.",
+          "You choose what goes inside, and we pack it by hand in a pouch or a box. Tell us what you have in mind, or ask us for ideas.",
           "When you order, we talk on WhatsApp. We confirm what goes inside, the words on the card and the delivery day.",
         ].join("\n\n"),
         image: asset(
@@ -630,7 +630,7 @@ export function seedContent(whatsappNumber: string): {
         {
           tone: "maroon",
           heading: "Talk to us",
-          body: "WhatsApp is the quickest way to reach us. We deliver across Kochi and Thrissur.",
+          body: "WhatsApp is the quickest way to reach us. We deliver across Kerala.",
           buttonLabel: "Message us on WhatsApp",
           prefillMessage: "Hello Ruhi, I would like to ask about an order.",
         },
@@ -640,7 +640,7 @@ export function seedContent(whatsappNumber: string): {
       seo(
         "contact",
         "Contact · Ruhi",
-        "Message Ruhi on WhatsApp. We deliver across Kochi and Thrissur.",
+        "Message Ruhi on WhatsApp. We deliver across Kerala.",
       ),
     ),
   });
@@ -716,7 +716,7 @@ export function seedContent(whatsappNumber: string): {
       tagline: "Crafted with Soul",
       whatsappNumber,
       deliveryNote:
-        "We deliver across Kochi and Thrissur. Order on WhatsApp and we will confirm the day with you.",
+        "We deliver across Kerala. Order on WhatsApp and we will confirm the day with you.",
       navLinks: [
         link("nav-shop", "Shop", { url: "/shop" }),
         link("nav-collections", "Collections", { url: "/collections" }),
@@ -727,7 +727,7 @@ export function seedContent(whatsappNumber: string): {
         seo(
           "default",
           "Ruhi — Crafted with Soul",
-          "Thoughtful things, made with care. Chocolates, cashews and flowers, delivered across Kochi and Thrissur.",
+          "Thoughtful things, made with care. Filled as you choose and delivered across Kerala.",
           image("share-default", "Ruhi · Crafted with Soul", SHARE),
         ),
       ),

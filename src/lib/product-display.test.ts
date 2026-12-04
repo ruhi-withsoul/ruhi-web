@@ -116,10 +116,8 @@ describe("productNotes", () => {
     ).toEqual(["Made to order"]);
   });
 
-  it("says sold out", () => {
-    expect(productNotes({ ...product, availability: "soldOut" })).toEqual([
-      "Sold out",
-    ]);
+  it("leaves sold out to the photo's overlay", () => {
+    expect(productNotes({ ...product, availability: "soldOut" })).toEqual([]);
   });
 
   it("adds the minimum order when it is more than one", () => {

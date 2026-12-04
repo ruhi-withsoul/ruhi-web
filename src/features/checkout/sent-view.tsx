@@ -1,12 +1,14 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Sparkle } from "@/components/brand/sparkle";
-import { buttonClassName } from "@/components/ui/button";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
+import { LotusLoader } from "@/components/brand/lotus-loader";
+import { MessageBody } from "@/components/layout/message-body";
+import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { Heading } from "@/components/ui/heading";
+import { headingClassName } from "@/components/ui/heading";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 import { bagStore } from "@/features/cart/bag";
 import { clearSeenPrices } from "@/features/cart/seen-prices";
 import { routes } from "@/lib/routes";
@@ -42,21 +44,22 @@ export function SentView() {
     window.location.assign(order.url);
   }, [order]);
 
-  if (order === undefined) return null;
+  // Read from this tab's session just after hydration; the loader only
+  // appears if that takes a noticeable moment.
+  if (order === undefined) return <LotusLoader className="py-12" />;
 
   if (order === null) {
     return (
-      <Message heading="Nothing waiting here.">
+      <MessageBody
+        heading="Nothing waiting here."
+        illustration={<EmptyPouch />}
+        actions={<Button href={routes.shop}>Back to the shop</Button>}
+      >
         <p>
           If you have just sent an order, you will find it in WhatsApp. Your bag
           is just as you left it.
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-4">
-          <Link href={routes.shop} className={buttonClassName("primary")}>
-            Back to the shop
-          </Link>
-        </div>
-      </Message>
+      </MessageBody>
     );
   }
 
@@ -68,10 +71,23 @@ export function SentView() {
   }
 
   return (
-    <Message heading="Thank you.">
+    <MessageBody
+      heading="Thank you."
+      illustration={<EnvelopeIllustration className="w-40" />}
+      actions={
+        !cleared && (
+          <>
+            <WhatsAppButton href={order.url} variant="secondary">
+              Open WhatsApp again
+            </WhatsAppButton>
+            <Button onClick={clear}>I have sent it — clear my bag</Button>
+          </>
+        )
+      }
+    >
       <Eyebrow>Your reference</Eyebrow>
       <p
-        className="font-display text-h3 font-bold text-(--heading) tabular-nums"
+        className={headingClassName("h3", "tabular-nums")}
         data-testid="order-ref"
       >
         {order.ref}
@@ -80,49 +96,12 @@ export function SentView() {
         Your order is waiting in WhatsApp. Press send and we will reply to
         confirm the price, delivery and timeline.
       </p>
-      {cleared ? (
+      {cleared && (
         <div role="status" className="space-y-4 pt-4">
           <p>Your bag is clear. Thank you for ordering with us.</p>
-          <Link href={routes.shop} className={buttonClassName("primary")}>
-            Back to the shop
-          </Link>
-        </div>
-      ) : (
-        <div className="flex flex-wrap justify-center gap-3 pt-4">
-          <a
-            href={order.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClassName("secondary")}
-          >
-            <MessageCircle aria-hidden="true" className="size-5" />
-            Open WhatsApp again
-          </a>
-          <button
-            type="button"
-            onClick={clear}
-            className={buttonClassName("primary")}
-          >
-            I have sent it — clear my bag
-          </button>
+          <Button href={routes.shop}>Back to the shop</Button>
         </div>
       )}
-    </Message>
-  );
-}
-
-function Message({
-  heading,
-  children,
-}: {
-  heading: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      <Sparkle size={20} />
-      <Heading as="h1">{heading}</Heading>
-      <div className="max-w-prose space-y-3">{children}</div>
-    </div>
+    </MessageBody>
   );
 }

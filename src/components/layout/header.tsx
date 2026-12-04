@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { BagButton } from "@/features/cart/bag-button";
 import { Container } from "@/components/ui/container";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
-import { routes } from "@/lib/routes";
+import { NEW_TAB, routes } from "@/lib/routes";
 import type { Site } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
 import { DesktopNav } from "./desktop-nav";
@@ -12,7 +12,7 @@ import { MobileMenu } from "./mobile-menu";
 import { StickyHeader } from "./sticky-header";
 
 /**
- * Site header. Mobile: menu · wordmark · WhatsApp + bag. md and up:
+ * Site header. Below lg: menu · wordmark · WhatsApp + bag. lg and up:
  * wordmark · nav · WhatsApp + bag. Server-rendered; only the menu, the
  * Shop dropdown, active links, the bag and the scroll hairline are client
  * leaves.
@@ -20,11 +20,8 @@ import { StickyHeader } from "./sticky-header";
 export function Header({ site }: { site: Site }) {
   return (
     <StickyHeader>
-      <Container
-        width="wide"
-        className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 py-2"
-      >
-        <div className="col-start-1 row-start-1 md:hidden">
+      <Container className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-4 py-2">
+        <div className="col-start-1 row-start-1 lg:hidden">
           <MobileMenu
             nav={site.nav}
             deliveryNote={site.deliveryNote}
@@ -34,13 +31,13 @@ export function Header({ site }: { site: Site }) {
 
         <Link
           href={routes.home}
-          className="col-start-2 row-start-1 justify-self-center rounded-brand md:col-start-1 md:justify-self-start"
+          className="col-start-2 row-start-1 justify-self-center rounded-brand lg:col-start-1 lg:justify-self-start"
         >
-          {/* 120px is the wordmark's minimum width (brand rules). */}
           <Logo
             variant="word"
             tone="maroon"
             width={120}
+            displayWidth="var(--header-logo, 5.5rem)"
             priority
             title="Ruhi home"
           />
@@ -48,21 +45,20 @@ export function Header({ site }: { site: Site }) {
 
         <DesktopNav
           items={site.nav}
-          className="col-start-2 row-start-1 hidden md:block"
+          className="col-start-2 row-start-1 hidden lg:block"
         />
 
         <div className="col-start-3 row-start-1 flex items-center gap-1 justify-self-end">
           <a
             href={site.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...NEW_TAB}
             aria-label="Message us on WhatsApp"
-            className={iconButtonClassName("lg:w-auto lg:gap-2 lg:px-3")}
+            className={iconButtonClassName("xl:w-auto xl:gap-2 xl:px-3")}
           >
             <MessageCircle aria-hidden="true" className="size-6" />
             <span
               className={cn(
-                "hidden font-body text-label font-semibold tracking-label uppercase lg:inline",
+                "hidden font-body text-body font-semibold xl:inline",
               )}
             >
               WhatsApp

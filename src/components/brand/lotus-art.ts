@@ -1,8 +1,6 @@
 /**
- * The lotus artwork, extracted verbatim from
- * public/brand/logos/ruhi-mono-maroon.svg (the lotus group, before its
- * translate/scale). Do not redraw. Shared by <Lotus> and the CMS seed's
- * placeholder images; kept import-free so Node scripts can load it.
+ * The lotus motif (first drawn for the original logo). Shared by <Lotus>,
+ * the hero illustration and the CMS seed's placeholder images; kept import-free so Node scripts can load it.
  */
 export const LOTUS = {
   sidePetal: "M96 94C62 96 30 84 6 48C38 50 66 62 90 80Z",

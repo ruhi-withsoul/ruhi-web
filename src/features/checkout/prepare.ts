@@ -13,7 +13,7 @@ import type { BagLineInput, OrderDraft, Reconciliation } from "./types";
  * lookup and the clock passed in, so it is tested without a CMS.
  */
 
-export type ProductLookup = (ids: readonly string[]) => Promise<Product[]>;
+type ProductLookup = (ids: readonly string[]) => Promise<Product[]>;
 
 export type Deps = {
   findProducts: ProductLookup;
@@ -22,7 +22,7 @@ export type Deps = {
 };
 
 /** Bag lines from the browser: untrusted, so checked before use. */
-export const bagLinesSchema = z
+const bagLinesSchema = z
   .array(
     z.object({
       productId: z.string().min(1).max(64),

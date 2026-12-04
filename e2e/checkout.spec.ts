@@ -92,7 +92,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await send.click();
   await expect(page.getByText("Please tell us your name.")).toBeVisible();
   await expect(
-    page.getByText("Please choose where we should deliver."),
+    page.getByText("Please tell us the town or city."),
   ).toBeVisible();
   await expect(page.getByText("Please enter a 6-digit pincode.")).toBeVisible();
   await expect(page.getByText("Please choose a date.")).toBeVisible();
@@ -101,7 +101,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await expect(name).toHaveAttribute("aria-invalid", "true");
 
   await name.fill("Anjali Menon");
-  await page.getByText("Thrissur", { exact: true }).click();
+  await page.getByLabel("Town or city").fill("Thrissur");
   const pincode = page.getByLabel("Pincode");
   await pincode.fill("560001");
   await expect(
@@ -114,14 +114,18 @@ test("add two products, check out, and send the order on WhatsApp", async ({
     page.getByText("We deliver within Kerala for now.", { exact: false }),
   ).toBeHidden();
 
-  // Favours take 10 days: the earliest date is the input's min.
-  const neededBy = page.getByLabel("Needed by");
-  const earliest = await neededBy.getAttribute("min");
-  expect(earliest).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  // Favours take 10 days: the calendar opens on the earliest date.
+  const neededBy = page.getByRole("combobox", { name: "Needed by" });
   await expect(
     page.getByText(/^Earliest: \d{1,2} [A-Z][a-z]{2}$/),
   ).toBeVisible();
-  await neededBy.fill(earliest ?? "");
+  await neededBy.click();
+  const calendar = page.getByRole("dialog", { name: "Choose a date" });
+  await expect(calendar).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(calendar).toBeHidden();
+  await expect(neededBy).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  const needed = await neededBy.textContent();
   await page.getByLabel("Note (optional)").fill("Gold ribbons, please.");
   await expect(page.getByText("21 / 300")).toBeVisible();
 
@@ -131,21 +135,6 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   const text = url.searchParams.get("text") ?? "";
   const ref = text.match(/^Ref: (RUHI-[2-9A-HJ-NP-Z]{4})$/m)?.[1];
   expect(ref).toBeDefined();
-  const [year, month, day] = (earliest ?? "").split("-").map(Number);
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
   expect(text).toBe(
     [
       "Hello Ruhi, I would like to order:",
@@ -155,7 +144,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
       "Subtotal: ₹840, plus price on request (delivery to be confirmed)",
       "Name: Anjali Menon",
       "Delivery: Thrissur, 680001",
-      `Needed by: ${day} ${months[(month ?? 1) - 1]} ${year}`,
+      `Needed by: ${needed}`,
       "Note: Gold ribbons, please.",
       `Ref: ${ref}`,
     ].join("\n"),
@@ -194,7 +183,6 @@ test("the form is kept when going back to the bag", async ({ page }) => {
   await addToBag(page, "the-ruhi-box");
   await page.goto("/checkout");
   await page.getByLabel("Your name").fill("Rahul");
-  await page.getByText("Elsewhere in Kerala", { exact: true }).click();
   await page.getByLabel("Town or city").fill("Kottayam");
   await page.goto("/products/the-ruhi-box");
   await page.goto("/checkout");

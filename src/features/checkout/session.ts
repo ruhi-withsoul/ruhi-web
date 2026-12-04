@@ -1,10 +1,11 @@
+import { z } from "zod";
+import { readStored, writeStored, removeStored } from "@/lib/utils/storage";
 import { EMPTY_DETAILS, type DetailsDraft } from "./details";
 
 /*
  * Checkout state that lives for the browser session only: the form (so
  * going back to the bag keeps it) and the order just sent (for
- * /checkout/sent). sessionStorage can throw (private mode, blocked
- * storage); every access is guarded and falls back quietly.
+ * /checkout/sent).
  */
 
 const DETAILS_KEY = "ruhi-checkout-details";
@@ -18,57 +19,34 @@ export type LastOrder = {
   openOnArrival: boolean;
 };
 
-function read(key: string): unknown {
-  try {
-    return JSON.parse(sessionStorage.getItem(key) ?? "null");
-  } catch {
-    return null;
-  }
-}
+// Each field falls back on its own, so one bad value keeps the rest.
+const text = (field: keyof DetailsDraft) =>
+  z.string().catch(EMPTY_DETAILS[field]);
 
-function write(key: string, value: unknown): void {
-  try {
-    if (value === null) sessionStorage.removeItem(key);
-    else sessionStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Without storage the form simply starts empty next time.
-  }
-}
+const detailsSchema: z.ZodType<DetailsDraft> = z.object({
+  name: text("name"),
+  town: text("town"),
+  pincode: text("pincode"),
+  neededBy: text("neededBy"),
+  note: text("note"),
+});
 
-export function loadDetails(): DetailsDraft {
-  const stored = read(DETAILS_KEY);
-  if (typeof stored !== "object" || stored === null) return EMPTY_DETAILS;
-  const draft = { ...EMPTY_DETAILS };
-  for (const field of Object.keys(EMPTY_DETAILS) as (keyof DetailsDraft)[]) {
-    const value = (stored as Record<string, unknown>)[field];
-    if (typeof value === "string")
-      (draft as Record<string, string>)[field] = value;
-  }
-  return draft;
-}
+const lastOrderSchema: z.ZodType<LastOrder> = z.object({
+  ref: z.string(),
+  url: z.string().startsWith("https://wa.me/"),
+  openOnArrival: z.boolean().catch(false),
+});
+
+export const loadDetails = (): DetailsDraft =>
+  readStored("session", DETAILS_KEY, detailsSchema, EMPTY_DETAILS);
 
 export const saveDetails = (details: DetailsDraft) =>
-  write(DETAILS_KEY, details);
-export const clearDetails = () => write(DETAILS_KEY, null);
+  writeStored("session", DETAILS_KEY, details);
 
-export function loadLastOrder(): LastOrder | null {
-  const stored = read(LAST_ORDER_KEY);
-  if (
-    typeof stored === "object" &&
-    stored !== null &&
-    "ref" in stored &&
-    "url" in stored &&
-    typeof stored.ref === "string" &&
-    typeof stored.url === "string" &&
-    stored.url.startsWith("https://wa.me/")
-  ) {
-    return {
-      ref: stored.ref,
-      url: stored.url,
-      openOnArrival: "openOnArrival" in stored && stored.openOnArrival === true,
-    };
-  }
-  return null;
-}
+export const clearDetails = () => removeStored("session", DETAILS_KEY);
 
-export const saveLastOrder = (order: LastOrder) => write(LAST_ORDER_KEY, order);
+export const loadLastOrder = (): LastOrder | null =>
+  readStored("session", LAST_ORDER_KEY, lastOrderSchema, null);
+
+export const saveLastOrder = (order: LastOrder) =>
+  writeStored("session", LAST_ORDER_KEY, order);

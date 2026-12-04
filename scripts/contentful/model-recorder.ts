@@ -8,7 +8,7 @@ import launchReadiness from "./migrations/0005-launch-readiness.ts";
 
 /** Test helper: run migrations against a recorder instead of a space. */
 
-export type RecordedType = {
+type RecordedType = {
   fields: Map<string, IFieldOptions>;
   help: Map<string, string | undefined>;
   /** Display field named in createContentType, before any field exists. */
@@ -16,7 +16,7 @@ export type RecordedType = {
   displayField?: string;
 };
 
-export function recordModel(...migrations: ((m: Migration) => void)[]) {
+function recordModel(...migrations: ((m: Migration) => void)[]) {
   const types = new Map<string, RecordedType>();
   const api = (type: RecordedType) => ({
     createField(fieldId: string, options: IFieldOptions) {

@@ -39,29 +39,40 @@ test.describe("home page", () => {
     await expect(page).toHaveTitle("Ruhi — Crafted with Soul");
   });
 
-  test("loads the hero image first, with no layout shift", async ({ page }) => {
+  test("opens with the illustration, not a photo", async ({ page }) => {
     await page.goto("/");
-    const image = page.locator("[data-section='hero'] img").first();
-    await expect(image).toHaveAttribute("fetchpriority", "high");
-    await expect(image).not.toHaveAttribute("loading", "lazy");
-    // Preloaded from <head>, so the browser fetches it before layout.
+    const hero = page.locator("[data-section='hero']");
+    await expect(hero.getByRole("img", { name: /open pouch/ })).toBeVisible();
+    await expect(hero.locator("img")).toHaveCount(0);
+  });
+
+  test("the story shows its illustration, not a photo", async ({ page }) => {
+    await page.goto("/");
+    const story = page.locator("[data-section='story']");
+    await expect(story.getByRole("img", { name: /lotus/ })).toBeAttached();
+    await expect(story.locator("img")).toHaveCount(0);
+  });
+
+  test("Our Story has its own illustrations", async ({ page }) => {
+    await page.goto("/our-story");
+    const hero = page.locator("[data-section='hero']");
+    await expect(hero.getByRole("img", { name: /gift box/ })).toBeVisible();
+    const story = page.locator("[data-section='story']");
     await expect(
-      page
-        .locator(
-          "head link[rel='preload'][as='image'][imagesrcset*='seed-img-hero-home']",
-        )
-        .first(),
+      story.getByRole("img", { name: /tied by hand/ }),
     ).toBeAttached();
-    await expect
-      .poll(() =>
-        image.evaluate(
-          (img: HTMLImageElement) => img.complete && img.naturalWidth,
-        ),
-      )
-      .toBeGreaterThan(0);
-    // Its arch frame reserves the 4:5 box before the image arrives.
-    const box = await image.boundingBox();
-    expect(box && box.width / box.height).toBeCloseTo(0.8, 1);
+    await expect(page.locator("main img")).toHaveCount(0);
+  });
+
+  test("Contact has its own illustration", async ({ page }) => {
+    await page.goto("/contact");
+    await expect(
+      page.getByRole("main").getByRole("img", { name: /envelope/ }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /^Email us/ }),
+    ).toHaveAttribute("href", "mailto:ruhi.withsoul@gmail.com");
   });
 
   test("product cards each link once to /products/<slug>", async ({
@@ -99,6 +110,30 @@ test.describe("home page", () => {
     await expect(page).toHaveURL(/\/products\/the-ruhi-box$/);
   });
 
+  test("collection tiles bloom in view, and are simply open under reduced motion", async ({
+    page,
+  }) => {
+    const scale = () =>
+      page
+        .locator("[data-section='collectionGrid'] .petal")
+        .first()
+        .evaluate((petal) => {
+          const { a, b } = new DOMMatrix(getComputedStyle(petal).transform);
+          return Math.hypot(a, b);
+        });
+    await page.goto("/");
+    expect(await scale()).toBe(0);
+    await page
+      .locator("[data-section='collectionGrid'] [data-bloom]")
+      .first()
+      .scrollIntoViewIfNeeded();
+    await expect.poll(scale).toBeCloseTo(1, 2);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    expect(await scale()).toBeCloseTo(1, 2);
+  });
+
   test("collection tiles link to their collections", async ({ page }) => {
     await page.goto("/");
     const links = page
@@ -129,16 +164,22 @@ test.describe("home page", () => {
 
   test("describes Ruhi to search engines", async ({ page }) => {
     await page.goto("/");
-    const json = await page
+    const scripts = await page
       .locator("script[type='application/ld+json']")
-      .textContent();
-    expect(JSON.parse(json ?? "{}")).toMatchObject({
-      "@type": "Organization",
-      name: "Ruhi",
-      logo: expect.stringMatching(
-        /^https?:\/\/.+\/brand\/logos\/ruhi-full-maroon\.svg$/,
-      ),
-    });
+      .allTextContents();
+    const data = scripts.map((json) => JSON.parse(json) as unknown);
+    expect(data).toContainEqual(
+      expect.objectContaining({ "@type": "WebSite", name: "Ruhi" }),
+    );
+    expect(data).toContainEqual(
+      expect.objectContaining({
+        "@type": "Organization",
+        name: "Ruhi",
+        logo: expect.stringMatching(
+          /^https?:\/\/.+\/brand\/logos\/ruhi-full-maroon\.svg$/,
+        ),
+      }),
+    );
   });
 
   test("has no console errors, top to bottom", async ({ page }) => {

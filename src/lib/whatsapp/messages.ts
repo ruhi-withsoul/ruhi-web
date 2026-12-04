@@ -11,7 +11,7 @@ import { routes } from "@/lib/routes";
  */
 
 /** What a message needs to know about a product. */
-export type MessageProduct = Pick<
+type MessageProduct = Pick<
   Product,
   "name" | "slug" | "price" | "priceOnRequest"
 >;
@@ -22,7 +22,7 @@ export type OrderLine = {
   quantity: number;
 };
 
-export type OrderMessageOptions = {
+type OrderMessageOptions = {
   /** Add each line's total, e.g. "— ₹700". Never for price on request. */
   includePrices?: boolean;
 };
@@ -104,7 +104,7 @@ export function buildOrderMessage(
 // Bag orders (checkout)
 
 /** One bag line, already priced by the server. */
-export type BagMessageLine = {
+type BagMessageLine = {
   name: string;
   variantLabel: string | null;
   quantity: number;
@@ -119,7 +119,7 @@ export type BagOrderMessage = {
   subtotal: number;
   hasPriceOnRequest: boolean;
   customerName: string;
-  /** "Kochi", "Thrissur" or the town they typed. */
+  /** The town they typed, e.g. "Kottayam". */
   place: string;
   pincode: string;
   /** YYYY-MM-DD. */

@@ -75,7 +75,7 @@ let delivery: ContentfulClient | undefined;
 let preview: ContentfulClient | undefined;
 
 /** Published content. */
-export function deliveryClient(): ContentfulClient {
+function deliveryClient(): ContentfulClient {
   delivery ??= createContentfulClient({
     spaceId: env.CONTENTFUL_SPACE_ID,
     environment: env.CONTENTFUL_ENVIRONMENT,

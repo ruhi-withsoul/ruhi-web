@@ -12,8 +12,9 @@ type RevealProps = {
 };
 
 /**
- * Subtle fade-and-rise when scrolled into view, once. The only animation
- * primitive: use it rather than calling `motion` directly.
+ * Subtle fade-and-rise when scrolled into view, once. The general
+ * animation primitive: use it rather than calling `motion` directly. (Bloom
+ * is the other, for botanical drawings.)
  *
  * Reduced motion is handled in CSS (`[data-reveal]` in globals.css) rather
  * than with useReducedMotion, so server and client HTML match and content is

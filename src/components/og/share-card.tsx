@@ -1,5 +1,5 @@
 import { archPath } from "@/components/brand/arch-path";
-import { brandColors } from "@/config/brand-assets";
+import { brandColors, logoAssets } from "@/config/brand-assets";
 
 /** Open Graph / Twitter large card size. */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
@@ -11,15 +11,14 @@ const PAD = 56;
 /** The photo arch: 4:5, filling the frame's height less padding. */
 const ARCH_H = H - 2 * (FRAME + 36);
 const ARCH_W = Math.round((ARCH_H * 4) / 5);
-/** The wordmark's viewBox ratio (logoAssets.word: 674.5 × 398.5). */
-const WORDMARK_RATIO = 674.5 / 398.5;
+const WORDMARK_RATIO = logoAssets.word.width / logoAssets.word.height;
 
-export type ShareCardProps = {
+type ShareCardProps = {
   /** Product, category or collection name; Playfair. */
   title: string;
   /** Price, "Price on request" or a short line; Cormorant. */
   line: string | null;
-  /** A data: URI of the photo (JPEG/PNG), or null for a text-only card. */
+  /** A data: URI of the photo or illustration, or null for a text-only card. */
   photo: string | null;
   /** A data: URI of the maroon wordmark SVG. */
   wordmark: string;

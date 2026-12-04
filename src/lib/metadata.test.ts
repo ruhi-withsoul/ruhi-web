@@ -8,6 +8,8 @@ import {
   productJsonLd,
   resolveSeo,
   seoMetadata,
+  websiteJsonLd,
+  withBrandShareImage,
 } from "./metadata";
 
 const image = { url: "https://x/og.png", width: 1200, height: 630, alt: "" };
@@ -65,6 +67,7 @@ describe("organizationJsonLd", () => {
       organizationJsonLd({
         siteUrl: "https://ruhi.example/",
         instagramUrl: "https://instagram.com/ruhi",
+        email: "hello@ruhi.example",
       }),
     ).toEqual({
       "@context": "https://schema.org",
@@ -73,6 +76,8 @@ describe("organizationJsonLd", () => {
       url: "https://ruhi.example/",
       logo: "https://ruhi.example/brand/logos/ruhi-full-maroon.svg",
       slogan: "Crafted with Soul",
+      description: expect.any(String),
+      email: "hello@ruhi.example",
       sameAs: ["https://instagram.com/ruhi"],
     });
   });
@@ -82,8 +87,41 @@ describe("organizationJsonLd", () => {
       organizationJsonLd({
         siteUrl: "https://ruhi.example",
         instagramUrl: null,
+        email: "hello@ruhi.example",
       }),
     ).not.toHaveProperty("sameAs");
+  });
+});
+
+describe("websiteJsonLd", () => {
+  it("names the site Ruhi at its root URL", () => {
+    expect(websiteJsonLd("https://ruhi.example")).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Ruhi",
+      url: "https://ruhi.example/",
+    });
+  });
+});
+
+describe("withBrandShareImage", () => {
+  it("points Open Graph and Twitter at the brand card, keeping the rest", () => {
+    const metadata = withBrandShareImage({
+      title: "Our Story",
+      openGraph: { title: "Our Story", images: [image] },
+    });
+    const card = expect.objectContaining({
+      url: "/opengraph-image",
+      width: 1200,
+      height: 630,
+    });
+    expect(metadata.title).toBe("Our Story");
+    expect(metadata.openGraph).toMatchObject({ title: "Our Story" });
+    expect(metadata.openGraph?.images).toEqual([card]);
+    expect(metadata.twitter).toEqual({
+      card: "summary_large_image",
+      images: [card],
+    });
   });
 });
 
@@ -244,5 +282,25 @@ describe("entityMetadata", () => {
       fallback,
     );
     expect(meta.description).toBe("Site description");
+  });
+
+  it("points Open Graph and Twitter at the share card when given", () => {
+    const meta = entityMetadata(
+      {
+        name: "Gifting",
+        description: null,
+        image,
+        seo: null,
+        path: "/shop/gifting",
+        shareImage: "/share-image/category/gifting",
+      },
+      fallback,
+    );
+    const card = expect.objectContaining({
+      url: "/share-image/category/gifting",
+      alt: "Gifting at Ruhi",
+    });
+    expect(meta.openGraph?.images).toEqual([card]);
+    expect(meta.twitter).toEqual(expect.objectContaining({ images: [card] }));
   });
 });

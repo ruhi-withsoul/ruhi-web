@@ -10,7 +10,7 @@ import { BagDrawer } from "./bag-drawer";
 import { drawerStore, useDrawer } from "./drawer-store";
 
 /** "Bag, 2 items". Before the stored bag is read, just "Bag". */
-export function bagLabel(count: number | null): string {
+function bagLabel(count: number | null): string {
   if (count === null) return "Bag";
   return `Bag, ${count} ${count === 1 ? "item" : "items"}`;
 }

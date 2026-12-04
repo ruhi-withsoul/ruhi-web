@@ -8,7 +8,7 @@ import { SkipLink } from "@/components/layout/skip-link";
 import { brandColors } from "@/config/brand-assets";
 import { env } from "@/config/env";
 import { siteConfig } from "@/config/site";
-import { resolveSeo, seoMetadata } from "@/lib/metadata";
+import { resolveSeo, seoMetadata, withBrandShareImage } from "@/lib/metadata";
 import { getSite } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -17,11 +17,12 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const { defaultSeo } = await getSite();
   const seo = resolveSeo(null, defaultSeo);
-  return {
+  // The brand card by default; pages with a card of their own replace it.
+  return withBrandShareImage({
     metadataBase: new URL(siteConfig.url),
     ...seoMetadata(seo),
     title: { default: seo.title, template: `%s · ${siteConfig.name}` },
-  };
+  });
 }
 
 export const viewport: Viewport = {

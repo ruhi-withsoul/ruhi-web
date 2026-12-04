@@ -4,6 +4,7 @@ import type { FoodDetails as FoodDetailsData } from "@/lib/cms";
 import { fssaiLabel } from "@/lib/format";
 import { cn } from "@/lib/utils/cn";
 import { VegMark } from "./veg-mark";
+import { headingClassName } from "@/components/ui/heading";
 
 type FoodDetailsProps = {
   food: FoodDetailsData;
@@ -37,7 +38,12 @@ export function FoodDetails({
       className={cn("group border-y border-(--rule)", className)}
       data-testid="food-details"
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-h4 font-bold text-(--heading) [&::-webkit-details-marker]:hidden">
+      <summary
+        className={headingClassName(
+          "h4",
+          "flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden",
+        )}
+      >
         Food details
         <ChevronDown
           aria-hidden="true"

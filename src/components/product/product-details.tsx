@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { FoodDetails } from "./food-details";
 
 /** Shown when a product can carry names or a message. */
-export const CUSTOMISABLE_NOTE =
+const CUSTOMISABLE_NOTE =
   "Names or a short message can be added. Tell us when you order.";
 
 type ProductDetailsProps = {
@@ -22,7 +22,7 @@ type ProductDetailsProps = {
     | "food"
     | "countryOfOrigin"
   >;
-  /** From Site settings, e.g. "We deliver across Kochi and Thrissur." */
+  /** From Site settings, e.g. "We deliver across Kerala." */
   deliveryNote: string;
   /** From Site settings; shown with food details once filled in. */
   fssaiNumber: string | null;

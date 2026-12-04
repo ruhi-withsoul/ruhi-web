@@ -1,4 +1,8 @@
-import { getAllCollectionSlugs, getCollectionBySlug } from "@/lib/cms";
+import {
+  getAllCollectionSlugs,
+  getCollectionBySlug,
+  getCollections,
+} from "@/lib/cms";
 import {
   SHARE_IMAGE_SIZE,
   SHARE_IMAGE_TYPE,
@@ -7,7 +11,7 @@ import {
   siteShareImage,
 } from "@/lib/share-image";
 
-export const alt = "A Ruhi collection: a photo and its name";
+export const alt = "A Ruhi collection: its flowers and its name";
 export const size = SHARE_IMAGE_SIZE;
 export const contentType = SHARE_IMAGE_TYPE;
 
@@ -21,8 +25,20 @@ export default async function Image({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const collection = await getCollectionBySlug((await params).slug);
+  const { slug } = await params;
+  const [collection, collections] = await Promise.all([
+    getCollectionBySlug(slug),
+    getCollections(),
+  ]);
   return renderShareImage(
-    collection ? collectionShareImage(collection) : await siteShareImage(),
+    collection
+      ? collectionShareImage(
+          collection,
+          Math.max(
+            0,
+            collections.findIndex((c) => c.slug === slug),
+          ),
+        )
+      : await siteShareImage(),
   );
 }

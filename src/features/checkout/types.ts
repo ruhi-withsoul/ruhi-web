@@ -89,7 +89,7 @@ export type OrderDraft = {
   earliestDate: string;
 };
 
-export type CheckoutResult =
+type CheckoutResult =
   { type: "redirect"; url: string } | { type: "error"; message: string };
 
 export interface CheckoutProvider {
