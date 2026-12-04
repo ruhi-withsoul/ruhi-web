@@ -20,12 +20,19 @@ type FieldProps = {
   children: ReactNode;
 };
 
-/** Ids a control should list in aria-describedby. */
+/**
+ * Ids a control should list in aria-describedby: its hint and error (as
+ * `Field` renders them), then any others it has, e.g. a counter.
+ */
 export function describedBy(
   id: string,
-  { hint, error }: { hint?: unknown; error?: string },
+  {
+    hint,
+    error,
+    also = [],
+  }: { hint?: unknown; error?: string; also?: (string | false)[] },
 ): string | undefined {
-  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null];
+  const ids = [hint && `${id}-hint`, error && `${id}-error`, ...also];
   return ids.filter(Boolean).join(" ") || undefined;
 }
 
