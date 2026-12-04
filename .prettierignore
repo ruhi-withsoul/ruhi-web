@@ -6,3 +6,6 @@ node_modules
 pnpm-lock.yaml
 next-env.d.ts
 public
+# Written by release-please
+CHANGELOG.md
+.release-please-manifest.json

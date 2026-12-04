@@ -1,0 +1,57 @@
+# Weekly dependency updates, grouped so a normal week is one or two PRs.
+# Commit prefixes are Conventional Commits, so commitlint and release-please accept them.
+version: 2
+updates:
+  - package-ecosystem: npm # covers pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Kolkata
+    # Skip releases younger than a week: most bad or hijacked versions are pulled by then.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    groups:
+      # Upgraded together or they break each other.
+      next:
+        patterns:
+          [
+            "next",
+            "eslint-config-next",
+            "react",
+            "react-dom",
+            "@types/react",
+            "@types/react-dom",
+          ]
+      tailwind:
+        patterns:
+          ["tailwindcss", "@tailwindcss/*", "prettier-plugin-tailwindcss"]
+      contentful:
+        patterns: ["contentful-*"]
+      # Everything else: minor and patch in one PR; majors get their own PR.
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Kolkata
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]

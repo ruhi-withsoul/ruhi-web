@@ -144,6 +144,14 @@ Never commit `.env.local`. Production secrets are set in Vercel project settings
 - CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs format check, lint,
   typecheck, tests, a build, the Playwright smoke tests and Lighthouse on the home page
   (mobile; warnings only) on every PR and on pushes to `main`.
+- Commit messages are checked by commitlint: locally by a husky `commit-msg` hook
+  (installed by `pnpm install`), and in CI for every commit and the title of each PR.
+- Releases are automatic. On each push to `main`, release-please keeps a
+  `chore(main): release x.y.z` PR open with the next version, `package.json` and
+  `CHANGELOG.md`. Merging it tags `vX.Y.Z` and publishes a GitHub Release.
+  `feat` → minor, `fix` → patch, `!` / `BREAKING CHANGE` → minor while below 1.0.
+- Dependabot opens grouped update PRs every Monday for npm packages and GitHub Actions,
+  skipping versions less than a week old.
 
 ### End-to-end tests
 
