@@ -11,6 +11,8 @@ type PageMessageProps = {
   children: ReactNode;
   /** Buttons under the text, e.g. back to the shop and WhatsApp. */
   actions?: ReactNode;
+  /** A round picture above; a flowering plant by default. */
+  illustration?: ReactNode;
 };
 
 /** A short centred message: placeholders, not found, errors. */
@@ -19,6 +21,7 @@ export function PageMessage({
   heading,
   children,
   actions,
+  illustration = <RoundBotanical index={2} />,
 }: PageMessageProps) {
   return (
     <Section tone="cream" className="py-20 sm:py-28">
@@ -26,7 +29,7 @@ export function PageMessage({
         width="narrow"
         className="flex flex-col items-center gap-5 text-center"
       >
-        <RoundBotanical index={2} />
+        {illustration}
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <Heading as="h1">{heading}</Heading>
         <div className="max-w-prose space-y-3">{children}</div>

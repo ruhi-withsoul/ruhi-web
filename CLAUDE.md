@@ -82,7 +82,8 @@ openings (`<FirstScreen>`) are an
 arch, story pictures are round. Collection tiles are maroon/plum panels with a `<Botanical>` plant,
 chosen by position so new collections need no code. Shop, category and collection pages open with the
 same band and plant (`<ListingHeader>`); a collection's matches its tile. WhatsApp bands on dark tones
-grow plants from their floor. Short messages get a round picture (`<EmptyPouch>`, `<RoundBotanical>`).
+grow plants from their floor. Short messages get a round picture (`<RoundScene>`): `<EmptyPouch>` when
+empty, `<OpenDoorway>` for not found, `<SpilledPouch>` for errors, else `<RoundBotanical>`.
 Share images use `assets/illustrations/`, saved from the styleguide by `scripts/generate-share-art.mjs`:
 run it after changing the pouch or a plant. Flowers open once in view and a little on hover
 (`<Bloom>`).
@@ -106,6 +107,9 @@ Navigation and headlines must not say "gift shop" or read as gifts-only
 - Accessibility: WCAG 2.2 AA, semantic HTML, visible focus ring, alt text from CMS.
   Focus ring is 2px maroon on cream/blush and 2px gold on maroon/plum (the tone's `--focus`).
 - Performance budget: LCP < 2.5s on 4G mobile, CLS < 0.1. Use `next/image` everywhere.
+- Loading: no route `loading.tsx`. Pages are static (`'use cache'`), and a route loader makes every
+  page paint its fallback first, then swap. Waits inside the browser get `<Skeleton>` (known shape,
+  e.g. the bag) or `<LotusLoader>` (unknown), wrapped in `<LoadingStatus>` for screen readers.
 
 ---
 

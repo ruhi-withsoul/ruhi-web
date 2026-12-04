@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OpenDoorway } from "@/components/brand/open-doorway";
 import { PageMessage } from "@/components/layout/page-message";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
@@ -10,6 +11,7 @@ export default async function NotFound() {
   const site = await getSite();
   return (
     <PageMessage
+      illustration={<OpenDoorway />}
       eyebrow="Page not found"
       heading="We couldn’t find that page"
       actions={
