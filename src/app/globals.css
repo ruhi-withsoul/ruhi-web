@@ -253,6 +253,38 @@
   }
 }
 
+/*
+ * Loading. The loader fades in only after a short wait, so a fast load never
+ * flashes it; its lotus then folds and opens slowly until the page arrives
+ * (the one looping motion on the site, and only while waiting).
+ */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lotus-breathe {
+  from {
+    transform: rotate(0deg) scale(0.55);
+  }
+  to {
+    transform: rotate(var(--turn, 0deg)) scale(1);
+  }
+}
+
+@layer components {
+  .loader-appear {
+    animation: appear var(--duration-slow) var(--ease-brand) 300ms both;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lotus-breathe .petal {
+      animation: lotus-breathe 1.4s ease-in-out infinite alternate;
+    }
+  }
+}
+
 /* Honour reduced motion globally. Reveal also opts out via [data-reveal]. */
 @media (prefers-reduced-motion: reduce) {
   *,

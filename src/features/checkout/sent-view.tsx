@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
+import { LotusLoader } from "@/components/brand/lotus-loader";
 import { buttonClassName } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
@@ -43,7 +44,9 @@ export function SentView() {
     window.location.assign(order.url);
   }, [order]);
 
-  if (order === undefined) return null;
+  // Read from this tab's session just after hydration; the loader only
+  // appears if that takes a noticeable moment.
+  if (order === undefined) return <LotusLoader className="py-12" />;
 
   if (order === null) {
     return (

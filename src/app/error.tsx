@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SpilledPouch } from "@/components/brand/spilled-pouch";
 import { PageMessage } from "@/components/layout/page-message";
 import { Button } from "@/components/ui/button";
 import { env } from "@/config/env";
@@ -24,6 +25,7 @@ export default function ErrorPage({
 
   return (
     <PageMessage
+      illustration={<SpilledPouch />}
       eyebrow="Something went wrong"
       heading="Sorry, this page didn’t load"
       actions={

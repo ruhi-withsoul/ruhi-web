@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { LoadingStatus } from "@/components/layout/loading-status";
 import { Button, buttonClassName } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/lib/routes";
 import { bagStore } from "./bag";
 import { BagLineItem } from "./bag-line-item";
@@ -31,12 +33,23 @@ export function EmptyBag({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/** A quiet line while the bag is priced. */
+/** While the bag is priced: two lines in the shape of BagLineItem. */
 export function BagLoading() {
   return (
-    <p role="status" className="py-12 text-center">
-      Getting your bag ready…
-    </p>
+    <LoadingStatus label="Getting your bag ready…">
+      <ul className="divide-y divide-(--rule)">
+        {[0, 1].map((i) => (
+          <li key={i} className="flex gap-4 py-5">
+            <Skeleton block className="aspect-4/5 w-20 shrink-0" />
+            <div className="flex-1 space-y-3 pt-1">
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="w-1/3" />
+              <Skeleton className="mt-5 h-11 w-32" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </LoadingStatus>
   );
 }
 

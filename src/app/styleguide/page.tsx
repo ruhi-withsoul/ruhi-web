@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { ArchFrame } from "@/components/brand/arch-frame";
 import { ArchPattern } from "@/components/brand/arch-pattern";
 import { Botanical } from "@/components/brand/botanical/botanical";
+import { EmptyPouch } from "@/components/brand/empty-pouch";
+import { LotusLoader } from "@/components/brand/lotus-loader";
+import { OpenDoorway } from "@/components/brand/open-doorway";
+import { SpilledPouch } from "@/components/brand/spilled-pouch";
 import { GoldRule } from "@/components/brand/gold-rule";
 import { Logo } from "@/components/brand/logo";
 import { Lotus } from "@/components/brand/lotus";
@@ -25,6 +29,7 @@ import {
   type LogoVariant,
 } from "@/config/brand-assets";
 import { env } from "@/config/env";
+import { BagLoading } from "@/features/cart/bag-contents";
 import { GuideSection } from "./_components/guide-section";
 
 export const metadata: Metadata = {
@@ -287,6 +292,48 @@ export default function StyleguidePage() {
               </div>
             </div>
           ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection
+        id="messages"
+        eyebrow="Brand"
+        title="Message pictures"
+        tone="blush"
+      >
+        <p className="max-w-prose">
+          Round pictures for short messages: an empty bag or listing, a page
+          that isn’t there, something gone wrong.
+        </p>
+        <div className="grid grid-cols-2 justify-items-center gap-8 md:grid-cols-3">
+          {[
+            ["Empty", <EmptyPouch key="empty" />],
+            ["Not found", <OpenDoorway key="doorway" />],
+            ["Error", <SpilledPouch key="spilled" />],
+          ].map(([label, picture]) => (
+            <figure
+              key={String(label)}
+              className="flex flex-col items-center gap-3"
+            >
+              {picture}
+              <figcaption className="text-small">{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </GuideSection>
+
+      <GuideSection id="loading" eyebrow="Motion" title="Loading">
+        <p className="max-w-prose">
+          Pages arrive whole, so they never need a loader. Waits inside the
+          browser do: a skeleton where the shape is known (the bag), the lotus
+          where it isn’t (the thank-you page). Both are still under reduced
+          motion.
+        </p>
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <LotusLoader />
+          <div className="max-w-md">
+            <BagLoading />
+          </div>
         </div>
       </GuideSection>
 
