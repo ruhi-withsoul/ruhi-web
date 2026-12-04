@@ -7,29 +7,30 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { getCategoryTree } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { resolveSeo, seoMetadata } from "@/lib/metadata";
+import { listingPages } from "@/lib/listing-pages";
+import { entityMetadata, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 
-const HEADING = "Everything we make";
-const DESCRIPTION =
-  "Thoughtful things, made with care, for the people you love.";
+const page = listingPages.shop;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { defaultSeo } = await getSite();
-  return seoMetadata(
-    resolveSeo(
-      {
-        title: "Shop",
-        description: DESCRIPTION,
-        ogImage: null,
-        noindex: false,
-      },
-      defaultSeo,
-    ),
-    // ?sort= views are the same page: one canonical.
-    routes.shop,
+  const metadata = entityMetadata(
+    {
+      name: page.title,
+      description: page.description,
+      image: null,
+      seo: null,
+      // ?sort= views are the same page: one canonical.
+      path: routes.shop,
+    },
+    defaultSeo,
   );
+  return withShareImage(metadata, {
+    url: routes.shopShareImage,
+    alt: `Ruhi: ${page.heading}`,
+  });
 }
 
 /**
@@ -42,10 +43,10 @@ export default async function ShopPage() {
     <>
       <ListingHeader
         before={<Breadcrumbs crumbs={shopCrumbs([])} />}
-        eyebrow="Shop"
-        heading={HEADING}
-        description={DESCRIPTION}
-        index={0}
+        eyebrow={page.title}
+        heading={page.heading}
+        description={page.description}
+        index={page.index}
       />
       <Section tone="cream" className="pb-20 sm:pb-28">
         <Container>

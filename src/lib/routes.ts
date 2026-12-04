@@ -26,6 +26,8 @@ export const routes = {
   collection: (slug: string) => `/collections/${slug}`,
   /** Share images (opengraph-image routes), set explicitly in metadata. */
   homeShareImage: "/opengraph-image",
+  shopShareImage: "/shop/opengraph-image",
+  collectionsShareImage: "/collections/opengraph-image",
   productShareImage: (slug: string) => `/products/${slug}/opengraph-image`,
   collectionShareImage: (slug: string) =>
     `/collections/${slug}/opengraph-image`,

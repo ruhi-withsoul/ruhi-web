@@ -164,16 +164,22 @@ test.describe("home page", () => {
 
   test("describes Ruhi to search engines", async ({ page }) => {
     await page.goto("/");
-    const json = await page
+    const scripts = await page
       .locator("script[type='application/ld+json']")
-      .textContent();
-    expect(JSON.parse(json ?? "{}")).toMatchObject({
-      "@type": "Organization",
-      name: "Ruhi",
-      logo: expect.stringMatching(
-        /^https?:\/\/.+\/brand\/logos\/ruhi-full-maroon\.svg$/,
-      ),
-    });
+      .allTextContents();
+    const data = scripts.map((json) => JSON.parse(json) as unknown);
+    expect(data).toContainEqual(
+      expect.objectContaining({ "@type": "WebSite", name: "Ruhi" }),
+    );
+    expect(data).toContainEqual(
+      expect.objectContaining({
+        "@type": "Organization",
+        name: "Ruhi",
+        logo: expect.stringMatching(
+          /^https?:\/\/.+\/brand\/logos\/ruhi-full-maroon\.svg$/,
+        ),
+      }),
+    );
   });
 
   test("has no console errors, top to bottom", async ({ page }) => {

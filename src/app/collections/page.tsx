@@ -6,26 +6,29 @@ import { ListingHeader } from "@/components/shop/listing-header";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { getCollections } from "@/lib/cms";
-import { resolveSeo, seoMetadata } from "@/lib/metadata";
+import { listingPages } from "@/lib/listing-pages";
+import { entityMetadata, withShareImage } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 
-const DESCRIPTION = "Gathered with care, for the moments that matter.";
+const page = listingPages.collections;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { defaultSeo } = await getSite();
-  return seoMetadata(
-    resolveSeo(
-      {
-        title: "Collections",
-        description: DESCRIPTION,
-        ogImage: null,
-        noindex: false,
-      },
-      defaultSeo,
-    ),
-    routes.collections,
+  const metadata = entityMetadata(
+    {
+      name: page.title,
+      description: page.description,
+      image: null,
+      seo: null,
+      path: routes.collections,
+    },
+    defaultSeo,
   );
+  return withShareImage(metadata, {
+    url: routes.collectionsShareImage,
+    alt: `Ruhi: ${page.heading}`,
+  });
 }
 
 /** Every collection, as tiles. */
@@ -42,11 +45,10 @@ export default async function CollectionsPage() {
             ]}
           />
         }
-        eyebrow="Collections"
-        heading="For the moments that matter"
-        description={DESCRIPTION}
-        // The jasmine: the first two plants are on the tiles below.
-        index={2}
+        eyebrow={page.title}
+        heading={page.heading}
+        description={page.description}
+        index={page.index}
       />
       <Section tone="cream" className="pt-12 pb-20 sm:pt-16 sm:pb-28">
         <Container>

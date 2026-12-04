@@ -13,7 +13,8 @@ import {
   organizationJsonLd,
   resolveSeo,
   seoMetadata,
-  withShareImage,
+  websiteJsonLd,
+  withBrandShareImage,
 } from "@/lib/metadata";
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
@@ -29,21 +30,25 @@ export async function generateMetadata(): Promise<Metadata> {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const seo = resolveSeo(page?.seo ?? null, site.defaultSeo);
   // Home is the brand itself: no "· Ruhi" suffix.
-  return withShareImage(
-    { ...seoMetadata(seo, routes.home), title: { absolute: seo.title } },
-    { url: routes.homeShareImage, alt: "Ruhi — Crafted with Soul" },
-  );
+  return withBrandShareImage({
+    ...seoMetadata(seo, routes.home),
+    title: { absolute: seo.title },
+  });
 }
 
 export default async function HomePage() {
   const [page, site] = await Promise.all([getPage(HOME_SLUG), getSite()]);
   const jsonLd = (
-    <JsonLd
-      data={organizationJsonLd({
-        siteUrl: siteConfig.url,
-        instagramUrl: site.instagramUrl,
-      })}
-    />
+    <>
+      <JsonLd data={websiteJsonLd(siteConfig.url)} />
+      <JsonLd
+        data={organizationJsonLd({
+          siteUrl: siteConfig.url,
+          instagramUrl: site.instagramUrl,
+          email: site.contactEmail,
+        })}
+      />
+    </>
   );
 
   // No published home page yet (e.g. a fresh space): a calm placeholder.

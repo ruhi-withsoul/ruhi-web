@@ -15,6 +15,10 @@ const ROUTES: [page: string, image: string][] = [
   ],
   ["/shop/gifting/gift-boxes", "/share-image/category/gifting/gift-boxes"],
   ["/collections/thank-you", "/collections/thank-you/opengraph-image"],
+  ["/shop", "/shop/opengraph-image"],
+  ["/collections", "/collections/opengraph-image"],
+  // A CMS page without a share image of its own: the brand card.
+  ["/our-story", "/opengraph-image"],
 ];
 
 const meta = (html: string, key: string) =>
