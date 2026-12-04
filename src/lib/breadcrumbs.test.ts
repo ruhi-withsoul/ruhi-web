@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shopCrumbs } from "./breadcrumbs";
+import { collectionCrumbs, shopCrumbs } from "./breadcrumbs";
 
 const trail = [
   { name: "Gifting", slug: "gifting", path: ["gifting"] },
@@ -30,5 +30,17 @@ describe("shopCrumbs", () => {
       href: "/products/wedding-favour-box",
     });
     expect(crumbs).toHaveLength(5);
+  });
+});
+
+describe("collectionCrumbs", () => {
+  it("is Home › Collections › the collection", () => {
+    expect(collectionCrumbs({ title: "Thank-you", slug: "thank-you" })).toEqual(
+      [
+        { name: "Home", href: "/" },
+        { name: "Collections", href: "/collections" },
+        { name: "Thank-you", href: "/collections/thank-you" },
+      ],
+    );
   });
 });

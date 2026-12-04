@@ -283,4 +283,24 @@ describe("entityMetadata", () => {
     );
     expect(meta.description).toBe("Site description");
   });
+
+  it("points Open Graph and Twitter at the share card when given", () => {
+    const meta = entityMetadata(
+      {
+        name: "Gifting",
+        description: null,
+        image,
+        seo: null,
+        path: "/shop/gifting",
+        shareImage: "/share-image/category/gifting",
+      },
+      fallback,
+    );
+    const card = expect.objectContaining({
+      url: "/share-image/category/gifting",
+      alt: "Gifting at Ruhi",
+    });
+    expect(meta.openGraph?.images).toEqual([card]);
+    expect(meta.twitter).toEqual(expect.objectContaining({ images: [card] }));
+  });
 });

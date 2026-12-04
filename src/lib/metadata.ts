@@ -192,6 +192,8 @@ type EntityMetadataInput = {
   seo: Seo | null;
   /** Canonical path. */
   path: string;
+  /** Its generated share card, e.g. `routes.productShareImage(slug)`. */
+  shareImage?: string;
 };
 
 /**
@@ -201,7 +203,7 @@ type EntityMetadataInput = {
  * name goes through the layout's "%s · Ruhi" template.
  */
 export function entityMetadata(
-  { name, description, image, seo, path }: EntityMetadataInput,
+  { name, description, image, seo, path, shareImage }: EntityMetadataInput,
   fallback: Seo | null,
 ): Metadata {
   const resolved = resolveSeo(
@@ -213,9 +215,15 @@ export function entityMetadata(
     },
     fallback,
   );
-  const metadata = seoMetadata(resolved, path);
-  return seo?.title
-    ? { ...metadata, title: { absolute: seo.title } }
+  const base = seoMetadata(resolved, path);
+  const metadata = seo?.title
+    ? { ...base, title: { absolute: seo.title } }
+    : base;
+  return shareImage
+    ? withShareImage(metadata, {
+        url: shareImage,
+        alt: `${name} at ${siteConfig.name}`,
+      })
     : metadata;
 }
 
