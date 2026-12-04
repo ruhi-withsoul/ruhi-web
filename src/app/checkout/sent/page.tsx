@@ -13,7 +13,7 @@ export default function CheckoutSentPage() {
   return (
     // At least a screen tall: the order is read in the browser after load,
     // and this keeps the footer below the fold meanwhile (no layout shift).
-    <Section tone="cream" className="min-h-svh py-20 sm:py-28">
+    <Section tone="cream" space="page" className="min-h-svh">
       <Container width="narrow">
         <SentView />
       </Container>

@@ -50,7 +50,7 @@ export default async function CollectionsPage() {
         description={page.description}
         index={page.index}
       />
-      <Section tone="cream" className="pt-12 pb-20 sm:pt-16 sm:pb-28">
+      <Section tone="cream" space="after-header">
         <Container>
           {collections.length > 0 ? (
             <CollectionGrid collections={collections} headingLevel="h2" />

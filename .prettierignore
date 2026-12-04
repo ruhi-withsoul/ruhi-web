@@ -6,5 +6,3 @@ node_modules
 pnpm-lock.yaml
 next-env.d.ts
 public
-# Brand guide is copied verbatim from the website kit; keep it byte-identical.
-CLAUDE.md

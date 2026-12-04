@@ -12,7 +12,7 @@ import { doc, h2, ol, p, ul, type RichTextDocument } from "./rich-text.ts";
 export const FILL_MARKER = "[to fill:";
 export const fill = (what: string) => `${FILL_MARKER} ${what}]`;
 
-export type PolicySeed = {
+type PolicySeed = {
   slug: string;
   /** The page title, footer link label and the section's heading. */
   title: string;

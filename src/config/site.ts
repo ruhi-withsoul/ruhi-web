@@ -1,6 +1,6 @@
 import { env } from "./env";
 
-/** Static site-wide config. Brand copy follows the voice rules in CLAUDE.md. */
+/** Static site-wide config. Brand copy follows the voice rules in docs/agents/brand.md. */
 export const siteConfig = {
   name: "Ruhi",
   tagline: "Crafted with Soul",

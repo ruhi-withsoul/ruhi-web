@@ -17,7 +17,7 @@ export const fixtureImagePath = (assetId: string) =>
  * before the owner has published them.
  */
 
-export type CdaEntry = {
+type CdaEntry = {
   sys: {
     id: string;
     type: "Entry";
@@ -28,7 +28,7 @@ export type CdaEntry = {
   fields: Record<string, unknown>;
 };
 
-export type CdaAsset = {
+type CdaAsset = {
   sys: { id: string; type: "Asset" };
   fields: Record<string, unknown>;
 };

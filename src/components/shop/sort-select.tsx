@@ -2,7 +2,7 @@ import { Select } from "@/components/ui/select";
 import type { ProductSort } from "@/lib/cms";
 
 /** Every sort, in menu order. Typed by ProductSort, so none can be missed. */
-export const SORT_LABELS: Record<ProductSort, string> = {
+const SORT_LABELS: Record<ProductSort, string> = {
   featured: "Featured",
   newest: "Newest",
   "price-asc": "Price: low to high",

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import { Price } from "./price";
 import { productGridImageSizes } from "./product-grid";
 import { SOLD_OUT_IMAGE, SoldOutOverlay } from "./sold-out-overlay";
+import { headingClassName } from "@/components/ui/heading";
 
 type ProductCardProps = {
   product: Product;
@@ -55,7 +56,7 @@ export function ProductCard({
         />
         {soldOut && <SoldOutOverlay />}
       </div>
-      <Title className="mt-4 font-display text-h4 font-bold text-(--heading)">
+      <Title className={headingClassName("h4", "mt-4")}>
         <Link
           href={routes.product(product.slug)}
           className="after:absolute after:inset-0 after:rounded-brand focus-visible:outline-none"

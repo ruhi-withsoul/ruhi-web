@@ -18,14 +18,14 @@ import type {
  */
 
 /** Lines with these statuses can't go into an order. */
-export const BLOCKING_STATUSES: ReadonlySet<LineStatus> = new Set([
+const BLOCKING_STATUSES: ReadonlySet<LineStatus> = new Set([
   "removed",
   "soldOut",
   "belowMinimum",
 ]);
 
 /** Days we need for anything, even what's ready to send. */
-export const MIN_LEAD_DAYS = 1;
+const MIN_LEAD_DAYS = 1;
 
 function detailsFor(
   product: Product,

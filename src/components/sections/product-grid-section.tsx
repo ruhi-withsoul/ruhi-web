@@ -11,7 +11,7 @@ import { SectionIntro } from "./section-intro";
 import type { SectionProps } from "./types";
 
 /** Where "View all" goes: the full list the grid is a slice of. */
-export function viewAllHref(source: ProductGridSource): string {
+function viewAllHref(source: ProductGridSource): string {
   switch (source.kind) {
     case "featured":
       return routes.shop;

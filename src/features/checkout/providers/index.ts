@@ -2,7 +2,7 @@ import type { CheckoutProvider } from "../types";
 import { createWhatsAppProvider } from "./whatsapp";
 
 /** What a provider may need from the site. */
-export type ProviderConfig = {
+type ProviderConfig = {
   /** Digits with country code, from Site settings. */
   whatsappNumber: string;
 };

@@ -1,11 +1,11 @@
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { TrackClicks } from "@/components/analytics/track-clicks";
 import { Botanical } from "@/components/brand/botanical/botanical";
 import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
 import { Lotus } from "@/components/brand/lotus";
 import { Bloom } from "@/components/motion/bloom";
 import { Reveal } from "@/components/motion/reveal";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { isDarkTone } from "@/components/ui/section-tones";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 import { ARCH_SIZE, FirstScreen } from "./first-screen";
 import type { SectionProps } from "./types";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 /**
  * An invitation to message us. The number comes from Site settings; the
@@ -44,14 +45,11 @@ export function WhatsAppCalloutSection({
       )}
     >
       <TrackClicks event="whatsapp_callout_click">
-        <Button
+        <WhatsAppButton
           href={buildWhatsAppUrl(context.whatsappNumber, prefillMessage)}
-          target="_blank"
-          rel="noopener noreferrer"
         >
-          <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
           {buttonLabel}
-        </Button>
+        </WhatsAppButton>
       </TrackClicks>
       {/* The address itself, so it can be copied without a mail app. */}
       {email && (

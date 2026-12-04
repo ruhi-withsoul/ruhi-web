@@ -50,7 +50,7 @@ import { richTextDocumentSchema, toRichText } from "./rich-text";
 // ---------------------------------------------------------------------------
 // Context and helpers
 
-export type MapContext = {
+type MapContext = {
   resolve: Resolver;
   /** Every published, valid category by entry ID (paths already built). */
   categoryById: ReadonlyMap<string, Category>;
@@ -148,7 +148,7 @@ const assetFields = z.object({
 });
 
 /** Map an image asset. Null if missing, unpublished or not an image. */
-export function mapImage(asset: RawAsset | null): Image | null {
+function mapImage(asset: RawAsset | null): Image | null {
   if (!asset) return null;
   const parsed = assetFields.safeParse(asset.fields);
   const size = parsed.data?.file.details?.image;
@@ -182,7 +182,7 @@ const seoFields = z.object({
   noindex: z.boolean().optional(),
 });
 
-export function mapSeo(entry: RawEntry, ctx: MapContext): Seo | null {
+function mapSeo(entry: RawEntry, ctx: MapContext): Seo | null {
   const fields = parseFields(seoFields, entry, "SEO");
   if (!fields) return null;
   return {
@@ -227,7 +227,7 @@ function targetOf(target: RawEntry, ctx: MapContext): LinkTarget | null {
   return null;
 }
 
-export function mapLink(entry: RawEntry, ctx: MapContext): Link | null {
+function mapLink(entry: RawEntry, ctx: MapContext): Link | null {
   if (!isType(entry, CONTENT_TYPE.link)) return null;
   const fields = parseFields(linkFields, entry, "link");
   if (!fields) return null;
@@ -257,10 +257,7 @@ const linkGroupFields = z.object({
 });
 
 /** A titled group of links. Unresolvable links are dropped; the group may end up empty. */
-export function mapLinkGroup(
-  entry: RawEntry,
-  ctx: MapContext,
-): LinkGroup | null {
+function mapLinkGroup(entry: RawEntry, ctx: MapContext): LinkGroup | null {
   if (!isType(entry, CONTENT_TYPE.linkGroup)) return null;
   const fields = parseFields(linkGroupFields, entry, "link group");
   if (!fields) return null;
@@ -694,13 +691,13 @@ const testimonialFields = z.object({
   place: optionalText,
 });
 
-export function mapTestimonial(entry: RawEntry): Testimonial | null {
+function mapTestimonial(entry: RawEntry): Testimonial | null {
   const fields = parseFields(testimonialFields, entry, "testimonial");
   return fields && { id: entry.sys.id, ...fields };
 }
 
 /** Products per grid when the editor leaves "How many" empty. */
-export const DEFAULT_GRID_LIMIT = 8;
+const DEFAULT_GRID_LIMIT = 8;
 
 /** Blank lines separate paragraphs in long text fields. */
 function paragraphs(value: string): string[] {

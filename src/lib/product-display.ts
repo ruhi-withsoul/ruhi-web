@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/format";
  * functions, so every case is unit-tested; components only lay them out.
  */
 
-export type PriceSummary =
+type PriceSummary =
   | { kind: "onRequest" }
   /** Options cost different amounts: show the lowest. */
   | { kind: "from"; amount: number }

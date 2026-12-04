@@ -48,7 +48,7 @@ export default async function ShopPage() {
         description={page.description}
         index={page.index}
       />
-      <Section tone="cream" className="pb-20 sm:pb-28">
+      <Section tone="cream" space="end">
         <Container>
           <SortedProducts
             query={{}}

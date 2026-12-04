@@ -2,6 +2,7 @@
 
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { usePointerDownOutside } from "@/hooks/use-pointer-down-outside";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import {
   addDays,
@@ -13,6 +14,7 @@ import {
   weekday,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
+import { headingClassName } from "./heading";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] as const;
 
@@ -63,14 +65,10 @@ export function DatePicker({
   const clamp = (date: string) => (date < min ? min : date > max ? max : date);
   const allowed = (date: string) => date >= min && date <= max;
 
+  usePointerDownOutside(root, open, () => setOpen(false));
+
   useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    dialog.current?.scrollIntoView?.({ block: "nearest" });
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    if (open) dialog.current?.scrollIntoView?.({ block: "nearest" });
   }, [open]);
 
   useEffect(() => {
@@ -178,10 +176,7 @@ export function DatePicker({
           >
             <ChevronLeft aria-hidden="true" className="size-5" />
           </button>
-          <p
-            aria-live="polite"
-            className="font-display text-h4 font-bold text-(--heading)"
-          >
+          <p aria-live="polite" className={headingClassName("h4")}>
             {formatMonth(day)}
           </p>
           <button

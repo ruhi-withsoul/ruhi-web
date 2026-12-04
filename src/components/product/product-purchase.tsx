@@ -1,8 +1,6 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { AddToBagButton } from "@/features/cart/add-to-bag-button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
@@ -20,6 +18,7 @@ import {
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
 import { Price } from "./price";
 import { VariantPicker } from "./variant-picker";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 /** Only what ordering needs, so the client gets a small payload. */
 export type PurchasableProduct = Pick<
@@ -113,18 +112,15 @@ export function ProductPurchase({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {soldOut ? (
-          <Button
+          <WhatsAppButton
             href={buildWhatsAppUrl(
               whatsappNumber,
               buildProductEnquiry(product),
             )}
-            target="_blank"
-            rel="noopener noreferrer"
             className="w-full sm:w-auto"
           >
-            <MessageCircle aria-hidden="true" className="size-5" />
             Ask when it’s back
-          </Button>
+          </WhatsAppButton>
         ) : (
           <>
             <AddToBagButton
@@ -133,11 +129,9 @@ export function ProductPurchase({
               quantity={quantity}
               className="w-full sm:w-auto"
             />
-            <Button
+            <WhatsAppButton
               variant="secondary"
               href={orderHref}
-              target="_blank"
-              rel="noopener noreferrer"
               data-order-button=""
               onClick={() =>
                 track("whatsapp_product_click", {
@@ -147,9 +141,8 @@ export function ProductPurchase({
               }
               className="w-full sm:w-auto"
             >
-              <MessageCircle aria-hidden="true" className="size-5" />
               Order on WhatsApp
-            </Button>
+            </WhatsAppButton>
           </>
         )}
       </div>

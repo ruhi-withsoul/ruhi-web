@@ -68,14 +68,3 @@ export const doc = (...content: object[]): RichTextDocument => ({
 /** Plain paragraphs, e.g. a product description. */
 export const paragraphs = (...texts: string[]) =>
   doc(...texts.map((value) => p(value)));
-
-/** Every text value in a document, for tests. */
-export function plainText(node: unknown): string {
-  if (typeof node !== "object" || node === null) return "";
-  const { value, content } = node as { value?: unknown; content?: unknown };
-  const own = typeof value === "string" ? value : "";
-  const children = Array.isArray(content)
-    ? content.map(plainText).join(" ")
-    : "";
-  return `${own} ${children}`.trim();
-}

@@ -14,7 +14,7 @@ import {
   getCategoryTree,
 } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { entityMetadata, withShareImage } from "@/lib/metadata";
+import { entityMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -43,20 +43,17 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!category) return {};
-  const metadata = entityMetadata(
+  return entityMetadata(
     {
       name: category.name,
       description: category.description,
       image: category.image,
       seo: null,
       path: routes.category(category.path),
+      shareImage: routes.categoryShareImage(category.path),
     },
     site.defaultSeo,
   );
-  return withShareImage(metadata, {
-    url: routes.categoryShareImage(category.path),
-    alt: `${category.name} at Ruhi`,
-  });
 }
 
 /** One category, with every product in it and in the categories below it. */
@@ -81,7 +78,7 @@ export default async function CategoryPage({
         description={category.description}
         index={categoryIndex(tree, category.path)}
       />
-      <Section tone="cream" className="pb-20 sm:pb-28">
+      <Section tone="cream" space="end">
         <Container>
           <SortedProducts
             query={{ categoryPath: category.path, includeDescendants: true }}

@@ -5,7 +5,7 @@
  */
 
 /** Where we bake and deliver. Every "today" is today here. */
-export const ORDER_TIME_ZONE = "Asia/Kolkata";
+const ORDER_TIME_ZONE = "Asia/Kolkata";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

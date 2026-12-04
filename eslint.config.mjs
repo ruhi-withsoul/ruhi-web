@@ -34,6 +34,11 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      // `const { drop, ...rest } = props` is how a prop is left out.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { ignoreRestSiblings: true },
+      ],
       "no-restricted-imports": ["error", { paths: contentfulPackages }],
       "no-restricted-syntax": [
         "error",
@@ -46,7 +51,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // CMS boundary (CLAUDE.md §3): outside lib/cms, import "@/lib/cms" only.
+  // CMS boundary (docs/agents/architecture.md): outside lib/cms, import "@/lib/cms" only.
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/cms/**"],

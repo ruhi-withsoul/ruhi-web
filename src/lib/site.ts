@@ -24,7 +24,7 @@ export type NavItem = ResolvedLink & {
   children: ResolvedLink[];
 };
 
-export type FooterGroup = { title: string; links: ResolvedLink[] };
+type FooterGroup = { title: string; links: ResolvedLink[] };
 
 export type Announcement = { text: string; link: ResolvedLink | null };
 

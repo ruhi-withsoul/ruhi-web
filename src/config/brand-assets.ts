@@ -25,7 +25,7 @@ export type LogoVariant = (typeof logoVariants)[number];
 export const logoTones = ["maroon", "cream"] as const;
 export type LogoTone = (typeof logoTones)[number];
 
-export type LogoAsset = {
+type LogoAsset = {
   /** viewBox width, in SVG units. */
   width: number;
   /** viewBox height, in SVG units. */

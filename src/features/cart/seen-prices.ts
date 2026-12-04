@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { readStored, removeStored, writeStored } from "@/lib/utils/storage";
+
 /*
  * The unit price each bag line had when the customer last saw it, so the
  * bag can say "Price updated". Kept apart from the bag on purpose: it is
@@ -9,32 +12,23 @@ const KEY = "ruhi-bag-seen";
 
 type Seen = Record<string, number | null>;
 
-function read(): Seen {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    if (typeof value !== "object" || value === null) return {};
-    return Object.fromEntries(
-      Object.entries(value).filter(
-        ([, price]) =>
-          price === null || (Number.isInteger(price) && price >= 0),
-      ),
-    ) as Seen;
-  } catch {
-    return {};
-  }
-}
+const price = z.number().int().nonnegative().nullable();
 
-function write(seen: Seen): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(seen));
-  } catch {
-    // Private mode or full storage: the note is a nicety, skip it.
-  }
-}
+// Bad entries are dropped one by one; the rest are kept.
+const seenSchema: z.ZodType<Seen> = z
+  .record(z.string(), z.unknown())
+  .transform((value) =>
+    Object.fromEntries(
+      Object.entries(value).flatMap(([key, entry]) => {
+        const parsed = price.safeParse(entry);
+        return parsed.success ? [[key, parsed.data]] : [];
+      }),
+    ),
+  );
 
 /** What the customer last saw for each line key. */
 export function readSeenPrices(): Seen {
-  return read();
+  return readStored("local", KEY, seenSchema, {});
 }
 
 /**
@@ -45,8 +39,10 @@ export function rememberSeenPrices(
   prices: Readonly<Seen>,
   keep: readonly string[],
 ): void {
-  const merged = { ...read(), ...prices };
-  write(
+  const merged = { ...readSeenPrices(), ...prices };
+  writeStored(
+    "local",
+    KEY,
     Object.fromEntries(
       keep.filter((k) => k in merged).map((k) => [k, merged[k] ?? null]),
     ),
@@ -54,9 +50,5 @@ export function rememberSeenPrices(
 }
 
 export function clearSeenPrices(): void {
-  try {
-    localStorage.removeItem(KEY);
-  } catch {
-    // Nothing to do.
-  }
+  removeStored("local", KEY);
 }

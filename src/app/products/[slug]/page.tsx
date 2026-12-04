@@ -23,7 +23,7 @@ import {
   type Product,
 } from "@/lib/cms";
 import { shopCrumbs } from "@/lib/breadcrumbs";
-import { entityMetadata, productJsonLd, withShareImage } from "@/lib/metadata";
+import { entityMetadata, productJsonLd } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { PLACEHOLDER_SLUG, atLeastOne } from "@/lib/static-params";
@@ -51,20 +51,17 @@ export async function generateMetadata({
     getSite(),
   ]);
   if (!product) return {};
-  const metadata = entityMetadata(
+  return entityMetadata(
     {
       name: product.name,
       description: product.shortDescription,
       image: product.images[0],
       seo: product.seo,
       path: routes.product(product.slug),
+      shareImage: routes.productShareImage(product.slug),
     },
     site.defaultSeo,
   );
-  return withShareImage(metadata, {
-    url: routes.productShareImage(product.slug),
-    alt: `${product.name} at Ruhi`,
-  });
 }
 
 /** Only what the client-side order panel needs. */
@@ -154,11 +151,7 @@ export default async function ProductPage({
       </Section>
 
       {related.length > 0 && (
-        <Section
-          tone="cream"
-          aria-labelledby="related-heading"
-          className="pb-20 sm:pb-28"
-        >
+        <Section tone="cream" aria-labelledby="related-heading" space="end">
           {/* Cream, not blush: the cards' image frames are blush. */}
           <Container>
             <GoldRule variant="sparkle" className="mb-12" />

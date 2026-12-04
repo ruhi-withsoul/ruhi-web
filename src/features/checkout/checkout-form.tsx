@@ -1,8 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useEffect, useId, useState, type FormEvent } from "react";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { addDays, formatShortDate } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
@@ -11,22 +10,16 @@ import {
   NAME_MAX,
   NOTE_MAX,
   TOWN_MAX,
-  checkDetails,
   isOutsideKerala,
   type DetailsDraft,
-  type DetailsField,
   type FieldErrors,
 } from "./details";
-import { Field, describedBy, inputClassName } from "./field";
-import { loadDetails, saveDetails } from "./session";
+import { Field, inputClassName } from "./field";
+import { useCheckoutForm } from "./use-checkout-form";
 
-export const OUTSIDE_KERALA_MESSAGE =
+const OUTSIDE_KERALA_MESSAGE =
   "We deliver within Kerala for now. Tell us where, and we will see what we can do.";
-export const BLOCKED_MESSAGE =
-  "Please remove the items marked above to continue.";
-
-/** Fields in page order, for moving focus to the first problem. */
-const ORDER: DetailsField[] = ["name", "town", "pincode", "neededBy", "note"];
+const BLOCKED_MESSAGE = "Please remove the items marked above to continue.";
 
 type CheckoutFormProps = {
   /** YYYY-MM-DD, from the server. */
@@ -61,89 +54,39 @@ export function CheckoutForm({
   onSubmit,
   onEdit,
 }: CheckoutFormProps) {
-  const id = useId();
-  const fieldId = (field: DetailsField) => `${id}-${field}`;
-  // The form mounts only after the bag has loaded in the browser, so
-  // reading sessionStorage here can't cause a hydration mismatch.
-  const [details, setDetails] = useState<DetailsDraft>(loadDetails);
-  const [tried, setTried] = useState(false);
-  const [errors, setErrors] = useState<FieldErrors>({});
-
-  // Server messages replace ours; show them and move focus.
-  useEffect(() => {
-    if (serverErrors) focusFirst(serverErrors);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per response
-  }, [serverErrors]);
-
-  const shown: FieldErrors = { ...errors, ...serverErrors };
-  const dates = { today, earliestDate };
-
-  function update<K extends DetailsField>(field: K, value: DetailsDraft[K]) {
-    const next = { ...details, [field]: value };
-    setDetails(next);
-    saveDetails(next);
-    onEdit?.();
-    if (tried) {
-      const check = checkDetails(next, dates);
-      setErrors(check.ok ? {} : check.errors);
-    }
-  }
-
-  function focusFirst(found: FieldErrors) {
-    const first = ORDER.find((field) => found[field]);
-    if (!first) return;
-    document.getElementById(fieldId(first))?.focus();
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (blocked || pending) return;
-    setTried(true);
-    const check = checkDetails(details, dates);
-    if (!check.ok) {
-      setErrors(check.errors);
-      focusFirst(check.errors);
-      return;
-    }
-    setErrors({});
-    onSubmit(details);
-  }
-
-  const invalid = (field: DetailsField) => (shown[field] ? true : undefined);
+  const form = useCheckoutForm({
+    dates: { today, earliestDate },
+    blocked,
+    pending,
+    serverErrors,
+    onSubmit,
+    onEdit,
+  });
+  const { id, fieldId, details, shown } = form;
   const outside = isOutsideKerala(details.pincode);
   const noteLeft = NOTE_MAX - details.note.length;
   const earliestHint = `Earliest: ${formatShortDate(earliestDate)}`;
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-8">
+    <form noValidate onSubmit={form.submit} className="space-y-8">
       <Field id={fieldId("name")} label="Your name" error={shown.name}>
         <input
-          id={fieldId("name")}
-          name="name"
+          {...form.inputProps("name")}
           type="text"
           autoComplete="name"
           maxLength={NAME_MAX}
           required
-          value={details.name}
-          onChange={(e) => update("name", e.target.value)}
-          aria-invalid={invalid("name")}
-          aria-describedby={describedBy(fieldId("name"), { error: shown.name })}
           className={inputClassName}
         />
       </Field>
 
       <Field id={fieldId("town")} label="Town or city" error={shown.town}>
         <input
-          id={fieldId("town")}
-          name="town"
+          {...form.inputProps("town")}
           type="text"
           autoComplete="address-level2"
           maxLength={TOWN_MAX}
           required
-          value={details.town}
-          onChange={(e) => update("town", e.target.value)}
-          aria-invalid={invalid("town")}
-          aria-describedby={describedBy(fieldId("town"), { error: shown.town })}
           className={inputClassName}
         />
       </Field>
@@ -163,26 +106,15 @@ export function CheckoutForm({
         }
       >
         <input
-          id={fieldId("pincode")}
-          name="pincode"
+          {...form.inputProps("pincode", {
+            clean: (value) => value.replace(/\D/g, "").slice(0, 6),
+            also: [outside && `${fieldId("pincode")}-note`],
+          })}
           type="text"
           inputMode="numeric"
           autoComplete="postal-code"
           maxLength={6}
           pattern="[0-9]{6}"
-          value={details.pincode}
-          onChange={(e) =>
-            update("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))
-          }
-          aria-invalid={invalid("pincode")}
-          aria-describedby={
-            [
-              describedBy(fieldId("pincode"), { error: shown.pincode }),
-              outside ? `${fieldId("pincode")}-note` : null,
-            ]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
           className={cn(inputClassName, "max-w-48 tabular-nums")}
         />
       </Field>
@@ -199,12 +131,9 @@ export function CheckoutForm({
           value={details.neededBy}
           min={earliestDate}
           max={addDays(today, MAX_DAYS_AHEAD)}
-          onChange={(date) => update("neededBy", date)}
-          invalid={invalid("neededBy")}
-          describedBy={describedBy(fieldId("neededBy"), {
-            hint: true,
-            error: shown.neededBy,
-          })}
+          onChange={(date) => form.update("neededBy", date)}
+          invalid={form.invalid("neededBy")}
+          describedBy={form.describe("neededBy", { hint: true })}
           className="max-w-64"
         />
       </Field>
@@ -225,17 +154,12 @@ export function CheckoutForm({
         }
       >
         <textarea
-          id={fieldId("note")}
-          name="note"
+          {...form.inputProps("note", {
+            hint: true,
+            also: [`${fieldId("note")}-count`],
+          })}
           rows={4}
           maxLength={NOTE_MAX}
-          value={details.note}
-          onChange={(e) => update("note", e.target.value)}
-          aria-invalid={invalid("note")}
-          aria-describedby={`${describedBy(fieldId("note"), {
-            hint: true,
-            error: shown.note,
-          })} ${fieldId("note")}-count`}
           className={cn(inputClassName, "resize-y")}
         />
       </Field>
@@ -254,21 +178,18 @@ export function CheckoutForm({
             {BLOCKED_MESSAGE}
           </p>
         )}
-        <button
+        <Button
           type="submit"
           aria-disabled={blocked || pending || undefined}
           aria-describedby={blocked ? `${id}-blocked` : undefined}
-          className={buttonClassName(
-            "primary",
-            cn(
-              "w-full sm:w-auto",
-              (blocked || pending) && "cursor-not-allowed opacity-50",
-            ),
+          className={cn(
+            "w-full sm:w-auto",
+            (blocked || pending) && "cursor-not-allowed opacity-50",
           )}
         >
           <MessageCircle aria-hidden="true" className="size-5" />
           {pending ? "Preparing your order…" : "Send order on WhatsApp"}
-        </button>
+        </Button>
         <p className="text-small">
           WhatsApp opens with your order written out. Press send, and we will
           reply to confirm the price, delivery and timeline.

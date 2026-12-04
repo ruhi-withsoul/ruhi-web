@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { BagButton } from "@/features/cart/bag-button";
 import { Container } from "@/components/ui/container";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
-import { routes } from "@/lib/routes";
+import { NEW_TAB, routes } from "@/lib/routes";
 import type { Site } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
 import { DesktopNav } from "./desktop-nav";
@@ -51,8 +51,7 @@ export function Header({ site }: { site: Site }) {
         <div className="col-start-3 row-start-1 flex items-center gap-1 justify-self-end">
           <a
             href={site.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...NEW_TAB}
             aria-label="Message us on WhatsApp"
             className={iconButtonClassName("xl:w-auto xl:gap-2 xl:px-3")}
           >

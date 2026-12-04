@@ -23,9 +23,9 @@ export type BagLine = {
 };
 
 /** A line's identity: the same product with a different option is a new line. */
-export type LineRef = Pick<BagLine, "productId" | "variantId">;
+type LineRef = Pick<BagLine, "productId" | "variantId">;
 
-export type AddInput = LineRef & {
+type AddInput = LineRef & {
   qty: number;
   /** The product's minimum order; the merged quantity never goes below it. */
   minOrderQty?: number;
@@ -191,8 +191,6 @@ export function createBagStore({
     ),
   );
 }
-
-export type BagStore = ReturnType<typeof createBagStore>;
 
 /** Distinct lines, not units: 50 favour boxes are one thing in the bag. */
 export const selectCount = (state: Pick<BagState, "lines">): number =>

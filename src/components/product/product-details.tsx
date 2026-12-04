@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { FoodDetails } from "./food-details";
 
 /** Shown when a product can carry names or a message. */
-export const CUSTOMISABLE_NOTE =
+const CUSTOMISABLE_NOTE =
   "Names or a short message can be added. Tell us when you order.";
 
 type ProductDetailsProps = {

@@ -40,7 +40,7 @@ export const routes = {
 } as const;
 
 /** Anything on this site with its own URL. */
-export type Routable = Exclude<LinkTarget, { kind: "url" }>;
+type Routable = Exclude<LinkTarget, { kind: "url" }>;
 
 /** The site path for a page, category, collection or product. */
 export function hrefFor(target: Routable): string {
@@ -76,3 +76,9 @@ export function resolveLink({ label, target }: Link): ResolvedLink {
 export function opensInNewTab(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
+
+/** Spread on an <a> that opens another site in a new tab. */
+export const NEW_TAB = {
+  target: "_blank",
+  rel: "noopener noreferrer",
+} as const;
