@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { LoadingStatus } from "@/components/layout/loading-status";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/lib/routes";
 import { bagStore } from "./bag";
@@ -21,13 +20,9 @@ export function EmptyBag({ onNavigate }: { onNavigate?: () => void }) {
       <p>
         Take your time. When something feels right, it will wait here for you.
       </p>
-      <Link
-        href={routes.shop}
-        onClick={onNavigate}
-        className={buttonClassName("primary", "mt-2")}
-      >
+      <Button href={routes.shop} onClick={onNavigate} className="mt-2">
         Browse the shop
-      </Link>
+      </Button>
     </div>
   );
 }
@@ -95,13 +90,13 @@ export function BagContents({ onNavigate }: { onNavigate: () => void }) {
           </ul>
           <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6 short:static">
             <BagTotals reconciliation={reconciliation} />
-            <Link
+            <Button
               href={routes.checkout}
               onClick={onNavigate}
-              className={buttonClassName("primary", "w-full")}
+              className="w-full"
             >
               Continue to checkout
-            </Link>
+            </Button>
           </div>
         </div>
       );
