@@ -6,11 +6,12 @@ import { env } from "@/config/env";
  * Refresh the customer's session before a page that reads it renders.
  * Server Components can't write cookies, so an expired access token is
  * swapped for a new one here, on both the request (for the page) and the
- * response (for the browser).
+ * response (for the browser). Also says whether anyone is signed in, so
+ * the proxy can send signed-out visitors to sign in before any render.
  */
 export async function refreshSession(
   request: NextRequest,
-): Promise<NextResponse> {
+): Promise<{ response: NextResponse; signedIn: boolean }> {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -33,6 +34,6 @@ export async function refreshSession(
     },
   );
   // Verifies the token and refreshes it if needed (that calls setAll).
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  return { response, signedIn: Boolean(data?.claims) };
 }

@@ -7,7 +7,7 @@ import { SkipLink } from "./skip-link";
 
 /**
  * The shop's frame: skip link, announcement, header, <main>, footer. Used by
- * the (site) layout and by the root not-found page, which renders above
+ * the (site) layout and by the root not-found page (unmatched URLs), which renders above
  * every layout but the root one. /admin has its own frame.
  */
 export async function SiteChrome({ children }: { children: ReactNode }) {

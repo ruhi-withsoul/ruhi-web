@@ -4,7 +4,9 @@
 src/
   app/            routes only: thin pages calling lib/ and rendering components
     (site)/       every shop page, inside the header and footer ((site)/layout)
-    admin/        the orders desk, with its own frame; not-found.tsx brings the shop's
+    admin/        the orders desk, with its own frame
+    not-found.tsx unmatched URLs: wraps itself in SiteChrome; notFound() from a shop
+                  page lands in (site)/not-found.tsx, inside the frame already
     */opengraph-image.tsx  stay OUTSIDE (site): inside a route group Next adds a hash
                   to their URLs, and lib/routes names them exactly
   proxy.ts        refreshes the sign-in session before /account and /admin (only there)
@@ -64,9 +66,10 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
   browser through `@/lib/db/browser`, so Supabase's per-IP limits apply per customer.
   The session lives in cookies; the server reads it with `getCurrentAccount()`.
 - Pages stay static: nothing outside `/account` and `/admin` reads the session. The header's account
-  link is plain; `/account` reads the session behind `<Suspense>` and redirects to
-  `/sign-in?next=` when signed out. `src/proxy.ts` refreshes the session for `/account`
-  and `/admin` only. Checkout learns who is signed in through a server action after load.
+  link is plain; `src/proxy.ts` refreshes the session for `/account` and `/admin` only,
+  and redirects signed-out visitors to `/sign-in?next=` before render (a redirect from
+  inside the page's `<Suspense>` flashed an empty page first). The pages check again.
+  `/account` shows team members a button to `/admin`. Checkout learns who is signed in through a server action after load.
 - A signed-in order gets `user_id` from the verified session, never from the browser.
 - Redirect targets (`?next=`) go through `safeNextPath` (same-site paths only).
 
