@@ -6,15 +6,31 @@ import {
   profileWith,
   saveProfileWith,
 } from "./supabase/account";
+import {
+  addNoteWith,
+  adminWith,
+  listOrdersWith,
+  orderDetailWith,
+  overviewWith,
+  setStatusWith,
+} from "./supabase/admin";
 import { getServerClient } from "./supabase/client";
 import { saveOrderWith } from "./supabase/orders";
 import { getSessionClient } from "./supabase/session";
 import type {
   Account,
+  Admin,
   MyOrder,
   NewOrder,
+  OrderDetail,
+  OrderFilter,
+  OrderOverview,
+  OrderSearch,
+  OrderStatus,
+  OrderSummary,
   Profile,
   SaveOrderResult,
+  StatusChangeResult,
 } from "./types";
 
 /*
@@ -29,6 +45,7 @@ import type {
 
 export type * from "./types";
 export { ORDER_STATUSES } from "./types";
+export { ORDER_LIST_LIMIT } from "./supabase/admin";
 
 /**
  * Save a new order with its lines, both or neither. Never throws.
@@ -89,4 +106,55 @@ export async function listMyOrders(
   account: Account,
 ): Promise<MyOrder[] | null> {
   return myOrdersWith(await getSessionClient(), account.id);
+}
+
+// ---------------------------------------------------------------------------
+// Orders desk (/admin). All as the signed-in person: row level security
+// gives the team every order and anyone else only their own. The app's
+// own checks (getAdmin) decide what to show; the database decides what
+// can be read or changed.
+
+/** The signed-in person if they are on the Ruhi team, else null. */
+export async function getAdmin(account: Account): Promise<Admin | null> {
+  return adminWith(await getSessionClient(), account.id);
+}
+
+/** Tab counts and the overview strip; null if unreadable. */
+export async function getOrderOverview(
+  today: string,
+  soonDays: number,
+): Promise<OrderOverview | null> {
+  return overviewWith(await getSessionClient(), today, soonDays);
+}
+
+/** One tab of orders, optionally searched; null if unreadable. */
+export async function listOrders(
+  filter: OrderFilter,
+  search: OrderSearch | null,
+): Promise<{ orders: OrderSummary[]; more: boolean } | null> {
+  return listOrdersWith(await getSessionClient(), filter, search);
+}
+
+/** One order by ref; null if there is none, "failed" if unreadable. */
+export async function getOrder(
+  ref: string,
+): Promise<OrderDetail | null | "failed"> {
+  return orderDetailWith(await getSessionClient(), ref);
+}
+
+/** Change an order's status if it is still `from`. Actions only. */
+export async function setOrderStatus(
+  ref: string,
+  from: OrderStatus,
+  to: OrderStatus,
+): Promise<StatusChangeResult> {
+  return setStatusWith(await getSessionClient(), ref, from, to);
+}
+
+/** Add a private note to an order. False if it failed. Actions only. */
+export async function addOrderNote(
+  ref: string,
+  body: string,
+): Promise<boolean> {
+  return addNoteWith(await getSessionClient(), ref, body);
 }

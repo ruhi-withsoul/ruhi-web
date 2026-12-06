@@ -122,3 +122,16 @@ describe("safeNextPath", () => {
     expect(safeNextPath(next)).toBe("/checkout?a=1&b=2");
   });
 });
+
+describe("routes.adminView", () => {
+  it("leaves out the default tab and empty values", () => {
+    expect(routes.adminView({})).toBe("/admin");
+    expect(routes.adminView({ status: "open", q: "" })).toBe("/admin");
+  });
+
+  it("keeps tab, search and open order, encoded", () => {
+    expect(
+      routes.adminView({ status: "new", q: "Anjali K", order: "RUHI-7K3M" }),
+    ).toBe("/admin?status=new&q=Anjali+K&order=RUHI-7K3M");
+  });
+});

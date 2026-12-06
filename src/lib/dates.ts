@@ -140,3 +140,25 @@ export function formatMonth(isoDate: string): string {
 export function formatDay(isoDate: string): string {
   return `${DAY_NAMES[weekday(isoDate)]}, ${parts(isoDate).day} ${formatMonth(isoDate)}`;
 }
+
+/** Whole calendar days from `from` to `to`: 1 Dec → 3 Dec is 2, back is -2. */
+export function daysBetween(from: string, to: string): number {
+  const utc = (iso: string) => {
+    const { year, month, day } = parts(iso);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
+
+const kolkataTime = new Intl.DateTimeFormat("en-IN", {
+  timeZone: ORDER_TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** A moment as India's clock shows it, e.g. "6 Dec, 4:05 pm". */
+export function formatShortDateTime(moment: Date): string {
+  const time = kolkataTime.format(moment).replace(/\s/g, " ").toLowerCase();
+  return `${formatShortDate(todayInKolkata(moment))}, ${time}`;
+}

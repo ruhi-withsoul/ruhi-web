@@ -20,6 +20,28 @@ export const routes = {
   checkoutSent: "/checkout/sent",
   signIn: "/sign-in",
   account: "/account",
+  /** The orders desk, for the Ruhi team. */
+  admin: "/admin",
+  /**
+   * The desk with a tab, a search and an open order, each left out when
+   * empty (the "open" tab is the default). Same keys the page reads.
+   */
+  adminView: ({
+    status,
+    q,
+    order,
+  }: {
+    status?: string;
+    q?: string;
+    order?: string;
+  }) => {
+    const params = new URLSearchParams();
+    if (status && status !== "open") params.set("status", status);
+    if (q) params.set("q", q);
+    if (order) params.set("order", order);
+    const query = params.toString();
+    return query ? `/admin?${query}` : "/admin";
+  },
   /** Where Google and sign-in email links come back to (a route handler). */
   authCallback: "/auth/callback",
   /** Sign in, then come back to `next` (a site path). */

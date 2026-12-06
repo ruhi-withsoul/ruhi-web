@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { env } from "@/config/env";
 
 /**
@@ -10,6 +11,10 @@ import { env } from "@/config/env";
  * Reads cookies, so callers render behind <Suspense> or run in an action.
  */
 export async function getSessionClient(): Promise<SupabaseClient> {
+  // Request time only. With cookies alone, Next may prerender this ahead of
+  // time for prefetching, and Supabase checks token expiry with Date.now(),
+  // which Next refuses there. A session is never worth prefetching anyway.
+  await connection();
   const store = await cookies();
   return createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,

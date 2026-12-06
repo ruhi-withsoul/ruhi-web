@@ -3,7 +3,11 @@
 ```
 src/
   app/            routes only: thin pages calling lib/ and rendering components
-  proxy.ts        refreshes the sign-in session before /account (only there)
+    (site)/       every shop page, inside the header and footer ((site)/layout)
+    admin/        the orders desk, with its own frame; not-found.tsx brings the shop's
+    */opengraph-image.tsx  stay OUTSIDE (site): inside a route group Next adds a hash
+                  to their URLs, and lib/routes names them exactly
+  proxy.ts        refreshes the sign-in session before /account and /admin (only there)
   components/
     ui/           primitives (Button, Section, Heading, Select, DatePicker, ...)
     brand/        Logo, motifs, illustrations
@@ -13,6 +17,7 @@ src/
   hooks/          shared client hooks (usePointerDownOutside, useModalDialog)
   features/
     account/      sign-in form, account page parts, account actions
+    admin/        the orders desk: list, search, order detail, status and note actions
     cart/         bag store, hooks, drawer
     checkout/     provider interface + providers (whatsapp now, payments later)
   lib/
@@ -54,12 +59,25 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 - Accounts are optional, never needed to order. Sign-in (email code, Google) runs in the
   browser through `@/lib/db/browser`, so Supabase's per-IP limits apply per customer.
   The session lives in cookies; the server reads it with `getCurrentAccount()`.
-- Pages stay static: nothing outside `/account` reads the session. The header's account
+- Pages stay static: nothing outside `/account` and `/admin` reads the session. The header's account
   link is plain; `/account` reads the session behind `<Suspense>` and redirects to
   `/sign-in?next=` when signed out. `src/proxy.ts` refreshes the session for `/account`
-  only. Checkout learns who is signed in through a server action after load.
+  and `/admin` only. Checkout learns who is signed in through a server action after load.
 - A signed-in order gets `user_id` from the verified session, never from the browser.
 - Redirect targets (`?next=`) go through `safeNextPath` (same-site paths only).
+
+## Orders desk (/admin)
+
+- For the team in `public.admins`, added by hand in the SQL editor (see the
+  `*_admin.sql` migration). The database decides: row level security lets admins read
+  every order, change only `status`, and read and add notes; everyone else sees
+  only their own orders. The page and actions check `getAdmin()` too, for clear messages.
+- Every status change is logged in `order_events` by a trigger (who, when), even from
+  Supabase's Table Editor. Notes live there too, never on `orders`, which customers can read.
+- Status changes say what they expect (`from`): if someone changed it first, nothing
+  is written and the desk shows the latest. Every change can be undone.
+- One URL holds the view: `?status=` tab, `?q=` search, `?order=` open order. A full
+  ref (`ruhi 7k3m`) opens that order.
 
 ## Environment
 
