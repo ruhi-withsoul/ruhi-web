@@ -45,6 +45,15 @@ const serverSchema = z.object({
     blankAsUnset,
     z.enum(["contentful", "fixtures"]).default("contentful"),
   ),
+  // "off" saves no orders (checkout still works): CI and e2e tests only.
+  DB_SOURCE: z.preprocess(
+    blankAsUnset,
+    z.enum(["supabase", "off"]).default("supabase"),
+  ),
+  // Required when DB_SOURCE is "supabase" (checked below). The URL is public
+  // (accounts will use it in the browser); the secret key never is.
+  NEXT_PUBLIC_SUPABASE_URL: z.preprocess(blankAsUnset, z.url().optional()),
+  SUPABASE_SECRET_KEY: z.preprocess(blankAsUnset, z.string().optional()),
 });
 
 const envSchema = publicSchema
@@ -56,7 +65,24 @@ const envSchema = publicSchema
       message: "CMS_SOURCE=fixtures is for CI and tests, never production",
       path: ["CMS_SOURCE"],
     },
-  );
+  )
+  .refine(
+    (env) => !(env.DB_SOURCE === "off" && env.VERCEL_ENV === "production"),
+    {
+      message: "DB_SOURCE=off is for CI and tests, never production",
+      path: ["DB_SOURCE"],
+    },
+  )
+  .refine((env) => env.DB_SOURCE === "off" || env.NEXT_PUBLIC_SUPABASE_URL, {
+    message:
+      "Required unless DB_SOURCE=off (Supabase → Project Settings → API)",
+    path: ["NEXT_PUBLIC_SUPABASE_URL"],
+  })
+  .refine((env) => env.DB_SOURCE === "off" || env.SUPABASE_SECRET_KEY, {
+    message:
+      "Required unless DB_SOURCE=off (Supabase → Project Settings → API keys)",
+    path: ["SUPABASE_SECRET_KEY"],
+  });
 
 export type Env = z.infer<typeof envSchema>;
 type PublicEnv = z.infer<typeof publicSchema>;
@@ -99,6 +125,9 @@ const source = {
   CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
   VERCEL_ENV: process.env.VERCEL_ENV,
   CMS_SOURCE: process.env.CMS_SOURCE,
+  DB_SOURCE: process.env.DB_SOURCE,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
 };
 
 /**

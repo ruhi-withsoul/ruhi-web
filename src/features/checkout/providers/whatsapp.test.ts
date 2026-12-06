@@ -15,6 +15,8 @@ const draft: OrderDraft = {
   ref: "RUHI-7K3M",
   lines: [
     {
+      productId: "pouch",
+      variantId: "200g",
       name: "Cashew Thank-you Pouch",
       variantLabel: "200 g",
       qty: 2,
@@ -22,6 +24,8 @@ const draft: OrderDraft = {
       lineTotal: 130000,
     },
     {
+      productId: "favours",
+      variantId: null,
       name: "Wedding Favour Pouch",
       variantLabel: null,
       qty: 25,
@@ -60,8 +64,15 @@ const NAMES = [
   "Wedding Favour Box",
 ];
 
-function bag(count: number, line: (i: number) => OrderLine): OrderDraft {
-  const lines = Array.from({ length: count }, (_, i) => line(i));
+/** Ids don't reach the message, so the helper fills them in. */
+type LineShape = Omit<OrderLine, "productId" | "variantId">;
+
+function bag(count: number, line: (i: number) => LineShape): OrderDraft {
+  const lines = Array.from({ length: count }, (_, i): OrderLine => ({
+    productId: `p${i}`,
+    variantId: null,
+    ...line(i),
+  }));
   return {
     ...draft,
     lines,

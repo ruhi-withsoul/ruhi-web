@@ -116,18 +116,21 @@ All variables are validated with zod in [src/config/env.ts](./src/config/env.ts)
 fails with a clear message if a required one is missing or malformed. See
 [.env.example](./.env.example) for the template.
 
-| Variable                       | Required | Notes                                                      |
-| ------------------------------ | -------- | ---------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`         | Yes      | Public site URL, e.g. `https://example.com`                |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | Yes      | Digits only with country code, no `+`, e.g. `9198xxxxxxxx` |
-| `CONTENTFUL_SPACE_ID`          | Yes      | Contentful space                                           |
-| `CONTENTFUL_ACCESS_TOKEN`      | Yes      | Delivery API token (server-only)                           |
-| `CONTENTFUL_PREVIEW_TOKEN`     | Yes      | Preview API token (server-only)                            |
-| `CONTENTFUL_ENVIRONMENT`       | No       | Defaults to `master`                                       |
-| `CONTENTFUL_REVALIDATE_SECRET` | Yes      | Webhook secret, 16+ characters (server-only)               |
-| `CONTENTFUL_PREVIEW_SECRET`    | Yes      | Secret in Contentful's preview URLs, 16+ characters        |
-| `CONTENTFUL_MANAGEMENT_TOKEN`  | Scripts  | Local only, for `cms:*` scripts. Never set it in Vercel    |
-| `CMS_SOURCE`                   | No       | `fixtures` serves the seed content from memory: CI and e2e |
+| Variable                       | Required | Notes                                                                 |
+| ------------------------------ | -------- | --------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | Yes      | Public site URL, e.g. `https://example.com`                           |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | Yes      | Digits only with country code, no `+`, e.g. `9198xxxxxxxx`            |
+| `CONTENTFUL_SPACE_ID`          | Yes      | Contentful space                                                      |
+| `CONTENTFUL_ACCESS_TOKEN`      | Yes      | Delivery API token (server-only)                                      |
+| `CONTENTFUL_PREVIEW_TOKEN`     | Yes      | Preview API token (server-only)                                       |
+| `CONTENTFUL_ENVIRONMENT`       | No       | Defaults to `master`                                                  |
+| `CONTENTFUL_REVALIDATE_SECRET` | Yes      | Webhook secret, 16+ characters (server-only)                          |
+| `CONTENTFUL_PREVIEW_SECRET`    | Yes      | Secret in Contentful's preview URLs, 16+ characters                   |
+| `CONTENTFUL_MANAGEMENT_TOKEN`  | Scripts  | Local only, for `cms:*` scripts. Never set it in Vercel               |
+| `CMS_SOURCE`                   | No       | `fixtures` serves the seed content from memory: CI and e2e            |
+| `NEXT_PUBLIC_SUPABASE_URL`     | Yes\*    | Supabase project URL                                                  |
+| `SUPABASE_SECRET_KEY`          | Yes\*    | Supabase secret key (server-only), writes orders                      |
+| `DB_SOURCE`                    | No       | `off` saves no orders: CI and e2e. \*Then the two above aren't needed |
 
 </details>
 

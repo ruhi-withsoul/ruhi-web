@@ -91,6 +91,8 @@ describe("prepare", () => {
         ref: "RUHI-7K3M",
         lines: [
           {
+            productId: "pouch",
+            variantId: "200g",
             name: "Cashew Thank-you Pouch",
             variantLabel: "200 g",
             qty: 2,
@@ -98,6 +100,8 @@ describe("prepare", () => {
             lineTotal: 130000,
           },
           {
+            productId: "favours",
+            variantId: null,
             name: "Wedding Favour Pouch",
             variantLabel: null,
             qty: 25,
@@ -186,5 +190,83 @@ describe("prepare", () => {
       d,
     );
     expect(result.ok && result.draft.subtotal).toBe(198000);
+  });
+});
+
+describe("prepare: saving the order", () => {
+  const lines = [
+    { productId: "pouch", variantId: "200g", qty: 2 },
+    { productId: "favours", qty: 25 },
+  ];
+
+  it("saves the order with its lines, details and provider", async () => {
+    const saveOrder = vi.fn(
+      async () => ({ status: "saved", id: "x" }) as const,
+    );
+    const result = await prepare(
+      lines,
+      details,
+      deps({ saveOrder, providerId: "whatsapp", createRef: () => "RUHI-7K3M" }),
+    );
+    expect(result.ok).toBe(true);
+    expect(saveOrder).toHaveBeenCalledTimes(1);
+    expect(saveOrder).toHaveBeenCalledWith({
+      ref: "RUHI-7K3M",
+      provider: "whatsapp",
+      customerName: "Anjali Menon",
+      town: "Thrissur",
+      pincode: "680001",
+      neededBy: "2026-12-12",
+      earliestDate: "2026-12-12",
+      note: "Ribbons in gold, please.",
+      subtotal: 130000,
+      hasPriceOnRequest: true,
+      lines: [
+        expect.objectContaining({ productId: "pouch", variantId: "200g" }),
+        expect.objectContaining({ productId: "favours", variantId: null }),
+      ],
+    });
+  });
+
+  it("tries a new ref when one is taken, and sends the saved one", async () => {
+    const refs = ["RUHI-AAAA", "RUHI-BBBB"];
+    const saveOrder = vi
+      .fn()
+      .mockResolvedValueOnce({ status: "duplicateRef" })
+      .mockResolvedValueOnce({ status: "saved", id: "x" });
+    const result = await prepare(
+      lines,
+      details,
+      deps({ saveOrder, createRef: () => refs.shift() ?? "RUHI-ZZZZ" }),
+    );
+    expect(saveOrder).toHaveBeenCalledTimes(2);
+    expect(result.ok && result.draft.ref).toBe("RUHI-BBBB");
+  });
+
+  it("stops trying after a few taken refs, and still lets them order", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const saveOrder = vi.fn(async () => ({ status: "duplicateRef" }) as const);
+    const result = await prepare(lines, details, deps({ saveOrder }));
+    expect(saveOrder).toHaveBeenCalledTimes(3);
+    expect(result.ok).toBe(true);
+    error.mockRestore();
+  });
+
+  it("still lets them order when saving fails", async () => {
+    const saveOrder = vi.fn(async () => ({ status: "failed" }) as const);
+    const result = await prepare(
+      lines,
+      details,
+      deps({ saveOrder, createRef: () => "RUHI-7K3M" }),
+    );
+    expect(saveOrder).toHaveBeenCalledTimes(1);
+    expect(result.ok && result.draft.ref).toBe("RUHI-7K3M");
+  });
+
+  it("saves nothing when the order is refused", async () => {
+    const saveOrder = vi.fn();
+    await prepare(lines, { ...details, name: "" }, deps({ saveOrder }));
+    await prepare([], details, deps({ saveOrder }));
+    expect(saveOrder).not.toHaveBeenCalled();
   });
 });

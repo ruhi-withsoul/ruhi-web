@@ -9,18 +9,21 @@ Background on each piece is in the [README](../README.md); this is the checklist
 
 Set in **Vercel → Project → Settings → Environment Variables**. Never in the repo.
 
-| Variable                       | Production                        | Preview                     | Notes                                                          |
-| ------------------------------ | --------------------------------- | --------------------------- | -------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`         | `https://<the real domain>`       | the preview domain, or same | Canonical URLs and share images are built from it. No `/` end. |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | the Business number, e.g. `9198…` | same                        | Fallback only; Site settings › WhatsApp number wins.           |
-| `CONTENTFUL_SPACE_ID`          | ✓                                 | ✓                           |                                                                |
-| `CONTENTFUL_ACCESS_TOKEN`      | ✓ (Delivery API)                  | ✓                           |                                                                |
-| `CONTENTFUL_PREVIEW_TOKEN`     | ✓ (Preview API)                   | ✓                           | Draft mode.                                                    |
-| `CONTENTFUL_ENVIRONMENT`       | `master`                          | `master`                    |                                                                |
-| `CONTENTFUL_REVALIDATE_SECRET` | 16+ random chars                  | its own value               | `openssl rand -hex 24`. Must match the webhook header.         |
-| `CONTENTFUL_PREVIEW_SECRET`    | 16+ random chars                  | its own value               | Must match the preview URLs in Contentful.                     |
-| `CMS_SOURCE`                   | **unset**                         | unset                       | `fixtures` is for CI only; the build refuses it in production. |
-| `CONTENTFUL_MANAGEMENT_TOKEN`  | **never**                         | **never**                   | Local `.env.local` only, for `pnpm cms:*`.                     |
+| Variable                       | Production                        | Preview                     | Notes                                                           |
+| ------------------------------ | --------------------------------- | --------------------------- | --------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | `https://<the real domain>`       | the preview domain, or same | Canonical URLs and share images are built from it. No `/` end.  |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`  | the Business number, e.g. `9198…` | same                        | Fallback only; Site settings › WhatsApp number wins.            |
+| `CONTENTFUL_SPACE_ID`          | ✓                                 | ✓                           |                                                                 |
+| `CONTENTFUL_ACCESS_TOKEN`      | ✓ (Delivery API)                  | ✓                           |                                                                 |
+| `CONTENTFUL_PREVIEW_TOKEN`     | ✓ (Preview API)                   | ✓                           | Draft mode.                                                     |
+| `CONTENTFUL_ENVIRONMENT`       | `master`                          | `master`                    |                                                                 |
+| `CONTENTFUL_REVALIDATE_SECRET` | 16+ random chars                  | its own value               | `openssl rand -hex 24`. Must match the webhook header.          |
+| `CONTENTFUL_PREVIEW_SECRET`    | 16+ random chars                  | its own value               | Must match the preview URLs in Contentful.                      |
+| `CMS_SOURCE`                   | **unset**                         | unset                       | `fixtures` is for CI only; the build refuses it in production.  |
+| `NEXT_PUBLIC_SUPABASE_URL`     | the project URL                   | same                        | Supabase → Project Settings → Data API.                         |
+| `SUPABASE_SECRET_KEY`          | ✓ (secret key, `sb_secret_…`)     | ✓                           | Server-only; bypasses row level security. Never `NEXT_PUBLIC_`. |
+| `DB_SOURCE`                    | **unset**                         | unset                       | `off` is for CI only; the build refuses it in production.       |
+| `CONTENTFUL_MANAGEMENT_TOKEN`  | **never**                         | **never**                   | Local `.env.local` only, for `pnpm cms:*`.                      |
 
 `VERCEL_ENV` is set by Vercel. The app uses it to load analytics only on Vercel, to allow
 the Vercel toolbar on previews (CSP), and to hide `/styleguide` in production.
@@ -84,7 +87,23 @@ the existing Page preview URL works for them.
 The CSP lets `https://app.contentful.com` frame the site, for live preview. That host is
 in `src/config/cms-hosts.ts`, with the image host.
 
-## 3. Vercel
+## 3. Supabase (orders)
+
+Every checkout is saved to the `orders` and `order_items` tables before the customer is
+sent to WhatsApp, with the same ref (`RUHI-7K3M`) the message carries. Saving never
+blocks an order: if Supabase is down, the order still goes through WhatsApp and the
+error is in the Vercel logs (`[db] …`).
+
+- **Schema:** SQL in `supabase/migrations/`, applied once each, in order. With the
+  Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`. Never edit
+  one that has run; write a new one.
+- **Access:** row level security is on with no policies, so the publishable key can read
+  nothing. Only the server writes, with the secret key, through `create_order()`.
+- **Finding an order:** Table Editor → `orders`, search by `ref`. Change `status`
+  (`new` → `confirmed` → `delivered`, or `cancelled`) by hand for now.
+- **Check after launch:** place a test order and look for its ref in `orders`.
+
+## 4. Vercel
 
 - **Domain:** Project → Settings → Domains. Add the domain, then set
   `NEXT_PUBLIC_SITE_URL` to it and redeploy.
@@ -97,23 +116,24 @@ in `src/config/cms-hosts.ts`, with the image host.
   [securityheaders.com](https://securityheaders.com) or with
   `curl -sI https://<domain> | grep -i -E 'content-security|strict-transport'`.
 
-## 4. Launch checklist
+## 5. Launch checklist
 
 1. CI is green on `main` (lint, brand check, typecheck, unit tests, build, e2e and axe,
    Lighthouse).
-2. Migrations and seed run (§2). Policy pages reviewed and published.
+2. Migrations and seed run (§2). Policy pages reviewed and published. Supabase
+   migrations applied (§3).
 3. Site settings: WhatsApp number, business details, grievance officer and FSSAI number
    filled in and published.
 4. Every live product has real photos with alt text, and food products have food details
    copied from their labels.
 5. Production env vars set (§1), domain attached, `NEXT_PUBLIC_SITE_URL` matches it.
-6. Analytics and Speed Insights on (§3).
+6. Analytics and Speed Insights on (§4).
 7. On the live site, on a phone: add to bag, check out, and confirm the WhatsApp message
-   arrives as expected. Share a product link in WhatsApp and check the preview card.
+   arrives as expected, and that the order's ref is in Supabase `orders`. Share a product link in WhatsApp and check the preview card.
 8. Webhook: publish a small change; it shows within a minute.
 9. Search Console: add the domain and submit `https://<domain>/sitemap.xml`.
 
-## 5. Rollback
+## 6. Rollback
 
 **Code:** Vercel → Project → **Deployments**, find the last good deployment, **⋯ →
 Instant Rollback**. It switches the domain back in seconds, with no rebuild. Then revert
@@ -131,7 +151,7 @@ migration that reverses it, or fix fields by hand in Contentful. For bigger chan
 copy the space to a new Contentful environment first and test there
 (`CONTENTFUL_ENVIRONMENT`).
 
-## 6. Who to contact
+## 7. Who to contact
 
 | What                                       | Who                                                         |
 | ------------------------------------------ | ----------------------------------------------------------- |

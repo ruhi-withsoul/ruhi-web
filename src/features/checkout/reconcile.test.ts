@@ -220,6 +220,8 @@ describe("toOrderLines", () => {
     );
     expect(toOrderLines(result)).toEqual([
       {
+        productId: "pouch",
+        variantId: "200g",
         name: "Cashew Thank-you Pouch",
         variantLabel: "200 g",
         qty: 2,
@@ -227,6 +229,8 @@ describe("toOrderLines", () => {
         lineTotal: 130000,
       },
       {
+        productId: favours.id,
+        variantId: null,
         name: "Wedding Favour Pouch",
         variantLabel: null,
         qty: 25,

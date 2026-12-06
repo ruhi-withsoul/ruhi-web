@@ -51,3 +51,6 @@ next-env.d.ts
 /public/fixture-images/
 # Lighthouse CI reports.
 /.lighthouseci/
+
+# supabase CLI: local link state (project ref, versions)
+/supabase/.temp/
