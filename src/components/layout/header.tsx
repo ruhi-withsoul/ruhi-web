@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { BagButton } from "@/features/cart/bag-button";
@@ -12,10 +12,12 @@ import { MobileMenu } from "./mobile-menu";
 import { StickyHeader } from "./sticky-header";
 
 /**
- * Site header. Below lg: menu · wordmark · WhatsApp + bag. lg and up:
- * wordmark · nav · WhatsApp + bag. Server-rendered; only the menu, the
- * Shop dropdown, active links, the bag and the scroll hairline are client
- * leaves.
+ * Site header. Below lg: menu · wordmark · WhatsApp, account + bag (the
+ * account link moves into the menu below 360px). lg and up: wordmark ·
+ * nav · WhatsApp, account + bag. The account link never
+ * reads the session (the header stays static); /account decides.
+ * Server-rendered; only the menu, the Shop dropdown, active links, the bag
+ * and the scroll hairline are client leaves.
  */
 export function Header({ site }: { site: Site }) {
   return (
@@ -64,6 +66,15 @@ export function Header({ site }: { site: Site }) {
               WhatsApp
             </span>
           </a>
+          {/* Below 360px it would squeeze the wordmark under 80px (brand
+              rule); the menu has the same link. */}
+          <Link
+            href={routes.account}
+            aria-label="Your account"
+            className={iconButtonClassName("max-[359px]:hidden")}
+          >
+            <UserRound aria-hidden="true" className="size-6" />
+          </Link>
           {/* Fixed 44px slot: the count appears after mount without a shift. */}
           <div data-slot="cart" className="size-11 shrink-0">
             <BagButton />

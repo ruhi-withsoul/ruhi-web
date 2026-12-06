@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { hrefFor, opensInNewTab, resolveLink, routes } from "./routes";
+import {
+  hrefFor,
+  opensInNewTab,
+  resolveLink,
+  routes,
+  safeNextPath,
+} from "./routes";
 
 describe("routes", () => {
   it("serves the home page at /", () => {
@@ -82,5 +88,37 @@ describe("opensInNewTab", () => {
     expect(opensInNewTab("https://instagram.com/ruhi")).toBe(true);
     expect(opensInNewTab("mailto:hello@example.com")).toBe(false);
     expect(opensInNewTab("/shop")).toBe(false);
+  });
+});
+
+describe("safeNextPath", () => {
+  it.each(["/account", "/checkout", "/products/the-ruhi-box?x=1#top"])(
+    "keeps the site path %j",
+    (path) => {
+      expect(safeNextPath(path)).toBe(path);
+    },
+  );
+
+  it.each([
+    null,
+    undefined,
+    "",
+    "account",
+    "https://evil.example/",
+    "//evil.example",
+    "/\\evil.example",
+    "javascript:alert(1)",
+    "/\t/evil.example",
+    "/\n/evil.example",
+  ])("sends %j to the account page instead", (value) => {
+    expect(safeNextPath(value)).toBe("/account");
+  });
+
+  it("round-trips through signInThen", () => {
+    const next = new URL(
+      routes.signInThen("/checkout?a=1&b=2"),
+      "https://x.y",
+    ).searchParams.get("next");
+    expect(safeNextPath(next)).toBe("/checkout?a=1&b=2");
   });
 });

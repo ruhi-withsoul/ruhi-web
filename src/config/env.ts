@@ -12,6 +12,12 @@ const publicSchema = z.object({
       WHATSAPP_NUMBER_PATTERN,
       "Digits only, with country code and no +, e.g. 919812345678",
     ),
+  // Public by design: sign-in runs in the browser. Row level security, not
+  // secrecy, protects the data (supabase/migrations).
+  NEXT_PUBLIC_SUPABASE_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
+    .string()
+    .min(1, "Supabase → Project Settings → API keys → Publishable key"),
 });
 
 const requiredString = z.preprocess(blankAsUnset, z.string());
@@ -50,9 +56,8 @@ const serverSchema = z.object({
     blankAsUnset,
     z.enum(["supabase", "off"]).default("supabase"),
   ),
-  // Required when DB_SOURCE is "supabase" (checked below). The URL is public
-  // (accounts will use it in the browser); the secret key never is.
-  NEXT_PUBLIC_SUPABASE_URL: z.preprocess(blankAsUnset, z.url().optional()),
+  // Required when DB_SOURCE is "supabase" (checked below). Never public: it
+  // bypasses row level security.
   SUPABASE_SECRET_KEY: z.preprocess(blankAsUnset, z.string().optional()),
 });
 
@@ -73,11 +78,6 @@ const envSchema = publicSchema
       path: ["DB_SOURCE"],
     },
   )
-  .refine((env) => env.DB_SOURCE === "off" || env.NEXT_PUBLIC_SUPABASE_URL, {
-    message:
-      "Required unless DB_SOURCE=off (Supabase → Project Settings → API)",
-    path: ["NEXT_PUBLIC_SUPABASE_URL"],
-  })
   .refine((env) => env.DB_SOURCE === "off" || env.SUPABASE_SECRET_KEY, {
     message:
       "Required unless DB_SOURCE=off (Supabase → Project Settings → API keys)",
@@ -117,6 +117,9 @@ export function parsePublicEnv(
 const source = {
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   CONTENTFUL_SPACE_ID: process.env.CONTENTFUL_SPACE_ID,
   CONTENTFUL_ACCESS_TOKEN: process.env.CONTENTFUL_ACCESS_TOKEN,
   CONTENTFUL_PREVIEW_TOKEN: process.env.CONTENTFUL_PREVIEW_TOKEN,
@@ -126,7 +129,6 @@ const source = {
   VERCEL_ENV: process.env.VERCEL_ENV,
   CMS_SOURCE: process.env.CMS_SOURCE,
   DB_SOURCE: process.env.DB_SOURCE,
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
 };
 

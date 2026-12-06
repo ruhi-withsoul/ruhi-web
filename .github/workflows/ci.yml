@@ -30,8 +30,11 @@ jobs:
       CONTENTFUL_REVALIDATE_SECRET: ci-placeholder-secret
       CONTENTFUL_PREVIEW_SECRET: ci-placeholder-secret
       CMS_SOURCE: fixtures
-      # CI saves no orders: there is no database to reach.
+      # CI saves no orders: there is no database to reach. The public
+      # Supabase vars are placeholders; e2e never signs in.
       DB_SOURCE: "off"
+      NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7

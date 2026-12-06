@@ -1,15 +1,34 @@
 import "server-only";
 import { env } from "@/config/env";
+import {
+  currentAccountWith,
+  myOrdersWith,
+  profileWith,
+  saveProfileWith,
+} from "./supabase/account";
 import { getServerClient } from "./supabase/client";
 import { saveOrderWith } from "./supabase/orders";
-import type { NewOrder, SaveOrderResult } from "./types";
+import { getSessionClient } from "./supabase/session";
+import type {
+  Account,
+  MyOrder,
+  NewOrder,
+  Profile,
+  SaveOrderResult,
+} from "./types";
 
 /*
- * The site's database, server only. App code imports "@/lib/db" and
- * nothing below it; only lib/db/supabase knows Supabase (ESLint enforces).
+ * The site's database and accounts, server only. App code imports
+ * "@/lib/db" (server), "@/lib/db/browser" (sign-in in the browser) or
+ * "@/lib/db/proxy" (src/proxy.ts), nothing else; only lib/db/supabase knows
+ * Supabase (ESLint enforces).
+ *
+ * Functions that read the session read cookies: render their callers
+ * behind <Suspense>, or call them from a server action or route handler.
  */
 
 export type * from "./types";
+export { ORDER_STATUSES } from "./types";
 
 /**
  * Save a new order with its lines, both or neither. Never throws.
@@ -23,4 +42,51 @@ export async function saveOrder(order: NewOrder): Promise<SaveOrderResult> {
     console.error("[db] saveOrder failed", error);
     return { status: "failed" };
   }
+}
+
+/** The signed-in customer, verified, or null. Never throws. */
+export async function getCurrentAccount(): Promise<Account | null> {
+  return currentAccountWith(await getSessionClient());
+}
+
+/**
+ * Finish a sign-in that came back with a code (Google, or the link in a
+ * sign-in email): swap it for a session. Route handlers only (sets cookies).
+ */
+export async function finishSignIn(code: string): Promise<boolean> {
+  try {
+    const client = await getSessionClient();
+    const { error } = await client.auth.exchangeCodeForSession(code);
+    if (error) console.error("[db] sign-in exchange failed", error.code);
+    return !error;
+  } catch (error) {
+    console.error("[db] sign-in exchange threw", error);
+    return false;
+  }
+}
+
+/** Sign out on this device. Actions only (clears cookies). */
+export async function signOut(): Promise<void> {
+  const client = await getSessionClient();
+  await client.auth.signOut({ scope: "local" });
+}
+
+/** The signed-in customer's saved details, or null. */
+export async function getMyProfile(account: Account): Promise<Profile | null> {
+  return profileWith(await getSessionClient(), account.id);
+}
+
+/** Remember the signed-in customer's details. False if it failed. */
+export async function saveMyProfile(
+  account: Account,
+  profile: Profile,
+): Promise<boolean> {
+  return saveProfileWith(await getSessionClient(), account.id, profile);
+}
+
+/** The signed-in customer's orders, newest first; null if unreadable. */
+export async function listMyOrders(
+  account: Account,
+): Promise<MyOrder[] | null> {
+  return myOrdersWith(await getSessionClient(), account.id);
 }
