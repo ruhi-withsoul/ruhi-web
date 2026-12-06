@@ -39,6 +39,10 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 - Every `lib/cms` read is `'use cache'` + `cacheTag`; the Contentful webhook revalidates by tag.
 - One request per read (use `include` depth), never a fetch per card — the Free plan caps API calls.
 - Pages are static; no route `loading.tsx` (it makes every page flash its fallback).
+- Dynamic routes (`[slug]`, `[...path]`) read `params` inside `<Suspense>` with a page-shaped
+  skeleton: the App Shell is one per route and can't know the URL, so without it a click
+  waits for the server (Next warns in dev). Still static (`ensureStatic = "navigation"`),
+  and production still sends a real 404 or redirect.
 - Swapping CMS must touch only `lib/cms/contentful/`; ESLint enforces the import boundary.
 
 ## Content model

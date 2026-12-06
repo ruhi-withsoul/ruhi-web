@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { ListingHeader } from "@/components/shop/listing-header";
+import { ListingSkeleton } from "@/components/shop/listing-skeleton";
 import { ProductListing } from "@/components/shop/product-listing";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -57,9 +59,23 @@ export async function generateMetadata({
  * set. No sorting: the order is the point. (Pagination: see the TODO in
  * SortedProducts; a collection would page the same way past 24.)
  */
-export default async function CollectionPage({
+export default function CollectionPage({
   params,
 }: PageProps<"/collections/[slug]">) {
+  // The URL is read inside <Suspense>, so the App Shell (one per route) has
+  // something to show at once on a click instead of waiting for the server.
+  return (
+    <Suspense fallback={<ListingSkeleton label="Loading the collection…" />}>
+      <CollectionContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CollectionContent({
+  params,
+}: {
+  params: PageProps<"/collections/[slug]">["params"];
+}) {
   const { slug } = await params;
   const [collection, collections, site] = await Promise.all([
     getCollectionBySlug(slug),
