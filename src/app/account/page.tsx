@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { LoadingStatus } from "@/components/layout/loading-status";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Section } from "@/components/ui/section";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AccountSkeleton } from "@/features/account/account-skeleton";
 import { signOutAction } from "@/features/account/actions";
 import { OrderList } from "@/features/account/order-list";
 import { SavedDetailsForm } from "@/features/account/saved-details-form";
@@ -27,7 +26,7 @@ export default function AccountPage() {
   return (
     <Section tone="cream" space="page" className="min-h-svh">
       <Container width="narrow">
-        <Suspense fallback={<AccountLoading />}>
+        <Suspense fallback={<AccountSkeleton />}>
           <Account />
         </Suspense>
       </Container>
@@ -92,18 +91,5 @@ async function Account() {
         )}
       </section>
     </div>
-  );
-}
-
-function AccountLoading() {
-  return (
-    <LoadingStatus label="Loading your account…">
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="w-1/2" />
-        <Skeleton block className="h-48 w-full" />
-        <Skeleton block className="h-32 w-full" />
-      </div>
-    </LoadingStatus>
   );
 }
