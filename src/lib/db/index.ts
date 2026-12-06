@@ -17,9 +17,17 @@ import {
 import { getServerClient } from "./supabase/client";
 import { saveOrderWith } from "./supabase/orders";
 import { getSessionClient } from "./supabase/session";
+import {
+  cancelInviteWith,
+  claimInviteWith,
+  inviteWith,
+  removeWith,
+  teamWith,
+} from "./supabase/team";
 import type {
   Account,
   Admin,
+  InviteResult,
   MyOrder,
   NewOrder,
   OrderDetail,
@@ -31,6 +39,7 @@ import type {
   Profile,
   SaveOrderResult,
   StatusChangeResult,
+  Team,
 } from "./types";
 
 /*
@@ -44,7 +53,7 @@ import type {
  */
 
 export type * from "./types";
-export { ORDER_STATUSES } from "./types";
+export { ADMIN_ROLES, ORDER_STATUSES } from "./types";
 export { ORDER_LIST_LIMIT } from "./supabase/admin";
 
 /**
@@ -114,9 +123,15 @@ export async function listMyOrders(
 // own checks (getAdmin) decide what to show; the database decides what
 // can be read or changed.
 
-/** The signed-in person if they are on the Ruhi team, else null. */
+/**
+ * The signed-in person if they are on the Ruhi team, else null. Someone
+ * invited by email joins here, the first time they come signed in with it.
+ */
 export async function getAdmin(account: Account): Promise<Admin | null> {
-  return adminWith(await getSessionClient(), account.id);
+  const client = await getSessionClient();
+  const admin = await adminWith(client, account.id);
+  if (admin || !account.email) return admin;
+  return (await claimInviteWith(client)) ? adminWith(client, account.id) : null;
 }
 
 /** Tab counts and the overview strip; null if unreadable. */
@@ -157,4 +172,31 @@ export async function addOrderNote(
   body: string,
 ): Promise<boolean> {
   return addNoteWith(await getSessionClient(), ref, body);
+}
+
+// ---------------------------------------------------------------------------
+// The team (/admin/team). The database lets owners invite and remove staff,
+// and everyone on the team see who is on it.
+
+/** Everyone on the team and the invites still waiting; null if unreadable. */
+export async function getTeam(): Promise<Team | null> {
+  return teamWith(await getSessionClient());
+}
+
+/** Invite an email to the team as staff. Actions only. */
+export async function inviteAdmin(
+  email: string,
+  name: string,
+): Promise<InviteResult> {
+  return inviteWith(await getSessionClient(), email, name);
+}
+
+/** Take a staff member off the team. False if refused. Actions only. */
+export async function removeAdmin(userId: string): Promise<boolean> {
+  return removeWith(await getSessionClient(), userId);
+}
+
+/** Withdraw an unused invite. False if there was none. Actions only. */
+export async function cancelAdminInvite(email: string): Promise<boolean> {
+  return cancelInviteWith(await getSessionClient(), email);
 }

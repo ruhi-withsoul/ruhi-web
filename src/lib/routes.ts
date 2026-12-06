@@ -22,6 +22,8 @@ export const routes = {
   account: "/account",
   /** The orders desk, for the Ruhi team. */
   admin: "/admin",
+  /** Who is on the team; owners invite and remove people here. */
+  adminTeam: "/admin/team",
   /**
    * The desk with a tab, a search and an open order, each left out when
    * empty (the "open" tab is the default). Same keys the page reads.
