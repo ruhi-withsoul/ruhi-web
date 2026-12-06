@@ -18,6 +18,7 @@ export type CreateOrderArgs = {
     note: string;
     subtotal_paise: number;
     has_price_on_request: boolean;
+    user_id: string | null;
   };
   p_items: {
     product_id: string;
@@ -44,6 +45,7 @@ export function toCreateOrderArgs(order: NewOrder): CreateOrderArgs {
       note: order.note,
       subtotal_paise: order.subtotal,
       has_price_on_request: order.hasPriceOnRequest,
+      user_id: order.userId,
     },
     p_items: order.lines.map((line) => ({
       product_id: line.productId,

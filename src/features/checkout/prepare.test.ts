@@ -221,6 +221,7 @@ describe("prepare: saving the order", () => {
       note: "Ribbons in gold, please.",
       subtotal: 130000,
       hasPriceOnRequest: true,
+      userId: null,
       lines: [
         expect.objectContaining({ productId: "pouch", variantId: "200g" }),
         expect.objectContaining({ productId: "favours", variantId: null }),
@@ -268,5 +269,68 @@ describe("prepare: saving the order", () => {
     await prepare(lines, { ...details, name: "" }, deps({ saveOrder }));
     await prepare([], details, deps({ saveOrder }));
     expect(saveOrder).not.toHaveBeenCalled();
+  });
+});
+
+describe("prepare: signed in", () => {
+  const lines = [{ productId: "box", qty: 1 }];
+  const account = { id: "user-1", email: "anjali@example.com" };
+
+  it("links the order to the account and remembers the details", async () => {
+    const saveOrder = vi.fn(
+      async () => ({ status: "saved", id: "x" }) as const,
+    );
+    const rememberDetails = vi.fn(async () => true);
+    await prepare(
+      lines,
+      details,
+      deps({ saveOrder, rememberDetails, getAccount: async () => account }),
+    );
+    expect(saveOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-1" }),
+    );
+    expect(rememberDetails).toHaveBeenCalledWith(account, {
+      name: "Anjali Menon",
+      town: "Thrissur",
+      pincode: "680001",
+    });
+  });
+
+  it("treats a guest as a guest: no account, nothing remembered", async () => {
+    const saveOrder = vi.fn(
+      async () => ({ status: "saved", id: "x" }) as const,
+    );
+    const rememberDetails = vi.fn();
+    await prepare(
+      lines,
+      details,
+      deps({ saveOrder, rememberDetails, getAccount: async () => null }),
+    );
+    expect(saveOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: null }),
+    );
+    expect(rememberDetails).not.toHaveBeenCalled();
+  });
+
+  it("still sends the order when remembering details fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await prepare(
+      lines,
+      details,
+      deps({
+        getAccount: async () => account,
+        rememberDetails: async () => {
+          throw new Error("db down");
+        },
+      }),
+    );
+    expect(result.ok).toBe(true);
+    error.mockRestore();
+  });
+
+  it("asks for the account only once the order is valid", async () => {
+    const getAccount = vi.fn(async () => account);
+    await prepare(lines, { ...details, name: "" }, deps({ getAccount }));
+    expect(getAccount).not.toHaveBeenCalled();
   });
 });

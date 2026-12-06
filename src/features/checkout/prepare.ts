@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { MAX_LINES } from "@/features/cart/bag-store";
 import type { Product } from "@/lib/cms";
-import type { NewOrder, SaveOrderResult } from "@/lib/db";
+import type { Account, NewOrder, SaveOrderResult } from "@/lib/db";
 import { todayInKolkata } from "@/lib/dates";
 import { MAX_QUANTITY } from "@/lib/quantity";
-import { checkDetails, type FieldErrors } from "./details";
+import { checkDetails, type FieldErrors, type SavedDetails } from "./details";
 import { createOrderRef } from "./ref";
 import { hasBlockingLines, reconcileLines, toOrderLines } from "./reconcile";
 import type { BagLineInput, OrderDraft, Reconciliation } from "./types";
@@ -24,6 +24,13 @@ export type Deps = {
   saveOrder?: (order: NewOrder) => Promise<SaveOrderResult>;
   /** Recorded with the order: which provider will take it. */
   providerId?: string;
+  /** The signed-in customer (verified), or null for a guest. Never throws. */
+  getAccount?: () => Promise<Account | null>;
+  /** Remember their details for next time. Best effort. */
+  rememberDetails?: (
+    account: Account,
+    details: SavedDetails,
+  ) => Promise<unknown>;
 };
 
 /** New refs to try when one is taken (1 in ~1M each), before giving up. */
@@ -113,14 +120,35 @@ export async function prepare(
     details: check.details,
     earliestDate: reconciliation.earliestDate,
   };
-  return { ok: true, draft: await record(draft, deps, createRef) };
+  const account = (await deps.getAccount?.()) ?? null;
+  const saved = await record(draft, deps, createRef, account?.id ?? null);
+  if (account) await remember(account, check.details, deps);
+  return { ok: true, draft: saved };
 }
 
-/** The draft as a row for the database. */
-export function toNewOrder(draft: OrderDraft, provider: string): NewOrder {
+/** Keep name, town and pincode on their account. Never stops the order. */
+async function remember(
+  account: Account,
+  { name, town, pincode }: SavedDetails,
+  { rememberDetails }: Deps,
+): Promise<void> {
+  try {
+    await rememberDetails?.(account, { name, town, pincode });
+  } catch (error) {
+    console.error("[checkout] remembering details failed", error);
+  }
+}
+
+/** The draft as a row for the database. `userId` null for a guest. */
+export function toNewOrder(
+  draft: OrderDraft,
+  provider: string,
+  userId: string | null,
+): NewOrder {
   return {
     ref: draft.ref,
     provider,
+    userId,
     customerName: draft.details.name,
     town: draft.details.town,
     pincode: draft.details.pincode,
@@ -143,11 +171,12 @@ async function record(
   draft: OrderDraft,
   { saveOrder, providerId = "unknown" }: Deps,
   createRef: () => string,
+  userId: string | null,
 ): Promise<OrderDraft> {
   if (!saveOrder) return draft;
   let current = draft;
   for (let attempt = 1; attempt <= REF_ATTEMPTS; attempt++) {
-    const result = await saveOrder(toNewOrder(current, providerId));
+    const result = await saveOrder(toNewOrder(current, providerId, userId));
     if (result.status !== "duplicateRef") return current;
     current = { ...current, ref: createRef() };
   }

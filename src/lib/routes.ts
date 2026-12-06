@@ -18,6 +18,12 @@ export const routes = {
   collections: "/collections",
   checkout: "/checkout",
   checkoutSent: "/checkout/sent",
+  signIn: "/sign-in",
+  account: "/account",
+  /** Where Google and sign-in email links come back to (a route handler). */
+  authCallback: "/auth/callback",
+  /** Sign in, then come back to `next` (a site path). */
+  signInThen: (next: string) => `/sign-in?next=${encodeURIComponent(next)}`,
   /** A CMS page: "home" → "/", anything else → "/<slug>". */
   page: (slug: string) => (slug === HOME_SLUG ? "/" : `/${slug}`),
   product: (slug: string) => `/products/${slug}`,
@@ -82,3 +88,16 @@ export const NEW_TAB = {
   target: "_blank",
   rel: "noopener noreferrer",
 } as const;
+
+/**
+ * A "come back here after" value made safe: a path on this site, or the
+ * account page. Refuses other sites ("https://…", "//evil.example",
+ * "/\\evil.example"), so a sign-in link can't send someone elsewhere.
+ */
+export function safeNextPath(value: string | null | undefined): string {
+  if (!value || !value.startsWith("/")) return routes.account;
+  if (value.startsWith("//") || value.startsWith("/\\")) return routes.account;
+  // Control characters (tabs, newlines) can bend how a URL is read.
+  if (/[\u0000-\u001f\u007f]/.test(value)) return routes.account;
+  return value;
+}

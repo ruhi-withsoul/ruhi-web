@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describedBy } from "./field";
+import { describedBy } from "@/components/ui/field";
 
 describe("describedBy", () => {
   it("lists the hint, the error, then the others that are on", () => {

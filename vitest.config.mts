@@ -22,6 +22,8 @@ export default defineConfig({
       CONTENTFUL_PREVIEW_SECRET: "test-preview-secret-0",
       // Unit tests never reach a database; lib/db is tested with fakes.
       DB_SOURCE: "off",
+      NEXT_PUBLIC_SUPABASE_URL: "https://test.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
     },
   },
 });

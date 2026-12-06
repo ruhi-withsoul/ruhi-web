@@ -13,6 +13,7 @@ const order: NewOrder = {
   note: "",
   subtotal: 130000,
   hasPriceOnRequest: true,
+  userId: null,
   lines: [
     {
       productId: "pouch",
@@ -55,6 +56,7 @@ describe("toCreateOrderArgs", () => {
         note: "",
         subtotal_paise: 130000,
         has_price_on_request: true,
+        user_id: null,
       },
       p_items: [
         {

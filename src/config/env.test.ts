@@ -10,6 +10,7 @@ const valid = {
   CONTENTFUL_REVALIDATE_SECRET: "revalidate-secret-0123",
   CONTENTFUL_PREVIEW_SECRET: "preview-secret-01234",
   NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   SUPABASE_SECRET_KEY: "sb_secret_test",
 };
 
@@ -18,24 +19,29 @@ describe("parseEnv: database", () => {
     expect(parseEnv(valid).DB_SOURCE).toBe("supabase");
   });
 
-  it.each(["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SECRET_KEY"])(
-    "requires %s for Supabase",
-    (name) => {
-      expect(() => parseEnv({ ...valid, [name]: "" })).toThrow(
-        new RegExp(name),
-      );
-    },
-  );
+  it.each([
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SECRET_KEY",
+  ])("requires %s for Supabase", (name) => {
+    expect(() => parseEnv({ ...valid, [name]: "" })).toThrow(new RegExp(name));
+  });
 
-  it("needs no Supabase vars when the database is off", () => {
+  it("needs no secret key when saving orders is off", () => {
     expect(
+      parseEnv({ ...valid, DB_SOURCE: "off", SUPABASE_SECRET_KEY: undefined })
+        .DB_SOURCE,
+    ).toBe("off");
+  });
+
+  it("always needs the public Supabase vars: sign-in uses them", () => {
+    expect(() =>
       parseEnv({
         ...valid,
         DB_SOURCE: "off",
-        NEXT_PUBLIC_SUPABASE_URL: undefined,
-        SUPABASE_SECRET_KEY: undefined,
-      }).DB_SOURCE,
-    ).toBe("off");
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: undefined,
+      }),
+    ).toThrow(/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/);
   });
 
   it("refuses DB_SOURCE=off in production", () => {
@@ -84,10 +90,15 @@ describe("parseEnv", () => {
       parsePublicEnv({
         NEXT_PUBLIC_SITE_URL: valid.NEXT_PUBLIC_SITE_URL,
         NEXT_PUBLIC_WHATSAPP_NUMBER: valid.NEXT_PUBLIC_WHATSAPP_NUMBER,
+        NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co/",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+          valid.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       }),
     ).toEqual({
       NEXT_PUBLIC_SITE_URL: "https://ruhi.example",
       NEXT_PUBLIC_WHATSAPP_NUMBER: "919812345678",
+      NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
     });
   });
 

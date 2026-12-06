@@ -1,6 +1,7 @@
 "use client";
 
 import { subtotalBucket, track } from "@/lib/analytics";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,9 @@ import { CheckoutForm } from "./checkout-form";
 import type { DetailsDraft, FieldErrors } from "./details";
 import { getCheckoutProvider } from "./providers";
 import { hasBlockingLines } from "./reconcile";
-import { prepareOrder } from "./server";
+import { prepareOrder, type CheckoutAccount } from "./server";
 import { saveLastOrder } from "./session";
+import { useCheckoutAccount } from "./use-checkout-account";
 
 /**
  * Phones open WhatsApp in the same tab (the app takes over); computers get
@@ -37,12 +39,15 @@ function opensInSameTab(): boolean {
 export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
   const router = useRouter();
   const bag = useReconciledBag(true);
+  const who = useCheckoutAccount();
   const editButton = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState(false);
   const [serverErrors, setServerErrors] = useState<FieldErrors>();
   const [formError, setFormError] = useState<string | null>(null);
 
-  if (bag.state === "loading") return <BagLoading />;
+  // Both load in parallel; the form waits for the account so saved
+  // details are there from its first render.
+  if (bag.state === "loading" || who.state === "loading") return <BagLoading />;
   if (bag.state === "empty") return <EmptyBag />;
   if (bag.state === "error") {
     return (
@@ -170,6 +175,7 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
           Tell us who it is for, where and when. We will confirm everything with
           you on WhatsApp.
         </p>
+        <AccountNote account={who.account} />
         <div className="mt-8">
           <CheckoutForm
             today={reconciliation.today}
@@ -182,9 +188,34 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
             onEdit={() => {
               if (serverErrors) setServerErrors(undefined);
             }}
+            saved={who.account?.saved}
           />
         </div>
       </section>
     </div>
+  );
+}
+
+/** Signed in: where the order goes. A guest: signing in is offered, never needed. */
+function AccountNote({ account }: { account: CheckoutAccount }) {
+  if (account) {
+    return (
+      <p className="mt-3 text-small">
+        {account.email ? <>Signed in as {account.email}. </> : null}
+        This order will be saved to your account.
+      </p>
+    );
+  }
+  return (
+    <p className="mt-3 text-small">
+      Ordering as a guest.{" "}
+      <Link
+        href={routes.signInThen(routes.checkout)}
+        className="font-semibold underline decoration-(color:--rule) underline-offset-4"
+      >
+        Sign in
+      </Link>{" "}
+      to keep your orders and details in one place. It is optional.
+    </p>
   );
 }
