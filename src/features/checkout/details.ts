@@ -73,6 +73,18 @@ export function dateProblem(
   return null;
 }
 
+/** The first message for each field. */
+function errorsFrom(error: z.ZodError): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+    if (typeof field === "string" && !(field in errors)) {
+      errors[field as DetailsField] = issue.message;
+    }
+  }
+  return errors;
+}
+
 type DetailsCheck =
   { ok: true; details: OrderDetails } | { ok: false; errors: FieldErrors };
 
@@ -82,15 +94,7 @@ export function checkDetails(
   { earliestDate, today }: { earliestDate: string; today: string },
 ): DetailsCheck {
   const parsed = detailsSchema.safeParse(input);
-  const errors: FieldErrors = {};
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0];
-      if (typeof field === "string" && !(field in errors)) {
-        errors[field as DetailsField] = issue.message;
-      }
-    }
-  }
+  const errors: FieldErrors = parsed.success ? {} : errorsFrom(parsed.error);
   const neededBy =
     typeof input === "object" && input !== null && "neededBy" in input
       ? String(input.neededBy)
@@ -103,4 +107,43 @@ export function checkDetails(
     return { ok: false, errors };
   }
   return { ok: true, details: parsed.data };
+}
+
+// ---------------------------------------------------------------------------
+// Saved details (accounts): the part of the form worth remembering.
+
+const profileSchema = detailsSchema.pick({
+  name: true,
+  town: true,
+  pincode: true,
+});
+
+/** Name, town and pincode: what an account remembers for next time. */
+export type SavedDetails = z.output<typeof profileSchema>;
+
+type ProfileCheck =
+  { ok: true; details: SavedDetails } | { ok: false; errors: FieldErrors };
+
+/** Validate saved details with the checkout form's own rules. */
+export function checkSavedDetails(input: unknown): ProfileCheck {
+  const parsed = profileSchema.safeParse(input);
+  return parsed.success
+    ? { ok: true, details: parsed.data }
+    : { ok: false, errors: errorsFrom(parsed.error) };
+}
+
+/**
+ * The form with saved details in the fields that are still empty. What
+ * the customer has typed always wins.
+ */
+export function fillEmpty(
+  draft: DetailsDraft,
+  saved: Partial<SavedDetails>,
+): DetailsDraft {
+  const next = { ...draft };
+  for (const field of ["name", "town", "pincode"] as const) {
+    const value = saved[field];
+    if (value && !next[field].trim()) next[field] = value;
+  }
+  return next;
 }

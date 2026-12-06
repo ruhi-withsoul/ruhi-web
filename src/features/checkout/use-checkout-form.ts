@@ -10,11 +10,13 @@ import {
 } from "react";
 import {
   checkDetails,
+  fillEmpty,
   type DetailsDraft,
   type DetailsField,
   type FieldErrors,
+  type SavedDetails,
 } from "./details";
-import { describedBy } from "./field";
+import { describedBy } from "@/components/ui/field";
 import { loadDetails, saveDetails } from "./session";
 
 /** Fields in page order, for moving focus to the first problem. */
@@ -31,6 +33,8 @@ type CheckoutFormOptions = {
   onSubmit: (details: DetailsDraft) => void;
   /** Any edit: server messages are out of date from here. */
   onEdit?: () => void;
+  /** A signed-in customer's saved details, for the fields still empty. */
+  saved?: SavedDetails | null;
 };
 
 type InputOptions = {
@@ -54,12 +58,16 @@ export function useCheckoutForm({
   serverErrors,
   onSubmit,
   onEdit,
+  saved,
 }: CheckoutFormOptions) {
   const id = useId();
   const fieldId = (field: DetailsField) => `${id}-${field}`;
-  // The form mounts only after the bag has loaded in the browser, so
-  // reading sessionStorage here can't cause a hydration mismatch.
-  const [details, setDetails] = useState<DetailsDraft>(loadDetails);
+  // The form mounts only after the bag (and account) have loaded in the
+  // browser, so reading sessionStorage here can't cause a hydration
+  // mismatch. Saved details fill only what this session hasn't typed.
+  const [details, setDetails] = useState<DetailsDraft>(() =>
+    fillEmpty(loadDetails(), saved ?? {}),
+  );
   const [tried, setTried] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const shown: FieldErrors = { ...errors, ...serverErrors };

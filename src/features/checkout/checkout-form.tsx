@@ -13,8 +13,9 @@ import {
   isOutsideKerala,
   type DetailsDraft,
   type FieldErrors,
+  type SavedDetails,
 } from "./details";
-import { Field, inputClassName } from "./field";
+import { Field, inputClassName } from "@/components/ui/field";
 import { useCheckoutForm } from "./use-checkout-form";
 
 const OUTSIDE_KERALA_MESSAGE =
@@ -36,6 +37,8 @@ type CheckoutFormProps = {
   onSubmit: (details: DetailsDraft) => void;
   /** Any edit: server messages are out of date from here. */
   onEdit?: () => void;
+  /** A signed-in customer's saved details, for the fields still empty. */
+  saved?: SavedDetails | null;
 };
 
 /**
@@ -53,6 +56,7 @@ export function CheckoutForm({
   formError,
   onSubmit,
   onEdit,
+  saved,
 }: CheckoutFormProps) {
   const form = useCheckoutForm({
     dates: { today, earliestDate },
@@ -61,6 +65,7 @@ export function CheckoutForm({
     serverErrors,
     onSubmit,
     onEdit,
+    saved,
   });
   const { id, fieldId, details, shown } = form;
   const outside = isOutsideKerala(details.pincode);

@@ -20,20 +20,21 @@ const contentfulPackages = [
   },
 ];
 
-const supabasePackages = [
-  {
-    name: "@supabase/supabase-js",
+const supabasePackages = ["@supabase/supabase-js", "@supabase/ssr"].map(
+  (name) => ({
+    name,
     message: 'Use "@/lib/db". Only src/lib/db/supabase talks to Supabase.',
-  },
-];
+  }),
+);
 
 const cmsInternals = {
   group: ["@/lib/cms/*", "**/lib/cms/*"],
   message: 'Import from "@/lib/cms"; its internals may change with the CMS.',
 };
 
+// Three doors in: "@/lib/db" (server), its browser sign-in and the proxy hook.
 const dbInternals = {
-  group: ["@/lib/db/*", "**/lib/db/*"],
+  group: ["@/lib/db/*", "**/lib/db/*", "!@/lib/db/browser", "!@/lib/db/proxy"],
   message:
     'Import from "@/lib/db"; its internals may change with the database.',
 };

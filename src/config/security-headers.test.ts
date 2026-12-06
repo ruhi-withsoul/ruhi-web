@@ -11,6 +11,18 @@ const directives = (csp: string) =>
   );
 
 describe("contentSecurityPolicy", () => {
+  it("lets the browser reach the Supabase project for sign-in, and only it", () => {
+    const csp = directives(
+      contentSecurityPolicy({
+        dev: false,
+        vercelPreview: false,
+        supabaseUrl: "https://abcd.supabase.co/",
+      }),
+    );
+    expect(csp.get("connect-src")).toContain("https://abcd.supabase.co");
+    expect(csp.get("connect-src")?.join(" ")).not.toMatch(/\*/);
+  });
+
   const prod = directives(
     contentSecurityPolicy({ dev: false, vercelPreview: false }),
   );

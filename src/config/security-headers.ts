@@ -15,6 +15,8 @@ type Options = {
   dev: boolean;
   /** A Vercel preview deployment: the Vercel toolbar loads from vercel.live. */
   vercelPreview: boolean;
+  /** The Supabase project URL: sign-in talks to its Auth API from the browser. */
+  supabaseUrl?: string;
 };
 
 /** Vercel Web Analytics' debug script in development; in production it is same-origin (/_vercel/insights). */
@@ -22,8 +24,13 @@ const VERCEL_SCRIPTS = "https://va.vercel-scripts.com";
 /** The comments toolbar on preview deployments. */
 const VERCEL_LIVE = "https://vercel.live";
 
-export function contentSecurityPolicy({ dev, vercelPreview }: Options): string {
+export function contentSecurityPolicy({
+  dev,
+  vercelPreview,
+  supabaseUrl,
+}: Options): string {
   const preview = (...sources: string[]) => (vercelPreview ? sources : []);
+  const supabase = supabaseUrl ? [new URL(supabaseUrl).origin] : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": [
@@ -48,6 +55,7 @@ export function contentSecurityPolicy({ dev, vercelPreview }: Options): string {
     "connect-src": [
       "'self'",
       VERCEL_SCRIPTS,
+      ...supabase,
       ...preview(VERCEL_LIVE, "wss://ws-us3.pusher.com"),
     ],
     "frame-src": vercelPreview ? [VERCEL_LIVE] : ["'none'"],

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  EMPTY_DETAILS,
   MESSAGES,
   NOTE_MAX,
   checkDetails,
+  checkSavedDetails,
   dateProblem,
+  fillEmpty,
   isOutsideKerala,
 } from "./details";
 
@@ -100,5 +103,40 @@ describe("dateProblem", () => {
     expect(dateProblem("2026-02-30", "2026-12-05", "2026-12-02")).toBe(
       MESSAGES.neededBy,
     );
+  });
+});
+
+describe("checkSavedDetails", () => {
+  it("accepts name, town and pincode, trimmed", () => {
+    expect(
+      checkSavedDetails({ name: " Anjali ", town: "Kochi", pincode: "682001" }),
+    ).toEqual({
+      ok: true,
+      details: { name: "Anjali", town: "Kochi", pincode: "682001" },
+    });
+  });
+
+  it("uses the checkout form's messages", () => {
+    expect(
+      checkSavedDetails({ name: "", town: "Kochi", pincode: "12" }),
+    ).toEqual({
+      ok: false,
+      errors: { name: MESSAGES.name, pincode: MESSAGES.pincode },
+    });
+  });
+});
+
+describe("fillEmpty", () => {
+  const empty = { ...EMPTY_DETAILS };
+
+  it("fills empty fields from saved details", () => {
+    expect(
+      fillEmpty(empty, { name: "Anjali", town: "Kochi", pincode: "682001" }),
+    ).toEqual({ ...empty, name: "Anjali", town: "Kochi", pincode: "682001" });
+  });
+
+  it("never overwrites what was typed, and leaves date and note alone", () => {
+    const typed = { ...empty, name: "Rahul", neededBy: "2026-12-20" };
+    expect(fillEmpty(typed, { name: "Anjali", town: "" })).toEqual(typed);
   });
 });

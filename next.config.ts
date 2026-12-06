@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           dev: process.env.NODE_ENV === "development",
           vercelPreview: process.env.VERCEL_ENV === "preview",
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
         }),
       },
     ];

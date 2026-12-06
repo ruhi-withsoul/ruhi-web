@@ -15,6 +15,7 @@ const PAGES = [
   "/products/the-ruhi-box",
   "/privacy",
   "/contact",
+  "/sign-in",
   "/this-page-does-not-exist",
 ];
 

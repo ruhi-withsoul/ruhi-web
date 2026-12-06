@@ -1,7 +1,13 @@
 "use server";
 
 import { getProductsByIds } from "@/lib/cms";
-import { saveOrder } from "@/lib/db";
+import {
+  getCurrentAccount,
+  getMyProfile,
+  saveMyProfile,
+  saveOrder,
+  type Profile,
+} from "@/lib/db";
 import { CHECKOUT_PROVIDER_ID } from "./providers";
 import {
   LOAD_FAILED_MESSAGE,
@@ -24,7 +30,30 @@ const orderDeps = {
   ...deps,
   saveOrder,
   providerId: CHECKOUT_PROVIDER_ID,
+  getAccount: getCurrentAccount,
+  rememberDetails: saveMyProfile,
 };
+
+/** Who is checking out: a guest (null), or an account and its saved details. */
+export type CheckoutAccount = {
+  email: string | null;
+  saved: Profile | null;
+} | null;
+
+/**
+ * For the checkout form: fill in saved details and say who is signed in.
+ * Null for a guest, or if the account can't be read (checkout goes on).
+ */
+export async function loadCheckoutAccount(): Promise<CheckoutAccount> {
+  try {
+    const account = await getCurrentAccount();
+    if (!account) return null;
+    return { email: account.email, saved: await getMyProfile(account) };
+  } catch (error) {
+    console.error("[checkout] loadCheckoutAccount failed", error);
+    return null;
+  }
+}
 
 /**
  * The bag priced as of now: current name, image, option and unit price
