@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.1.1...v0.2.0) (2026-12-06)
+
+
+### Features
+
+* **accounts:** optional accounts with email code or Google sign-in ([#27](https://github.com/ruhi-withsoul/ruhi-web/issues/27)) ([a4f3db0](https://github.com/ruhi-withsoul/ruhi-web/commit/a4f3db0e88f01f23fd9737d15b1d87cb53f137cc))
+* **admin:** orders desk for the Ruhi team at /admin ([#28](https://github.com/ruhi-withsoul/ruhi-web/issues/28)) ([1cf3327](https://github.com/ruhi-withsoul/ruhi-web/commit/1cf3327f2b76991542f32c9cd7ed8ee07b0e1ca6))
+* **admin:** team page where owners invite and remove admins ([#29](https://github.com/ruhi-withsoul/ruhi-web/issues/29)) ([057c10a](https://github.com/ruhi-withsoul/ruhi-web/commit/057c10a8dfdec88bb051a92f15ebaf92779a0deb))
+* **admin:** team page where owners invite and remove admins ([#30](https://github.com/ruhi-withsoul/ruhi-web/issues/30)) ([358e0ef](https://github.com/ruhi-withsoul/ruhi-web/commit/358e0ef451b70a040f486e5254252ffb90dac353))
+* **orders:** save every checkout to Supabase before WhatsApp ([#24](https://github.com/ruhi-withsoul/ruhi-web/issues/24)) ([083f3d6](https://github.com/ruhi-withsoul/ruhi-web/commit/083f3d63f1af8a4006cfdf0ef78b2ac1c95f9e41))
+
 ## [0.1.1](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.1.0...v0.1.1) (2026-12-04)
 
 
