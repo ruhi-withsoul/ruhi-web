@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +10,12 @@ import { AccountSkeleton } from "@/features/account/account-skeleton";
 import { signOutAction } from "@/features/account/actions";
 import { OrderList } from "@/features/account/order-list";
 import { SavedDetailsForm } from "@/features/account/saved-details-form";
-import { getCurrentAccount, getMyProfile, listMyOrders } from "@/lib/db";
+import {
+  getAdmin,
+  getCurrentAccount,
+  getMyProfile,
+  listMyOrders,
+} from "@/lib/db";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -20,7 +26,8 @@ export const metadata: Metadata = {
 /**
  * The signed-in customer's details and orders. The shell is static; the
  * account streams in behind Suspense (it reads the session). src/proxy.ts
- * refreshes the session first.
+ * refreshes the session first, and sends signed-out visitors to sign in.
+ * Team members also get a button to the orders desk.
  */
 export default function AccountPage() {
   return (
@@ -37,9 +44,10 @@ export default function AccountPage() {
 async function Account() {
   const account = await getCurrentAccount();
   if (!account) redirect(routes.signInThen(routes.account));
-  const [profile, orders] = await Promise.all([
+  const [profile, orders, admin] = await Promise.all([
     getMyProfile(account),
     listMyOrders(account),
+    getAdmin(account),
   ]);
 
   return (
@@ -48,11 +56,21 @@ async function Account() {
         <Heading as="h1">Your account</Heading>
         <div className="flex flex-wrap items-center justify-between gap-4">
           {account.email && <p>Signed in as {account.email}</p>}
-          <form action={signOutAction}>
-            <Button type="submit" variant="secondary">
-              Sign out
-            </Button>
-          </form>
+          <div className="flex flex-wrap gap-3">
+            {/* The team's way in: the header stays static and never
+                knows who is signed in. */}
+            {admin && (
+              <Button href={routes.admin}>
+                <ClipboardList aria-hidden="true" className="size-5" />
+                Orders desk
+              </Button>
+            )}
+            <form action={signOutAction}>
+              <Button type="submit" variant="secondary">
+                Sign out
+              </Button>
+            </form>
+          </div>
         </div>
       </header>
 
