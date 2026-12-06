@@ -7,7 +7,13 @@ import {
   ProductPurchase,
   type PurchasableProduct,
 } from "@/components/product/product-purchase";
+import {
+  productGridClassName,
+  productPhotoColumnClassName,
+  productSectionClassName,
+} from "@/components/product/product-layout";
 import { ProductPurchaseFromUrl } from "@/components/product/product-purchase-from-url";
+import { ProductSkeleton } from "@/components/product/product-skeleton";
 import { GoldRule } from "@/components/brand/gold-rule";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
@@ -95,10 +101,24 @@ function purchasable(product: Product): PurchasableProduct {
  * quantity, order button, details. From lg the gallery sits left (sticky)
  * and everything else on the right. Static: the option in ?variant= is
  * read in the browser (ProductPurchaseFromUrl).
+ *
+ * The slug is read inside <Suspense>: the App Shell (one per route, shared
+ * by every product link) can't know which product, so a click shows the
+ * skeleton at once instead of waiting for the server.
  */
-export default async function ProductPage({
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({
   params,
-}: PageProps<"/products/[slug]">) {
+}: {
+  params: PageProps<"/products/[slug]">["params"];
+}) {
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
   const [trail, related, site] = await Promise.all([
@@ -116,14 +136,13 @@ export default async function ProductPage({
   return (
     <>
       <JsonLd data={productJsonLd(product, path)} />
-      <Section tone="cream" className="pt-4 pb-16 sm:pb-24">
+      <Section tone="cream" className={productSectionClassName}>
         <Container>
           <Breadcrumbs
             crumbs={shopCrumbs(trail ?? [], { name: product.name, href: path })}
           />
-          <div className="mt-4 grid items-start gap-8 md:grid-cols-[clamp(15rem,(100svh-18rem)*0.8,50%-1.25rem)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[clamp(20rem,(100svh-18rem)*0.8,50%-2rem)_minmax(0,1fr)] lg:gap-16">
-            {/* The photo column is capped so photo and thumbnails fit the screen. */}
-            <div className="md:sticky md:top-28 short:static">
+          <div className={productGridClassName}>
+            <div className={productPhotoColumnClassName}>
               <ProductGallery
                 images={product.images}
                 name={product.name}

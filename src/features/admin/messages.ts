@@ -1,4 +1,4 @@
-import type { OrderFilter, OrderStatus } from "@/lib/db";
+import type { AdminRole, OrderFilter, OrderStatus } from "@/lib/db";
 
 /*
  * Desk copy in one place. The team's words, not the customer's: a new
@@ -63,3 +63,29 @@ export const PROVIDER_LABELS: Record<string, string> = {
 
 /** Max length of a private note (the database checks 1000 too). */
 export const NOTE_MAX = 1000;
+
+/** Max length of a team member's name (the database checks 40 too). */
+export const TEAM_NAME_MAX = 40;
+
+export const ROLE_LABELS: Record<AdminRole, string> = {
+  owner: "Owner",
+  staff: "Staff",
+};
+
+/** What the team page says after an invite. */
+export const INVITE_DONE = {
+  added: (name: string) => `${name} is on the team now.`,
+  invited: (name: string, email: string) =>
+    `Invited. ${name} joins the first time they sign in with ${email} and open the orders desk.`,
+} as const;
+
+export const TEAM_PROBLEMS = {
+  signedOut: "Please sign in again.",
+  notOwner: "Only an owner can change the team.",
+  badEmail: "Enter an email address, like name@example.com.",
+  badName: `Enter a name of up to ${TEAM_NAME_MAX} characters.`,
+  already: "That email is on the team already.",
+  failed: "That didn't save. Please try again.",
+} as const;
+
+export type TeamProblem = keyof typeof TEAM_PROBLEMS;

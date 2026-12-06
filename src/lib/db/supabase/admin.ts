@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
+  ADMIN_ROLES,
   ORDER_STATUSES,
   type Admin,
   type OrderDetail,
@@ -32,7 +33,7 @@ export async function adminWith(
 ): Promise<Admin | null> {
   const { data, error } = await client
     .from("admins")
-    .select("user_id, name")
+    .select("user_id, name, role")
     .eq("user_id", accountId)
     .maybeSingle();
   if (error) {
@@ -40,10 +41,18 @@ export async function adminWith(
     return null;
   }
   const parsed = z
-    .object({ user_id: z.string(), name: z.string() })
+    .object({
+      user_id: z.string(),
+      name: z.string(),
+      role: z.enum(ADMIN_ROLES),
+    })
     .safeParse(data);
   return parsed.success
-    ? { id: parsed.data.user_id, name: parsed.data.name }
+    ? {
+        id: parsed.data.user_id,
+        name: parsed.data.name,
+        role: parsed.data.role,
+      }
     : null;
 }
 

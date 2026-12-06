@@ -17,7 +17,7 @@ src/
   hooks/          shared client hooks (usePointerDownOutside, useModalDialog)
   features/
     account/      sign-in form, account page parts, account actions
-    admin/        the orders desk: list, search, order detail, status and note actions
+    admin/        the orders desk (list, search, order detail, status and note actions) and the team page
     cart/         bag store, hooks, drawer
     checkout/     provider interface + providers (whatsapp now, payments later)
   lib/
@@ -39,6 +39,10 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 - Every `lib/cms` read is `'use cache'` + `cacheTag`; the Contentful webhook revalidates by tag.
 - One request per read (use `include` depth), never a fetch per card — the Free plan caps API calls.
 - Pages are static; no route `loading.tsx` (it makes every page flash its fallback).
+- Dynamic routes (`[slug]`, `[...path]`) read `params` inside `<Suspense>` with a page-shaped
+  skeleton: the App Shell is one per route and can't know the URL, so without it a click
+  waits for the server (Next warns in dev). Still static (`ensureStatic = "navigation"`),
+  and production still sends a real 404 or redirect.
 - Swapping CMS must touch only `lib/cms/contentful/`; ESLint enforces the import boundary.
 
 ## Content model
@@ -68,8 +72,10 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 
 ## Orders desk (/admin)
 
-- For the team in `public.admins`, added by hand in the SQL editor (see the
-  `*_admin.sql` migration). The database decides: row level security lets admins read
+- For the team in `public.admins`. Owners invite people by email and remove staff at
+  `/admin/team` (`*_admin_team.sql`); an invite is taken up when that verified email
+  signs in and opens `/admin` (`getAdmin`). Owners can't be removed from the site;
+  make or unmake one in the SQL editor. The database decides: row level security lets admins read
   every order, change only `status`, and read and add notes; everyone else sees
   only their own orders. The page and actions check `getAdmin()` too, for clear messages.
 - Every status change is logged in `order_events` by a trigger (who, when), even from

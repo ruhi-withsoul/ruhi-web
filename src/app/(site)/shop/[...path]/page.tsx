@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { categoryIndex } from "@/components/shop/category-options";
 import { CategorySelect } from "@/components/shop/category-select";
 import { ListingHeader } from "@/components/shop/listing-header";
+import { ListingSkeleton } from "@/components/shop/listing-skeleton";
 import { SortedProducts } from "@/components/shop/sorted-products";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -57,9 +59,21 @@ export async function generateMetadata({
 }
 
 /** One category, with every product in it and in the categories below it. */
-export default async function CategoryPage({
+export default function CategoryPage({ params }: PageProps<"/shop/[...path]">) {
+  // The URL is read inside <Suspense>, so the App Shell (one per route) has
+  // something to show at once on a click instead of waiting for the server.
+  return (
+    <Suspense fallback={<ListingSkeleton label="Loading the category…" />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CategoryContent({
   params,
-}: PageProps<"/shop/[...path]">) {
+}: {
+  params: PageProps<"/shop/[...path]">["params"];
+}) {
   const { path } = await params;
   const [category, trail, tree, site] = await Promise.all([
     getCategoryByPath(path),

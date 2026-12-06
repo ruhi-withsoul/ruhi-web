@@ -120,3 +120,10 @@ test("signed out, the orders desk asks you to sign in and comes back after", asy
     page.getByRole("heading", { level: 1, name: "Sign in" }),
   ).toBeVisible();
 });
+
+test("signed out, the team page asks you to sign in and comes back after", async ({
+  page,
+}) => {
+  await page.goto("/admin/team");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Fteam$/);
+});

@@ -1,4 +1,4 @@
-import { Store } from "lucide-react";
+import { Store, Users } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -10,7 +10,7 @@ import { routes } from "@/lib/routes";
 
 /**
  * The orders desk's own frame, instead of the shop's header and footer: a
- * slim plum bar with the wordmark, a way to the shop and sign out. Static;
+ * slim plum bar with the wordmark, the team, a way to the shop and sign out. Static;
  * the page reads the session.
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
@@ -29,6 +29,13 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             </span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link
+              href={routes.adminTeam}
+              className={buttonClassName("secondary", "px-3 sm:px-4")}
+            >
+              <Users aria-hidden="true" className="size-5" />
+              <span className="max-sm:sr-only">Team</span>
+            </Link>
             <Link
               href={routes.shop}
               className={buttonClassName("secondary", "px-3 sm:px-4")}

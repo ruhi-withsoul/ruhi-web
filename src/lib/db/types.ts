@@ -107,12 +107,46 @@ export type SignInResult = { ok: true } | { ok: false; problem: SignInProblem };
 // ---------------------------------------------------------------------------
 // Orders desk (/admin)
 
+export const ADMIN_ROLES = ["owner", "staff"] as const;
+
+/** Owners also invite and remove staff; staff work the orders desk. */
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
 /** Someone on the Ruhi team, as the database's admins table says. */
 export type Admin = {
   id: string;
   /** As shown in an order's history, e.g. "Nithin". */
   name: string;
+  role: AdminRole;
 };
+
+/** One person on the team page. */
+export type TeamMember = Admin & {
+  email: string;
+  /** ISO 8601: when they joined. */
+  addedAt: string;
+};
+
+/** An email invited to the team that hasn't signed in yet. */
+export type TeamInvite = {
+  email: string;
+  name: string;
+  /** ISO 8601. */
+  invitedAt: string;
+};
+
+export type Team = { members: TeamMember[]; invites: TeamInvite[] };
+
+export type InviteResult =
+  /** They had signed in before and are on the team now. */
+  | "added"
+  /** They join when they first sign in with that email. */
+  | "invited"
+  /** That email is on the team already. */
+  | "already"
+  /** Only an owner can invite. */
+  | "denied"
+  | "failed";
 
 /** What the desk's list shows. "open" is new + confirmed. */
 export type OrderFilter = "open" | OrderStatus | "all";

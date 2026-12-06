@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { ComingSoon } from "@/components/layout/coming-soon";
 import { withIllustrations } from "@/components/sections/illustrated-pages";
 import {
@@ -50,7 +52,21 @@ export async function generateMetadata({
   return page.seo?.ogImage ? metadata : withBrandShareImage(metadata);
 }
 
-export default async function CmsPage({ params }: PageProps<"/[slug]">) {
+export default function CmsPage({ params }: PageProps<"/[slug]">) {
+  // The URL is read inside <Suspense>, so the App Shell (one per route) has
+  // something to show at once on a click instead of waiting for the server.
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <CmsContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CmsContent({
+  params,
+}: {
+  params: PageProps<"/[slug]">["params"];
+}) {
   const { slug } = await params;
   // The home page lives at "/" only.
   if (slug === HOME_SLUG) permanentRedirect(routes.home);
