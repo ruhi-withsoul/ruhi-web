@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   addMonths,
+  daysBetween,
   formatDay,
   formatLongDate,
   formatMonth,
+  formatShortDateTime,
   formatShortDate,
   isIsoDate,
   monthWeeks,
@@ -88,5 +90,27 @@ describe("calendar", () => {
   it("names months and days", () => {
     expect(formatMonth("2026-12-05")).toBe("December 2026");
     expect(formatDay("2026-12-05")).toBe("Saturday, 5 December 2026");
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts calendar days either way, across months", () => {
+    expect(daysBetween("2026-12-01", "2026-12-03")).toBe(2);
+    expect(daysBetween("2026-12-03", "2026-12-01")).toBe(-2);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    expect(daysBetween("2026-12-05", "2026-12-05")).toBe(0);
+  });
+});
+
+describe("formatShortDateTime", () => {
+  it("shows India's date and clock", () => {
+    // 10:35 UTC is 4:05 pm IST.
+    expect(formatShortDateTime(new Date("2026-12-06T10:35:00Z"))).toBe(
+      "6 Dec, 4:05 pm",
+    );
+    // 19:00 UTC on the 6th is already 12:30 am on the 7th in India.
+    expect(formatShortDateTime(new Date("2026-12-06T19:00:00Z"))).toBe(
+      "7 Dec, 12:30 am",
+    );
   });
 });

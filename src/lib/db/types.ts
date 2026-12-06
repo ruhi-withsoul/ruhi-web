@@ -103,3 +103,80 @@ export type SignInProblem =
   | "failed";
 
 export type SignInResult = { ok: true } | { ok: false; problem: SignInProblem };
+
+// ---------------------------------------------------------------------------
+// Orders desk (/admin)
+
+/** Someone on the Ruhi team, as the database's admins table says. */
+export type Admin = {
+  id: string;
+  /** As shown in an order's history, e.g. "Nithin". */
+  name: string;
+};
+
+/** What the desk's list shows. "open" is new + confirmed. */
+export type OrderFilter = "open" | OrderStatus | "all";
+
+/** One row in the desk's list. */
+export type OrderSummary = {
+  ref: string;
+  status: OrderStatus;
+  customerName: string;
+  town: string;
+  /** ISO 8601. */
+  placedAt: string;
+  /** YYYY-MM-DD. */
+  neededBy: string;
+  /** Paise. */
+  subtotal: number;
+  hasPriceOnRequest: boolean;
+  /** Items across all lines. */
+  itemCount: number;
+};
+
+/** A status change or a private note, newest last. */
+export type OrderEvent =
+  | { kind: "status"; status: OrderStatus; at: string; by: string | null }
+  | { kind: "note"; body: string; at: string; by: string | null };
+
+/** Everything about one order, for the desk's detail panel. */
+export type OrderDetail = OrderSummary & {
+  pincode: string;
+  /** YYYY-MM-DD: the first date we could have it ready, when ordered. */
+  earliestDate: string;
+  /** The customer's note at checkout; may be empty. */
+  note: string;
+  provider: string;
+  /** Placed while signed in (else a guest). */
+  hasAccount: boolean;
+  lines: {
+    name: string;
+    variantLabel: string | null;
+    qty: number;
+    /** Paise, or null for price on request. */
+    unitPrice: number | null;
+    lineTotal: number | null;
+  }[];
+  history: OrderEvent[];
+};
+
+/** The overview strip and the tab counts. */
+export type OrderOverview = {
+  counts: Record<OrderStatus, number>;
+  /** Open and past their needed-by date. */
+  overdue: number;
+  /** Open and needed within the "soon" window (today included). */
+  dueSoon: number;
+  /** Paise: subtotals of open orders (price-on-request lines not included). */
+  openValue: number;
+  deliveredThisMonth: number;
+};
+
+export type StatusChangeResult =
+  | { status: "changed" }
+  /** Someone else changed it first: reload and look again. */
+  | { status: "stale" }
+  | { status: "failed" };
+
+/** A search on the desk: an exact ref, or words in the name, town, pincode or ref. */
+export type OrderSearch = { ref: string } | { text: string };

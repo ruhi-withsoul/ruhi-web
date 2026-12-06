@@ -110,3 +110,13 @@ test("a guest checks out as a guest, with sign-in offered, not required", async 
     page.getByRole("button", { name: "Send order on WhatsApp" }),
   ).toBeVisible();
 });
+
+test("signed out, the orders desk asks you to sign in and comes back after", async ({
+  page,
+}) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Sign in" }),
+  ).toBeVisible();
+});

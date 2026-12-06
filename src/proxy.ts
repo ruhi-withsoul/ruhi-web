@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server";
 import { refreshSession } from "@/lib/db/proxy";
 
 /**
- * Keeps the sign-in session fresh before /account renders (Server
- * Components can't write cookies). Only there: every other page is static
+ * Keeps the sign-in session fresh before /account and /admin render
+ * (Server Components can't write cookies). Only there: every other page is static
  * and never reads the session, so it doesn't pay for this.
  */
 export function proxy(request: NextRequest) {
@@ -11,5 +11,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*"],
+  matcher: ["/account/:path*", "/admin/:path*"],
 };

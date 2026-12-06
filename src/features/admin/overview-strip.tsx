@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { Section } from "@/components/ui/section";
+import type { OrderOverview } from "@/lib/db";
+import { formatPrice } from "@/lib/format";
+import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
+import { DUE_SOON_DAYS } from "./due";
+
+type Tile = {
+  label: string;
+  value: string;
+  detail: string;
+  href?: string;
+  /** Needs attention: maroon instead of blush. */
+  alert?: boolean;
+};
+
+/** Four numbers at a glance: to confirm, due soon, open value, delivered. */
+export function OverviewStrip({ overview }: { overview: OrderOverview }) {
+  const open = overview.counts.new + overview.counts.confirmed;
+  const tiles: Tile[] = [
+    {
+      label: "To confirm",
+      value: String(overview.counts.new),
+      detail: overview.counts.new === 1 ? "new order" : "new orders",
+      href: routes.adminView({ status: "new" }),
+      alert: overview.counts.new > 0,
+    },
+    {
+      label: "Due soon",
+      value: String(overview.dueSoon),
+      detail:
+        overview.overdue > 0
+          ? `${overview.overdue} overdue`
+          : `in the next ${DUE_SOON_DAYS} days`,
+      href: routes.adminView({ status: "open" }),
+      alert: overview.overdue > 0,
+    },
+    {
+      label: "Open value",
+      value: formatPrice(overview.openValue),
+      detail: `${open} open ${open === 1 ? "order" : "orders"}`,
+    },
+    {
+      label: "Delivered",
+      value: String(overview.deliveredThisMonth),
+      detail: "this month",
+      href: routes.adminView({ status: "delivered" }),
+    },
+  ];
+
+  return (
+    <ul aria-label="Overview" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {tiles.map((tile) => (
+        <li key={tile.label} className="flex">
+          <OverviewTile tile={tile} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function OverviewTile({ tile }: { tile: Tile }) {
+  const body = (
+    <>
+      <span className="block font-body text-label font-semibold tracking-label uppercase">
+        {tile.label}
+      </span>
+      <span className="mt-1 block font-display text-h3 font-bold text-(--heading) lining-nums tabular-nums">
+        {tile.value}
+      </span>
+      <span className="block text-small">{tile.detail}</span>
+    </>
+  );
+  const className = cn(
+    "flex-1 rounded-brand px-4 py-3 sm:px-5 sm:py-4",
+    tile.href &&
+      "transition-colors duration-(--duration-fast) ease-brand hover:bg-(--heading)/10",
+  );
+  return (
+    <Section
+      as="div"
+      tone={tile.alert ? "maroon" : "blush"}
+      className="flex w-full rounded-brand"
+    >
+      {tile.href ? (
+        <Link href={tile.href} className={className}>
+          {body}
+        </Link>
+      ) : (
+        <div className={className}>{body}</div>
+      )}
+    </Section>
+  );
+}
