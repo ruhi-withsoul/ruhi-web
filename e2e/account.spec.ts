@@ -13,6 +13,22 @@ test("the header links to the account page", async ({ page }) => {
   ).toHaveAttribute("href", "/account");
 });
 
+test("the narrowest phones reach the account from the menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Your account" }),
+  ).toBeHidden();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("dialog", { name: "Menu" })
+    .getByRole("link", { name: "Your account" })
+    .click();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
+});
+
 test("signed out, /account asks you to sign in and comes back after", async ({
   page,
 }) => {

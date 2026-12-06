@@ -1,12 +1,14 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { ArchPattern } from "@/components/brand/arch-pattern";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
+import { quietLinkClassName } from "@/components/ui/quiet-link-class";
 import { sheetClassName } from "@/components/ui/sheet-class";
+import { routes } from "@/lib/routes";
 import type { NavItem } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
 import { NavLink } from "./nav-link";
@@ -120,6 +122,19 @@ export function MobileMenu({
           </nav>
 
           <div className="mt-auto space-y-4 pt-12">
+            {/* Always here: on the narrowest phones the header has no room for it. */}
+            <NavLink
+              link={{
+                label: "Your account",
+                href: routes.account,
+                external: false,
+              }}
+              onClick={close}
+              className={quietLinkClassName()}
+            >
+              <UserRound aria-hidden="true" className="size-5" />
+              Your account
+            </NavLink>
             <p>{deliveryNote}</p>
             <WhatsAppButton href={whatsappUrl} className="w-full" />
           </div>
