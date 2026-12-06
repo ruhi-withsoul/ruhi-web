@@ -39,7 +39,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: { CMS_SOURCE: "fixtures" },
+    env: { CMS_SOURCE: "fixtures", DB_SOURCE: "off" },
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

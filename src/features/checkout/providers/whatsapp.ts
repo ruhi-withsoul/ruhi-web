@@ -70,12 +70,14 @@ export function buildOrderUrl(
   return url;
 }
 
+export const WHATSAPP_PROVIDER_ID = "whatsapp";
+
 /** Orders go to our WhatsApp Business chat, pre-typed for the customer. */
 export function createWhatsAppProvider(
   whatsappNumber: string,
 ): CheckoutProvider {
   return {
-    id: "whatsapp",
+    id: WHATSAPP_PROVIDER_ID,
     async submit(draft) {
       try {
         return { type: "redirect", url: buildOrderUrl(whatsappNumber, draft) };

@@ -1,5 +1,8 @@
 import type { CheckoutProvider } from "../types";
-import { createWhatsAppProvider } from "./whatsapp";
+import { WHATSAPP_PROVIDER_ID, createWhatsAppProvider } from "./whatsapp";
+
+/** The id of the provider getCheckoutProvider returns, saved with each order. */
+export const CHECKOUT_PROVIDER_ID = WHATSAPP_PROVIDER_ID;
 
 /** What a provider may need from the site. */
 type ProviderConfig = {

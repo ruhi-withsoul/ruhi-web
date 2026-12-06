@@ -30,6 +30,8 @@ jobs:
       CONTENTFUL_REVALIDATE_SECRET: ci-placeholder-secret
       CONTENTFUL_PREVIEW_SECRET: ci-placeholder-secret
       CMS_SOURCE: fixtures
+      # CI saves no orders: there is no database to reach.
+      DB_SOURCE: "off"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7

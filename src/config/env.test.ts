@@ -9,7 +9,41 @@ const valid = {
   CONTENTFUL_PREVIEW_TOKEN: "preview-token",
   CONTENTFUL_REVALIDATE_SECRET: "revalidate-secret-0123",
   CONTENTFUL_PREVIEW_SECRET: "preview-secret-01234",
+  NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co",
+  SUPABASE_SECRET_KEY: "sb_secret_test",
 };
+
+describe("parseEnv: database", () => {
+  it("defaults to Supabase", () => {
+    expect(parseEnv(valid).DB_SOURCE).toBe("supabase");
+  });
+
+  it.each(["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SECRET_KEY"])(
+    "requires %s for Supabase",
+    (name) => {
+      expect(() => parseEnv({ ...valid, [name]: "" })).toThrow(
+        new RegExp(name),
+      );
+    },
+  );
+
+  it("needs no Supabase vars when the database is off", () => {
+    expect(
+      parseEnv({
+        ...valid,
+        DB_SOURCE: "off",
+        NEXT_PUBLIC_SUPABASE_URL: undefined,
+        SUPABASE_SECRET_KEY: undefined,
+      }).DB_SOURCE,
+    ).toBe("off");
+  });
+
+  it("refuses DB_SOURCE=off in production", () => {
+    expect(() =>
+      parseEnv({ ...valid, DB_SOURCE: "off", VERCEL_ENV: "production" }),
+    ).toThrow(/DB_SOURCE/);
+  });
+});
 
 describe("parseEnv", () => {
   it("accepts the minimum required vars and fills defaults", () => {

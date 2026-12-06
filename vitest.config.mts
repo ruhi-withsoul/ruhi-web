@@ -20,6 +20,8 @@ export default defineConfig({
       CONTENTFUL_PREVIEW_TOKEN: "test-preview-token",
       CONTENTFUL_REVALIDATE_SECRET: "test-revalidate-secret",
       CONTENTFUL_PREVIEW_SECRET: "test-preview-secret-0",
+      // Unit tests never reach a database; lib/db is tested with fakes.
+      DB_SOURCE: "off",
     },
   },
 });

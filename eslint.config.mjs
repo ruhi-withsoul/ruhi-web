@@ -20,6 +20,30 @@ const contentfulPackages = [
   },
 ];
 
+const supabasePackages = [
+  {
+    name: "@supabase/supabase-js",
+    message: 'Use "@/lib/db". Only src/lib/db/supabase talks to Supabase.',
+  },
+];
+
+const cmsInternals = {
+  group: ["@/lib/cms/*", "**/lib/cms/*"],
+  message: 'Import from "@/lib/cms"; its internals may change with the CMS.',
+};
+
+const dbInternals = {
+  group: ["@/lib/db/*", "**/lib/db/*"],
+  message:
+    'Import from "@/lib/db"; its internals may change with the database.',
+};
+
+/** no-restricted-imports for `files`, replacing any earlier setting. */
+const restrictImports = (files, { paths, patterns }) => ({
+  files,
+  rules: { "no-restricted-imports": ["error", { paths, patterns }] },
+});
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -39,7 +63,6 @@ const eslintConfig = defineConfig([
         "warn",
         { ignoreRestSiblings: true },
       ],
-      "no-restricted-imports": ["error", { paths: contentfulPackages }],
       "no-restricted-syntax": [
         "error",
         {
@@ -51,26 +74,25 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // CMS boundary (docs/agents/architecture.md): outside lib/cms, import "@/lib/cms" only.
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/cms/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: contentfulPackages,
-          patterns: [
-            {
-              group: ["@/lib/cms/*", "**/lib/cms/*"],
-              message:
-                'Import from "@/lib/cms"; its internals may change with the CMS.',
-            },
-          ],
-        },
-      ],
-    },
-  },
+  // Boundaries (docs/agents/architecture.md): outside lib/cms import "@/lib/cms"
+  // only; outside lib/db import "@/lib/db" only; Supabase only in lib/db/supabase.
+  // Later blocks replace the rule for the files they match.
+  restrictImports(["src/**/*.{ts,tsx}"], {
+    paths: [...contentfulPackages, ...supabasePackages],
+    patterns: [cmsInternals, dbInternals],
+  }),
+  restrictImports(["src/lib/cms/**"], {
+    paths: [...contentfulPackages, ...supabasePackages],
+    patterns: [dbInternals],
+  }),
+  restrictImports(["src/lib/db/**"], {
+    paths: [...contentfulPackages, ...supabasePackages],
+    patterns: [cmsInternals],
+  }),
+  restrictImports(["src/lib/db/supabase/**"], {
+    paths: contentfulPackages,
+    patterns: [cmsInternals],
+  }),
 ]);
 
 export default eslintConfig;

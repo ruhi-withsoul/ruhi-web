@@ -9,7 +9,7 @@ Stack: Next.js App Router · TypeScript strict · Tailwind v4 · Contentful · M
 **Read before you work on:**
 
 - UI, copy, colour, logo, illustration → [docs/agents/brand.md](docs/agents/brand.md)
-- CMS, caching, routes, checkout, content model → [docs/agents/architecture.md](docs/agents/architecture.md)
+- CMS, database, caching, routes, checkout, content model → [docs/agents/architecture.md](docs/agents/architecture.md)
 
 ## Commands
 
@@ -25,6 +25,8 @@ Before every commit: `pnpm lint && pnpm check:brand && pnpm typecheck && pnpm te
   only brand tokens compile. Never change tokens, logos, fonts or voice unless Nithin asks; when asked,
   update docs/agents/brand.md, tokens and tests in the same change.
 - **CMS boundary:** app code imports `@/lib/cms` only. Only `lib/cms/contentful/` knows Contentful.
+- **DB boundary:** app code imports `@/lib/db` only, from server code. Only `lib/db/supabase/`
+  knows Supabase. The secret key never reaches a browser; RLS on every table.
 - **Checkout boundary:** UI calls the provider's `submit(draft)` (`features/checkout`); no WhatsApp logic in components.
 - **Money:** integer paise; format only at the edge (`lib/format.ts`).
 - **Categories are data:** a new category in Contentful needs zero code.

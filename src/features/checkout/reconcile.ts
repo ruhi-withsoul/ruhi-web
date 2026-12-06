@@ -168,6 +168,8 @@ export function toOrderLines(reconciliation: Reconciliation): OrderLine[] {
     line.details
       ? [
           {
+            productId: line.productId,
+            variantId: line.variantId ?? null,
             name: line.details.name,
             variantLabel: line.details.variantLabel,
             qty: line.qty,

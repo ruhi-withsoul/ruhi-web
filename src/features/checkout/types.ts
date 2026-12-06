@@ -70,6 +70,9 @@ export type Reconciliation = {
 
 /** A line as it goes into an order. */
 export type OrderLine = {
+  /** CMS ids, so a saved order links back to what was ordered. */
+  productId: string;
+  variantId: string | null;
   name: string;
   variantLabel: string | null;
   qty: number;

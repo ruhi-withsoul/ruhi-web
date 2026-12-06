@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_LINES } from "@/features/cart/bag-store";
 import type { Product } from "@/lib/cms";
+import type { NewOrder, SaveOrderResult } from "@/lib/db";
 import { todayInKolkata } from "@/lib/dates";
 import { MAX_QUANTITY } from "@/lib/quantity";
 import { checkDetails, type FieldErrors } from "./details";
@@ -19,7 +20,14 @@ export type Deps = {
   findProducts: ProductLookup;
   now?: () => Date;
   createRef?: () => string;
+  /** Saves the order before the customer is sent on. Omitted: not saved. */
+  saveOrder?: (order: NewOrder) => Promise<SaveOrderResult>;
+  /** Recorded with the order: which provider will take it. */
+  providerId?: string;
 };
+
+/** New refs to try when one is taken (1 in ~1M each), before giving up. */
+const REF_ATTEMPTS = 3;
 
 /** Bag lines from the browser: untrusted, so checked before use. */
 const bagLinesSchema = z
@@ -96,15 +104,53 @@ export async function prepare(
       reconciliation,
     };
   }
-  return {
-    ok: true,
-    draft: {
-      ref: (deps.createRef ?? createOrderRef)(),
-      lines: toOrderLines(reconciliation),
-      subtotal: reconciliation.subtotal,
-      hasPriceOnRequest: reconciliation.hasPriceOnRequest,
-      details: check.details,
-      earliestDate: reconciliation.earliestDate,
-    },
+  const createRef = deps.createRef ?? createOrderRef;
+  const draft: OrderDraft = {
+    ref: createRef(),
+    lines: toOrderLines(reconciliation),
+    subtotal: reconciliation.subtotal,
+    hasPriceOnRequest: reconciliation.hasPriceOnRequest,
+    details: check.details,
+    earliestDate: reconciliation.earliestDate,
   };
+  return { ok: true, draft: await record(draft, deps, createRef) };
+}
+
+/** The draft as a row for the database. */
+export function toNewOrder(draft: OrderDraft, provider: string): NewOrder {
+  return {
+    ref: draft.ref,
+    provider,
+    customerName: draft.details.name,
+    town: draft.details.town,
+    pincode: draft.details.pincode,
+    neededBy: draft.details.neededBy,
+    earliestDate: draft.earliestDate,
+    note: draft.details.note,
+    subtotal: draft.subtotal,
+    hasPriceOnRequest: draft.hasPriceOnRequest,
+    lines: draft.lines,
+  };
+}
+
+/**
+ * Save the order, with a new ref while the one we made is taken. Saving is
+ * for us, not the customer: if it fails the order still goes ahead (it
+ * reaches us in WhatsApp), so this returns the draft either way, with the
+ * ref that was saved.
+ */
+async function record(
+  draft: OrderDraft,
+  { saveOrder, providerId = "unknown" }: Deps,
+  createRef: () => string,
+): Promise<OrderDraft> {
+  if (!saveOrder) return draft;
+  let current = draft;
+  for (let attempt = 1; attempt <= REF_ATTEMPTS; attempt++) {
+    const result = await saveOrder(toNewOrder(current, providerId));
+    if (result.status !== "duplicateRef") return current;
+    current = { ...current, ref: createRef() };
+  }
+  console.error("[checkout] no free order ref; order not saved");
+  return current;
 }

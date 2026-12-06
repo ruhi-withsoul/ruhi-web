@@ -1,6 +1,8 @@
 "use server";
 
 import { getProductsByIds } from "@/lib/cms";
+import { saveOrder } from "@/lib/db";
+import { CHECKOUT_PROVIDER_ID } from "./providers";
 import {
   LOAD_FAILED_MESSAGE,
   prepare,
@@ -16,6 +18,13 @@ import {
  */
 
 const deps = { findProducts: getProductsByIds };
+
+/** Placing an order also saves it (lib/db); reconciling only reads. */
+const orderDeps = {
+  ...deps,
+  saveOrder,
+  providerId: CHECKOUT_PROVIDER_ID,
+};
 
 /**
  * The bag priced as of now: current name, image, option and unit price
@@ -39,7 +48,7 @@ export async function prepareOrder(
   details: unknown,
 ): Promise<PrepareResult> {
   try {
-    return await prepare(lines, details, deps);
+    return await prepare(lines, details, orderDeps);
   } catch (error) {
     console.error("[checkout] prepareOrder failed", error);
     return { ok: false, message: LOAD_FAILED_MESSAGE };
