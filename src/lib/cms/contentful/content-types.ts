@@ -11,6 +11,7 @@ export const CONTENT_TYPE = {
   category: "category",
   product: "product",
   productVariant: "productVariant",
+  filling: "filling",
   collection: "collection",
   page: "page",
   sectionHero: "sectionHero",

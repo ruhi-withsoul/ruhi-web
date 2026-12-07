@@ -13,6 +13,8 @@ export function lineNote(line: ReconciledLine): string | null {
       return "No longer available.";
     case "soldOut":
       return "Sold out for now.";
+    case "fillingsChanged":
+      return "Some fillings you chose are not available now. Remove this and fill it again.";
     case "belowMinimum":
       return `Minimum order is ${line.details?.minOrderQty ?? 1}.`;
     case "priceChanged": {

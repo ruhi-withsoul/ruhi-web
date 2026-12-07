@@ -10,6 +10,7 @@ import { bagStore } from "@/features/cart/bag";
 import { BagLoading, EmptyBag } from "@/features/cart/bag-contents";
 import { BagLineItem } from "@/features/cart/bag-line-item";
 import { lineKey } from "@/features/cart/bag-store";
+import { toLineInput } from "@/features/cart/line-input";
 import { BagTotals } from "@/features/cart/bag-totals";
 import { drawerStore } from "@/features/cart/drawer-store";
 import { rememberSeenPrices } from "@/features/cart/seen-prices";
@@ -71,13 +72,7 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
     const sameTab = opensInSameTab();
     const tab = sameTab ? null : window.open("", "_blank");
 
-    const lines = bagStore
-      .getState()
-      .lines.map(({ productId, variantId, qty }) => ({
-        productId,
-        ...(variantId && { variantId }),
-        qty,
-      }));
+    const lines = bagStore.getState().lines.map((line) => toLineInput(line));
     const prepared = await prepareOrder(lines, details);
     if (!prepared.ok) {
       tab?.close();

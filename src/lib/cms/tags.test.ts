@@ -55,14 +55,17 @@ describe("publishing a product revalidates", () => {
   });
 });
 
-describe("publishing a product option revalidates", () => {
-  it.each([
-    ["every product page", READ_TAGS.product("any")],
-    ["every listing", READ_TAGS.products()],
-  ])("%s", (_, readTags) => {
-    expect(expires(publish("productVariant"), readTags)).toBe(true);
-  });
-});
+describe.each(["productVariant", "filling"])(
+  "publishing a %s revalidates",
+  (contentType) => {
+    it.each([
+      ["every product page", READ_TAGS.product("any")],
+      ["every listing", READ_TAGS.products()],
+    ])("%s", (_, readTags) => {
+      expect(expires(publish(contentType), readTags)).toBe(true);
+    });
+  },
+);
 
 describe("publishing a category revalidates", () => {
   it.each([

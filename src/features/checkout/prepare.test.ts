@@ -59,6 +59,11 @@ describe("reconcile", () => {
     ["not an array", { lines: [] }],
     ["a fractional quantity", [{ productId: "box", qty: 1.5 }]],
     ["a quantity over 999", [{ productId: "box", qty: 1000 }]],
+    ["empty fillings", [{ productId: "fyo", fillings: [], qty: 1 }]],
+    [
+      "too many fillings",
+      [{ productId: "fyo", fillings: [{ id: "a", qty: 31 }], qty: 1 }],
+    ],
     [
       "too many lines",
       Array.from({ length: 21 }, (_, i) => ({ productId: `p${i}`, qty: 1 })),
@@ -95,6 +100,7 @@ describe("prepare", () => {
             variantId: "200g",
             name: "Cashew Thank-you Pouch",
             variantLabel: "200 g",
+            fillings: null,
             qty: 2,
             unitPrice: 65000,
             lineTotal: 130000,
@@ -104,6 +110,7 @@ describe("prepare", () => {
             variantId: null,
             name: "Wedding Favour Pouch",
             variantLabel: null,
+            fillings: null,
             qty: 25,
             unitPrice: null,
             lineTotal: null,
@@ -227,6 +234,58 @@ describe("prepare: saving the order", () => {
         expect.objectContaining({ productId: "favours", variantId: null }),
       ],
     });
+  });
+
+  it("saves a fill-your-own pouch with its fillings, priced by the server", async () => {
+    const saveOrder = vi.fn(
+      async () => ({ status: "saved", id: "x" }) as const,
+    );
+    const result = await prepare(
+      [
+        {
+          productId: "fyo",
+          fillings: [
+            { id: "dates", qty: 1 },
+            { id: "cashew", qty: 2 },
+          ],
+          qty: 2,
+          // What the browser saw: never used to price.
+          seenPrice: 1,
+        },
+      ],
+      details,
+      deps({ saveOrder }),
+    );
+    expect(result.ok && result.draft.subtotal).toBe(72000);
+    expect(saveOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lines: [
+          expect.objectContaining({
+            productId: "fyo",
+            fillings: [
+              {
+                id: "cashew",
+                name: "Roasted cashews",
+                qty: 2,
+                unitPrice: 9000,
+              },
+              { id: "dates", name: "Dates", qty: 1, unitPrice: 6000 },
+            ],
+            unitPrice: 36000,
+            lineTotal: 72000,
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("refuses a fill-your-own pouch with a sold-out filling", async () => {
+    const result = await prepare(
+      [{ productId: "fyo", fillings: [{ id: "pista", qty: 1 }], qty: 1 }],
+      details,
+      deps(),
+    );
+    expect(result).toMatchObject({ ok: false, message: UNAVAILABLE_MESSAGE });
   });
 
   it("tries a new ref when one is taken, and sends the saved one", async () => {

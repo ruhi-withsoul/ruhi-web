@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { FillingsNote } from "@/components/product/fillings-note";
+import { isOrderable } from "@/features/checkout/reconcile";
 import type { ReconciledLine } from "@/features/checkout/types";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -40,7 +42,7 @@ export function BagLineItem({
   const name = details?.name ?? REMOVED_NAME;
   const note = lineNote(line);
   const unit = details?.unitPrice ?? null;
-  const orderable = line.status !== "removed" && line.status !== "soldOut";
+  const orderable = isOrderable(line);
 
   return (
     <li className="flex gap-4 py-5" data-line={line.key}>
@@ -71,6 +73,7 @@ export function BagLineItem({
             {details?.variantLabel && (
               <p className="text-small">{details.variantLabel}</p>
             )}
+            <FillingsNote fillings={details?.fillings ?? null} />
           </div>
           <button
             type="button"

@@ -4,7 +4,9 @@ import { Check, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buttonClassName } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
+import { cn } from "@/lib/utils/cn";
 import type { Product, ProductVariant } from "@/lib/cms";
+import type { ChosenFilling } from "@/lib/fillings";
 import { bagStore } from "./bag";
 import { lineKey, MAX_LINES } from "./bag-store";
 import { drawerStore } from "./drawer-store";
@@ -17,23 +19,33 @@ const ADDED_MESSAGE = "Added to bag";
 const BAG_FULL_MESSAGE = `Your bag holds up to ${MAX_LINES} different things. For a larger order, message us on WhatsApp.`;
 
 type AddToBagButtonProps = {
-  product: Pick<
-    Product,
-    "id" | "slug" | "price" | "priceOnRequest" | "minOrderQty" | "availability"
-  >;
-  variant: Pick<ProductVariant, "id" | "price"> | null;
+  product: Pick<Product, "id" | "slug" | "minOrderQty">;
+  variant: Pick<ProductVariant, "id"> | null;
+  /** A fill-your-own product: what goes in one. */
+  fillings?: readonly ChosenFilling[];
+  /**
+   * Paise for one as the customer sees it (null: price on request), kept
+   * only to tell them later if it changes. Never used to price.
+   */
+  unitPrice: number | null;
+  /** Why it can't be added yet; pressing it says so instead of adding. */
+  blocked?: string;
   quantity: number;
   className?: string;
 };
 
 /**
- * Adds the chosen option and quantity to the bag. For a few seconds after,
- * it reads "Added · View bag" and opens the bag when pressed; a live
- * region says "Added to bag". Sold-out products never get this button.
+ * Adds the chosen option, fillings and quantity to the bag. For a few
+ * seconds after, it reads "Added · View bag" and opens the bag when
+ * pressed; a live region says "Added to bag". Sold-out products never get
+ * this button.
  */
 export function AddToBagButton({
   product,
   variant,
+  fillings,
+  unitPrice,
+  blocked,
   quantity,
   className,
 }: AddToBagButtonProps) {
@@ -52,6 +64,11 @@ export function AddToBagButton({
       drawerStore.getState().show(button.current);
       return;
     }
+    if (blocked) {
+      setAnnouncement("");
+      requestAnimationFrame(() => setAnnouncement(blocked));
+      return;
+    }
     // Pressed before the stored bag was read: read it first, or it would
     // overwrite this line when it loads.
     if (!bagStore.persist.hasHydrated()) await bagStore.persist.rehydrate();
@@ -59,6 +76,7 @@ export function AddToBagButton({
     const ref = {
       productId: product.id,
       ...(variant && { variantId: variant.id }),
+      ...(fillings?.length && { fillings: [...fillings] }),
     };
     const key = lineKey(ref);
     const { lines, add: addLine } = bagStore.getState();
@@ -71,11 +89,8 @@ export function AddToBagButton({
 
     // The price they saw when adding, to tell them later if it changes.
     if (!(key in readSeenPrices())) {
-      const unit = product.priceOnRequest
-        ? null
-        : (variant?.price ?? product.price);
       rememberSeenPrices(
-        { [key]: unit },
+        { [key]: unitPrice },
         bagStore.getState().lines.map(lineKey),
       );
     }
@@ -92,7 +107,12 @@ export function AddToBagButton({
         type="button"
         onClick={add}
         data-added={added ? "" : undefined}
-        className={buttonClassName("primary", className)}
+        aria-disabled={blocked ? true : undefined}
+        // Still focusable and pressable (it says why), but reads as resting.
+        className={buttonClassName(
+          "primary",
+          cn(blocked && "opacity-50", className),
+        )}
       >
         {added ? (
           <>
@@ -109,8 +129,9 @@ export function AddToBagButton({
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      {announcement === BAG_FULL_MESSAGE && (
-        <p className="w-full text-small">{BAG_FULL_MESSAGE}</p>
+      {(announcement === BAG_FULL_MESSAGE ||
+        (blocked && announcement === blocked)) && (
+        <p className="w-full text-small">{announcement}</p>
       )}
     </>
   );

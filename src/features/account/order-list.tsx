@@ -5,6 +5,7 @@ import type { MyOrder } from "@/lib/db";
 import { formatShortDate, todayInKolkata } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import { ORDER_STATUS_LABELS } from "./messages";
+import { FillingsNote } from "@/components/product/fillings-note";
 
 /** The customer's orders, newest first: ref, status, dates, lines, total. */
 export function OrderList({ orders }: { orders: MyOrder[] }) {
@@ -28,6 +29,7 @@ export function OrderList({ orders }: { orders: MyOrder[] }) {
                 <span>
                   {line.name}
                   {line.variantLabel && `, ${line.variantLabel}`} × {line.qty}
+                  <FillingsNote fillings={line.fillings} />
                 </span>
                 <span className="shrink-0 tabular-nums">
                   {line.lineTotal === null

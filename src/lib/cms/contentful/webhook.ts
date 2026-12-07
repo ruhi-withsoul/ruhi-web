@@ -66,6 +66,7 @@ export function tagsForWebhook(payload: unknown): string[] | null {
       add(TAG.products, slug && productTag(slug));
       break;
     case CONTENT_TYPE.productVariant:
+    case CONTENT_TYPE.filling:
       add(TAG.product, TAG.products);
       break;
     case CONTENT_TYPE.collection:

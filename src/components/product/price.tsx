@@ -7,13 +7,14 @@ type PriceProps = {
   product: Pick<
     Product,
     "price" | "compareAtPrice" | "priceOnRequest" | "variants"
-  >;
+  > &
+    Partial<Pick<Product, "fillings">>;
   className?: string;
 };
 
 /**
- * A product's price: "₹1,250", "From ₹350" when options differ, or "Price
- * on request". A higher "was" price is struck through; screen readers hear
+ * A product's price: "₹1,250", "From ₹350" when options differ or the
+ * fillings are the customer's to choose, or "Price on request". A higher "was" price is struck through; screen readers hear
  * "was" before it, since they don't announce strikethrough.
  */
 export function Price({ product, className }: PriceProps) {

@@ -1,4 +1,4 @@
-import type { Product } from "@/lib/cms";
+import type { Filling, Product } from "@/lib/cms";
 
 /** A valid product for tests; override what the test is about. */
 export function makeProduct(overrides: Partial<Product> = {}): Product {
@@ -32,11 +32,27 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
     availability: "inStock",
     featured: true,
     variants: [],
+    fillings: null,
     food: null,
     countryOfOrigin: "India",
     seo: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+/** A filling for tests: ₹90, available, no image. */
+export function makeFilling(overrides: Partial<Filling> = {}): Filling {
+  return {
+    id: "f1",
+    name: "Roasted cashews",
+    description: "50 g",
+    image: null,
+    price: 9000,
+    soldOut: false,
+    vegMark: "veg",
+    allergens: null,
     ...overrides,
   };
 }

@@ -17,6 +17,7 @@ import { OrderHistory } from "./order-history";
 import { StatusActions } from "./status-actions";
 import { StatusBadge } from "./status-badge";
 import { totalLabel } from "./total";
+import { FillingsNote } from "@/components/product/fillings-note";
 
 /**
  * One order in full: what to do next, what was ordered, who for, when,
@@ -98,6 +99,7 @@ export function OrderDetail({
                     {line.name}
                     {line.variantLabel && `, ${line.variantLabel}`}
                   </span>
+                  <FillingsNote fillings={line.fillings} />
                   <span className="block text-small lining-nums tabular-nums">
                     {line.qty} ×{" "}
                     {line.unitPrice === null

@@ -13,6 +13,7 @@ import {
   type OrderSummary,
   type StatusChangeResult,
 } from "../types";
+import { fillingsColumn, toOrderFillings } from "./order-fillings";
 
 /*
  * The orders desk, as the signed-in person. Every query goes through the
@@ -212,6 +213,7 @@ const detailRow = summaryRow.extend({
       position: z.number().int(),
       name: z.string(),
       variant_label: z.string().nullable(),
+      fillings: fillingsColumn,
       qty: z.number().int(),
       unit_price_paise: z.number().int().nullable(),
       line_total_paise: z.number().int().nullable(),
@@ -278,6 +280,7 @@ export function toOrderDetail(
       .map((item) => ({
         name: item.name,
         variantLabel: item.variant_label,
+        fillings: toOrderFillings(item.fillings),
         qty: item.qty,
         unitPrice: item.unit_price_paise,
         lineTotal: item.line_total_paise,
@@ -298,7 +301,7 @@ export async function orderDetailWith(
     client
       .from("orders")
       .select(
-        "id, ref, status, customer_name, town, pincode, created_at, needed_by, earliest_date, note, provider, user_id, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, qty, unit_price_paise, line_total_paise), order_events (id, kind, status, body, actor_id, created_at)",
+        "id, ref, status, customer_name, town, pincode, created_at, needed_by, earliest_date, note, provider, user_id, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, unit_price_paise, line_total_paise), order_events (id, kind, status, body, actor_id, created_at)",
       )
       .eq("ref", ref)
       .maybeSingle(),

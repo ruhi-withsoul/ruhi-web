@@ -5,10 +5,18 @@ import {
   type StateStorage,
 } from "zustand/middleware";
 import { createStore } from "zustand/vanilla";
+import {
+  type ChosenFilling,
+  fillingCount,
+  fillingsKey,
+  MAX_FILLINGS,
+  mergeFillings,
+} from "@/lib/fillings";
 import { clampQuantity, MAX_QUANTITY } from "@/lib/quantity";
 
 /*
- * The bag: which products, which option, how many. Nothing else. Names,
+ * The bag: which products, which option, which fillings, how many.
+ * Nothing else. Names,
  * images and above all prices are looked up fresh on the server
  * (features/checkout/server.ts) every time the bag is shown, so a price
  * kept in someone's browser can never reach an order.
@@ -17,13 +25,21 @@ import { clampQuantity, MAX_QUANTITY } from "@/lib/quantity";
 export type BagLine = {
   productId: string;
   variantId?: string;
+  /**
+   * A fill-your-own pouch or box: what the customer chose to put in one.
+   * Never empty; left out for everything else.
+   */
+  fillings?: ChosenFilling[];
   qty: number;
   /** ISO 8601, when first added. Kept when more of the same is added. */
   addedAt: string;
 };
 
-/** A line's identity: the same product with a different option is a new line. */
-type LineRef = Pick<BagLine, "productId" | "variantId">;
+/**
+ * A line's identity: the same product with a different option, or
+ * different fillings, is a new line.
+ */
+type LineRef = Pick<BagLine, "productId" | "variantId" | "fillings">;
 
 type AddInput = LineRef & {
   qty: number;
@@ -46,22 +62,41 @@ export const BAG_STORAGE_KEY = "ruhi-bag";
 
 /**
  * Bump when the persisted shape changes, and teach `migrateBag` to read
- * the old one. v1 is the first shape that shipped.
+ * the old one. v1 is the first shape that shipped; v2 added fillings (a
+ * v1 bag is a v2 bag without them). The bump matters for rollbacks: a v1
+ * deploy starts a v2 bag empty instead of dropping its fillings.
  */
-export const BAG_VERSION = 1;
+export const BAG_VERSION = 2;
 
 /** Most distinct lines a bag holds; the WhatsApp message has to fit them all. */
 export const MAX_LINES = 20;
 
-export const lineKey = ({ productId, variantId }: LineRef): string =>
-  `${productId}:${variantId ?? ""}`;
+/** Lines without fillings keep the key they had before fillings existed. */
+export const lineKey = ({ productId, variantId, fillings }: LineRef): string =>
+  `${productId}:${variantId ?? ""}${fillings?.length ? `:${fillingsKey(fillings)}` : ""}`;
 
 const storedLineSchema = z.object({
   productId: z.string().min(1).max(64),
   variantId: z.string().min(1).max(64).optional(),
+  fillings: z
+    .array(z.object({ id: z.string().min(1).max(64), qty: z.number().int() }))
+    .max(MAX_FILLINGS)
+    .optional(),
   qty: z.number(),
   addedAt: z.string(),
 });
+
+/**
+ * Fillings in one shape, or undefined when there are none. Null when there
+ * are more than any pouch holds: that line can't be right, so it goes.
+ */
+function cleanFillings(
+  fillings: readonly ChosenFilling[] | undefined,
+): ChosenFilling[] | undefined | null {
+  const merged = mergeFillings(fillings ?? []);
+  if (merged.length === 0) return undefined;
+  return fillingCount(merged) > MAX_FILLINGS ? null : merged;
+}
 
 /** Keep the lines that make sense, merged by key and within limits. */
 function sanitise(lines: readonly unknown[]): BagLine[] {
@@ -70,11 +105,14 @@ function sanitise(lines: readonly unknown[]): BagLine[] {
     const parsed = storedLineSchema.safeParse(raw);
     if (!parsed.success) continue;
     const { productId, variantId, qty, addedAt } = parsed.data;
-    const key = lineKey({ productId, variantId });
+    const fillings = cleanFillings(parsed.data.fillings);
+    if (fillings === null) continue;
+    const key = lineKey({ productId, variantId, fillings });
     const previous = byKey.get(key);
     byKey.set(key, {
       productId,
       ...(variantId && { variantId }),
+      ...(fillings && { fillings }),
       qty: clampQuantity((previous?.qty ?? 0) + qty, 1),
       addedAt: previous?.addedAt ?? addedAt,
     });
@@ -119,8 +157,10 @@ export function createBagStore({
       (set) => ({
         lines: [],
 
-        add({ productId, variantId, qty, minOrderQty = 1 }) {
-          const key = lineKey({ productId, variantId });
+        add({ productId, variantId, fillings: chosen, qty, minOrderQty = 1 }) {
+          const fillings = cleanFillings(chosen);
+          if (fillings === null) return;
+          const key = lineKey({ productId, variantId, fillings });
           set(({ lines }) => {
             const existing = lines.find((line) => lineKey(line) === key);
             if (existing) {
@@ -142,6 +182,7 @@ export function createBagStore({
                 {
                   productId,
                   ...(variantId && { variantId }),
+                  ...(fillings && { fillings }),
                   qty: clampQuantity(qty, minOrderQty),
                   addedAt: now().toISOString(),
                 },

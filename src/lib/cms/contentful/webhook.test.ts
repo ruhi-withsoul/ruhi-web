@@ -33,6 +33,7 @@ describe("tagsForWebhook", () => {
     ["link", undefined, ["entry:e1", "site-settings", "page"]],
     ["linkGroup", undefined, ["entry:e1", "site-settings"]],
     ["productVariant", undefined, ["entry:e1", "product", "products"]],
+    ["filling", undefined, ["entry:e1", "product", "products"]],
     ["testimonial", undefined, ["entry:e1", "page"]],
     ["sectionHero", undefined, ["entry:e1", "page"]],
     ["sectionWhatsAppCallout", undefined, ["entry:e1", "page"]],

@@ -6,6 +6,7 @@ import { applyQuantities } from "@/features/checkout/reconcile";
 import type { Reconciliation } from "@/features/checkout/types";
 import { useBag, useBagHydrated } from "./bag";
 import { lineKey, selectLines, type BagLine } from "./bag-store";
+import { toLineInput } from "./line-input";
 import { readSeenPrices, rememberSeenPrices } from "./seen-prices";
 
 type ReconciledBag =
@@ -53,17 +54,7 @@ export function useReconciledBag(enabled: boolean): ReconciledBag {
     const id = ++request.current;
     const seen = readSeenPrices();
     const current = linesRef.current;
-    reconcileBag(
-      current.map(({ productId, variantId, qty }) => {
-        const k = lineKey({ productId, variantId });
-        return {
-          productId,
-          ...(variantId && { variantId }),
-          qty,
-          ...(k in seen && { seenPrice: seen[k] }),
-        };
-      }),
-    ).then(
+    reconcileBag(current.map((line) => toLineInput(line, seen))).then(
       (result) => {
         if (id !== request.current) return;
         if (!result.ok) {

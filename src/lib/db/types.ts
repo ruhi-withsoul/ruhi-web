@@ -5,12 +5,27 @@
  * Money is integer paise, dates are YYYY-MM-DD (India), as everywhere else.
  */
 
+/** A filling in a fill-your-own line, as ordered. */
+export type NewOrderFilling = {
+  /** CMS id, to link back. */
+  id: string;
+  name: string;
+  qty: number;
+  /** Paise for one. */
+  unitPrice: number;
+};
+
+/** A filling as shown on an order: what went in, and how many. */
+export type OrderFilling = { name: string; qty: number };
+
 /** A line as ordered: names and prices are a snapshot, ids link back. */
 export type NewOrderLine = {
   productId: string;
   variantId: string | null;
   name: string;
   variantLabel: string | null;
+  /** What went in a fill-your-own pouch or box; null for other lines. */
+  fillings: NewOrderFilling[] | null;
   qty: number;
   /** Paise, or null for price on request. */
   unitPrice: number | null;
@@ -86,6 +101,8 @@ export type MyOrder = {
   lines: {
     name: string;
     variantLabel: string | null;
+    /** Empty unless it was filled as they chose. */
+    fillings: OrderFilling[];
     qty: number;
     /** Paise, or null for price on request. */
     lineTotal: number | null;
@@ -186,6 +203,8 @@ export type OrderDetail = OrderSummary & {
   lines: {
     name: string;
     variantLabel: string | null;
+    /** Empty unless it was filled as they chose. */
+    fillings: OrderFilling[];
     qty: number;
     /** Paise, or null for price on request. */
     unitPrice: number | null;

@@ -6,7 +6,7 @@
  * - `site-settings`  getSiteSettings
  * - `page`           every page (sections, links, testimonials live inside pages)
  * - `products`       anything that lists products (grids, collections, slugs)
- * - `product`        every single-product read (variants live inside products)
+ * - `product`        every single-product read (variants and fillings live inside products)
  * - `category`       the category tree, and every product read (paths)
  * - `collection`     every read that shows a collection's title or card
  * - `<type>:<slug>`  one page, product or collection by slug

@@ -120,8 +120,12 @@ test.describe("sorting", () => {
     await expect
       .poll(() => cardNames(page))
       .toEqual([
+        // From ₹150: the pouch with its cheapest filling.
+        "Fill-your-own Pouch",
         "Wedding Favour Box",
         "Cashew Thank-you Pouch",
+        // From ₹380.
+        "Fill-your-own Box",
         "Chocolate Thank-you Pouch",
         "Rose and Cashew Pouch",
         "The Ruhi Box",

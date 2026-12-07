@@ -1,6 +1,7 @@
 import { lineKey } from "@/features/cart/bag-store";
 import type { Product } from "@/lib/cms";
 import { addDays } from "@/lib/dates";
+import { priceFillings, type ChosenFilling } from "@/lib/fillings";
 import type {
   BagLineInput,
   LineDetails,
@@ -22,7 +23,23 @@ const BLOCKING_STATUSES: ReadonlySet<LineStatus> = new Set([
   "removed",
   "soldOut",
   "belowMinimum",
+  "fillingsChanged",
 ]);
+
+/**
+ * Lines with these statuses have no price and count towards nothing; the
+ * customer can only remove them. (Under the minimum, a line is still
+ * priced: changing the quantity puts it right.)
+ */
+const UNPRICED_STATUSES: ReadonlySet<LineStatus> = new Set([
+  "removed",
+  "soldOut",
+  "fillingsChanged",
+]);
+
+/** True when the line can be priced and ordered once any quantity is right. */
+export const isOrderable = (line: Pick<ReconciledLine, "status">): boolean =>
+  !UNPRICED_STATUSES.has(line.status);
 
 /** Days we need for anything, even what's ready to send. */
 const MIN_LEAD_DAYS = 1;
@@ -30,6 +47,7 @@ const MIN_LEAD_DAYS = 1;
 function detailsFor(
   product: Product,
   variantId: string | undefined,
+  chosen: readonly ChosenFilling[] | undefined,
 ): LineDetails | null {
   const variant = variantId
     ? product.variants.find((v) => v.id === variantId)
@@ -38,14 +56,22 @@ function detailsFor(
   if (variantId && !variant) return null;
   // A product that gained options since: the customer never chose one.
   if (!variantId && product.variants.length > 0) return null;
+  const base = product.priceOnRequest
+    ? null
+    : (variant?.price ?? product.price);
+  // Fillings for a product that no longer takes them, or none for one
+  // that now does: either way, not what the customer chose.
+  const check = product.fillings
+    ? priceFillings(product.fillings, chosen ?? [])
+    : { fillings: null, total: 0, ok: !chosen?.length };
   return {
     name: product.name,
     slug: product.slug,
     image: product.images[0],
     variantLabel: variant?.label ?? null,
-    unitPrice: product.priceOnRequest
-      ? null
-      : (variant?.price ?? product.price),
+    unitPrice: base === null ? null : base + check.total,
+    fillings: check.fillings,
+    fillingsAvailable: check.ok,
     availability: product.availability,
     leadTimeDays: product.leadTimeDays,
     minOrderQty: product.minOrderQty,
@@ -59,6 +85,7 @@ function statusOf(
 ): LineStatus {
   if (!details) return "removed";
   if (details.availability === "soldOut") return "soldOut";
+  if (!details.fillingsAvailable) return "fillingsChanged";
   if (qty < details.minOrderQty) return "belowMinimum";
   if (seenPrice !== undefined && seenPrice !== details.unitPrice) {
     return "priceChanged";
@@ -71,16 +98,17 @@ function reconcileLine(
   details: LineDetails | null,
 ): ReconciledLine {
   const status = statusOf(details, line.qty, line.seenPrice);
-  const orderable = status !== "removed" && status !== "soldOut";
   const unit = details?.unitPrice ?? null;
   return {
     key: lineKey(line),
     productId: line.productId,
     ...(line.variantId && { variantId: line.variantId }),
+    ...(line.fillings?.length && { fillings: line.fillings }),
     qty: line.qty,
     status,
     details,
-    lineTotal: orderable && unit !== null ? unit * line.qty : null,
+    lineTotal:
+      isOrderable({ status }) && unit !== null ? unit * line.qty : null,
     ...(line.seenPrice !== undefined && { seenPrice: line.seenPrice }),
   };
 }
@@ -94,7 +122,7 @@ function summarise(
   let hasPriceOnRequest = false;
   let leadDays = MIN_LEAD_DAYS;
   for (const line of lines) {
-    if (!line.details || line.status === "soldOut") continue;
+    if (!line.details || !isOrderable(line)) continue;
     if (line.details.unitPrice === null) hasPriceOnRequest = true;
     subtotal += line.lineTotal ?? 0;
     leadDays = Math.max(leadDays, line.details.leadTimeDays ?? MIN_LEAD_DAYS);
@@ -122,7 +150,7 @@ export function reconcileLines(
     const product = byId.get(line.productId);
     return reconcileLine(
       line,
-      product ? detailsFor(product, line.variantId) : null,
+      product ? detailsFor(product, line.variantId, line.fillings) : null,
     );
   });
   return { lines: reconciled, today, ...summarise(reconciled, today) };
@@ -135,7 +163,7 @@ export function reconcileLines(
  */
 export function applyQuantities(
   reconciliation: Reconciliation,
-  bag: readonly { productId: string; variantId?: string; qty: number }[],
+  bag: readonly BagLineInput[],
 ): Reconciliation | null {
   const byKey = new Map(reconciliation.lines.map((line) => [line.key, line]));
   const lines: ReconciledLine[] = [];
@@ -172,6 +200,7 @@ export function toOrderLines(reconciliation: Reconciliation): OrderLine[] {
             variantId: line.variantId ?? null,
             name: line.details.name,
             variantLabel: line.details.variantLabel,
+            fillings: line.details.fillings,
             qty: line.qty,
             unitPrice: line.details.unitPrice,
             lineTotal: line.lineTotal,

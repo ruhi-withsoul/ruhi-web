@@ -58,6 +58,7 @@ const asset = (id: string): AssetRef => ({ asset: id });
 const PORTRAIT = { width: 1200, height: 1500 }; // 4:5: product, story and hero photos
 const BANNER = { width: 1600, height: 900 }; // collection header
 const SHARE = { width: 1200, height: 630 }; // link previews
+const SQUARE = { width: 600, height: 600 }; // filling thumbnails
 
 const assets: SeedAsset[] = [];
 
@@ -146,6 +147,9 @@ type ProductSeed = {
   moreViews?: string[];
   /** Label details. Sample wording: real products need their real labels. */
   food?: { ingredients: string; allergens: string; bestBefore: string };
+  /** Fill your own: filling slugs (see `fillings`), in picker order. */
+  fillings?: string[];
+  maxFillings?: number;
 };
 
 const CASHEW_LABEL = {
@@ -164,6 +168,78 @@ const BOX_LABEL = {
   allergens: "Contains milk, soy and cashew (a tree nut).",
   bestBefore: "Best within 21 days",
 };
+
+const FILL_YOUR_OWN_LABEL = {
+  ingredients: "What you choose. Each filling lists what is in it.",
+  allergens:
+    "Contains what you choose; each filling names its allergens. Made where nuts, milk and soy are handled.",
+  bestBefore: "Best within 21 days",
+};
+
+// --- Fillings ----------------------------------------------------------
+
+type FillingSeed = {
+  slug: string;
+  name: string;
+  description: string;
+  priceInr: number;
+  soldOut?: boolean;
+  allergens?: string;
+};
+
+const fillings: FillingSeed[] = [
+  {
+    slug: "roasted-cashews",
+    name: "Roasted cashews",
+    description: "50 g, lightly salted",
+    priceInr: 90,
+    allergens: "Contains cashew (a tree nut).",
+  },
+  {
+    slug: "almonds",
+    name: "Almonds",
+    description: "50 g, roasted",
+    priceInr: 110,
+    allergens: "Contains almond (a tree nut).",
+  },
+  {
+    slug: "dates",
+    name: "Dates",
+    description: "Four soft dates",
+    priceInr: 60,
+  },
+  {
+    slug: "cardamom-chocolates",
+    name: "Cardamom chocolates",
+    description: "Three, made by hand",
+    priceInr: 75,
+    allergens: "Contains milk and soy.",
+  },
+  {
+    slug: "dark-chocolates",
+    name: "Dark chocolates",
+    description: "Three, made by hand",
+    priceInr: 75,
+    allergens: "Contains soy.",
+  },
+  {
+    slug: "pistachios",
+    name: "Pistachios",
+    description: "50 g, roasted",
+    priceInr: 140,
+    soldOut: true,
+    allergens: "Contains pistachio (a tree nut).",
+  },
+  {
+    slug: "rose-petals",
+    name: "Dried rose petals",
+    description: "A fragrant scatter",
+    priceInr: 30,
+  },
+];
+
+const fillingId = (slug: string) => `seed-filling-${slug}`;
+const ALL_FILLINGS = fillings.map((f) => f.slug);
 
 const products: ProductSeed[] = [
   {
@@ -343,6 +419,45 @@ const products: ProductSeed[] = [
     availability: "madeToOrder",
     featured: true,
   },
+  {
+    slug: "fill-your-own-pouch",
+    food: FILL_YOUR_OWN_LABEL,
+    name: "Fill-your-own Pouch",
+    category: "thank-you-pouches",
+    collections: [],
+    shortDescription:
+      "A cotton pouch, filled with up to three things you choose.",
+    description: [
+      "Choose up to three fillings and we fill the pouch by hand, tie it with ribbon and add a card.",
+      "Choose one twice if it is the favourite. The price is the pouch and what you put in it.",
+    ],
+    priceInr: 120,
+    contents: ["Cotton pouch with ribbon", "A handwritten card"],
+    leadTimeDays: 2,
+    customisable: true,
+    availability: "madeToOrder",
+    fillings: ALL_FILLINGS,
+    maxFillings: 3,
+  },
+  {
+    slug: "fill-your-own-box",
+    food: FILL_YOUR_OWN_LABEL,
+    name: "Fill-your-own Box",
+    category: "gift-boxes",
+    collections: [],
+    shortDescription: "A keepsake box with room for six things you choose.",
+    description: [
+      "A box with six small compartments. You choose what goes in each, and we pack it by hand.",
+      "Tied with ribbon, with a card written by hand.",
+    ],
+    priceInr: 350,
+    contents: ["Keepsake box with ribbon", "A handwritten card"],
+    leadTimeDays: 2,
+    customisable: true,
+    availability: "madeToOrder",
+    fillings: ALL_FILLINGS,
+    maxFillings: 6,
+  },
 ];
 
 const productId = (slug: string) => `seed-product-${slug}`;
@@ -414,6 +529,18 @@ export function seedContent(whatsappNumber: string): {
     });
   }
 
+  for (const f of fillings) {
+    add(fillingId(f.slug), CONTENT_TYPE.filling, {
+      name: f.name,
+      description: f.description,
+      image: asset(image(`filling-${f.slug}`, f.name, SQUARE)),
+      priceInr: f.priceInr,
+      soldOut: f.soldOut ?? false,
+      vegMark: "veg",
+      allergens: f.allergens,
+    });
+  }
+
   for (const p of products) {
     const variants = (p.variants ?? []).map((v) =>
       add(`seed-variant-${v.id}`, CONTENT_TYPE.productVariant, {
@@ -447,6 +574,8 @@ export function seedContent(whatsappNumber: string): {
       availability: p.availability,
       featured: p.featured ?? false,
       variants: variants.length > 0 ? variants.map(ref) : undefined,
+      fillings: p.fillings?.map((slug) => ref(fillingId(slug))),
+      maxFillings: p.maxFillings,
       isFood: p.food !== undefined,
       ...(p.food && { ...p.food, vegMark: "veg" }),
       countryOfOrigin: "India",

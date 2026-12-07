@@ -6,6 +6,7 @@ import {
   type MyOrder,
   type Profile,
 } from "../types";
+import { fillingsColumn, toOrderFillings } from "./order-fillings";
 
 /*
  * Reads and writes as the signed-in customer. Every query goes through the
@@ -86,6 +87,7 @@ const orderRow = z.object({
       position: z.number().int(),
       name: z.string(),
       variant_label: z.string().nullable(),
+      fillings: fillingsColumn,
       qty: z.number().int(),
       line_total_paise: z.number().int().nullable(),
     }),
@@ -106,6 +108,7 @@ export function toMyOrder(row: z.infer<typeof orderRow>): MyOrder {
       .map((item) => ({
         name: item.name,
         variantLabel: item.variant_label,
+        fillings: toOrderFillings(item.fillings),
         qty: item.qty,
         lineTotal: item.line_total_paise,
       })),
@@ -124,7 +127,7 @@ export async function myOrdersWith(
   const { data, error } = await client
     .from("orders")
     .select(
-      "ref, status, created_at, needed_by, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, qty, line_total_paise)",
+      "ref, status, created_at, needed_by, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, line_total_paise)",
     )
     .eq("user_id", accountId)
     .order("created_at", { ascending: false })
