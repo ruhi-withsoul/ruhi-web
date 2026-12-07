@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.2.0...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **builder:** fill-your-own pouches and boxes with fillings from Contentful ([#31](https://github.com/ruhi-withsoul/ruhi-web/issues/31)) ([6aceb46](https://github.com/ruhi-withsoul/ruhi-web/commit/6aceb46bdee764d577a7e6a09d8d7f278663fa48))
+
 ## [0.2.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.1.1...v0.2.0) (2026-12-06)
 
 
