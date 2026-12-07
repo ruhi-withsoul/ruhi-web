@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/cms";
+import { cheapestFilling } from "@/lib/fillings";
 import { formatPrice } from "@/lib/format";
 
 /**
@@ -8,14 +9,16 @@ import { formatPrice } from "@/lib/format";
 
 type PriceSummary =
   | { kind: "onRequest" }
-  /** Options cost different amounts: show the lowest. */
+  /** Options or fillings cost different amounts: show the lowest. */
   | { kind: "from"; amount: number }
   | { kind: "single"; amount: number; compareAt: number | null };
 
 type PricedProduct = Pick<
   Product,
   "price" | "compareAtPrice" | "priceOnRequest" | "variants"
->;
+> &
+  // Optional so a plain price (no fillings) still fits.
+  Partial<Pick<Product, "fillings">>;
 
 /** Summarise a product's price, in paise. */
 export function priceSummary(product: PricedProduct): PriceSummary {
@@ -27,6 +30,14 @@ export function priceSummary(product: PricedProduct): PriceSummary {
   const prices =
     variants.length > 0 ? variants.map((v) => v.price ?? price) : [price];
   const lowest = Math.min(...prices);
+  // Fill your own: the least it can be is the cheapest option with the
+  // cheapest filling that can be chosen (at least one must be).
+  if (product.fillings) {
+    return {
+      kind: "from",
+      amount: lowest + (cheapestFilling(product.fillings) ?? 0),
+    };
+  }
   if (lowest !== Math.max(...prices)) return { kind: "from", amount: lowest };
   return {
     kind: "single",
@@ -80,7 +91,8 @@ type Variant = Product["variants"][number];
 
 /**
  * The price fields for one chosen option, shaped for <Price>: the option's
- * own price (or the product's), no "From". The "was" price stays only
+ * own price (or the product's), no "From" (except for fill-your-own, which
+ * is "From" until its fillings are chosen). The "was" price stays only
  * when the option costs the product price; it belongs to that price.
  */
 export function variantPricing(
@@ -96,6 +108,7 @@ export function variantPricing(
     compareAtPrice: price === product.price ? product.compareAtPrice : null,
     priceOnRequest: false,
     variants: [],
+    fillings: product.fillings,
   };
 }
 

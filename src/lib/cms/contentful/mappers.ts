@@ -14,6 +14,8 @@ import type {
   Collection,
   CollectionCard,
   CollectionSummary,
+  Filling,
+  FillingMenu,
   FoodDetails,
   GrievanceOfficer,
   Image,
@@ -29,6 +31,7 @@ import type {
   Seo,
   SiteSettings,
   Testimonial,
+  VegMark,
 } from "../types";
 import { CONTENT_TYPE, type ContentTypeId } from "./content-types";
 import { cmsLog } from "./log";
@@ -407,6 +410,8 @@ function summarise({ name, slug, path }: CategorySummary): CategorySummary {
 // ---------------------------------------------------------------------------
 // Products
 
+const vegMarkField = z.enum(["veg", "nonVeg", "none"]).optional();
+
 const productFields = z.object({
   name: text,
   slug,
@@ -425,11 +430,13 @@ const productFields = z.object({
   availability: z.enum(["inStock", "madeToOrder", "soldOut"]),
   featured: z.boolean().optional(),
   variants: z.array(linkSchema).optional(),
+  fillings: z.array(linkSchema).optional(),
+  maxFillings: z.number().int().min(1).optional(),
   seo: linkSchema.optional(),
   isFood: z.boolean().optional(),
   ingredients: z.string().optional(),
   allergens: z.string().optional(),
-  vegMark: z.enum(["veg", "nonVeg", "none"]).optional(),
+  vegMark: vegMarkField,
   bestBefore: z.string().optional(),
   countryOfOrigin: z.string().optional(),
 });
@@ -437,17 +444,65 @@ const productFields = z.object({
 /** Where a product is made when the editor leaves it empty. */
 export const DEFAULT_COUNTRY_OF_ORIGIN = "India";
 
+/** "none" and unset both mean no mark. */
+function vegMarkOf(value: z.infer<typeof vegMarkField>): VegMark | null {
+  return value === undefined || value === "none" ? null : value;
+}
+
 function mapFood(fields: z.infer<typeof productFields>): FoodDetails | null {
   if (!fields.isFood) return null;
   return {
     ingredients: textOrNull(fields.ingredients),
     allergens: textOrNull(fields.allergens),
-    vegMark:
-      fields.vegMark === undefined || fields.vegMark === "none"
-        ? null
-        : fields.vegMark,
+    vegMark: vegMarkOf(fields.vegMark),
     bestBefore: textOrNull(fields.bestBefore),
   };
+}
+
+const fillingFields = z.object({
+  name: text,
+  description: z.string().optional(),
+  image: linkSchema.optional(),
+  priceInr: z.number().int().nonnegative(),
+  soldOut: z.boolean().optional(),
+  vegMark: vegMarkField,
+  allergens: z.string().optional(),
+});
+
+function mapFilling(entry: RawEntry, ctx: MapContext): Filling | null {
+  if (!isType(entry, CONTENT_TYPE.filling)) return null;
+  const fields = parseFields(fillingFields, entry, "filling");
+  if (!fields) return null;
+  return {
+    id: entry.sys.id,
+    name: fields.name,
+    description: textOrNull(fields.description),
+    image: fields.image ? mapImage(ctx.resolve.asset(fields.image)) : null,
+    price: rupeesToPaise(fields.priceInr),
+    soldOut: fields.soldOut ?? false,
+    vegMark: vegMarkOf(fields.vegMark),
+    allergens: textOrNull(fields.allergens),
+  };
+}
+
+/**
+ * The fillings a product offers, or null for an ordinary product. Fillings
+ * without "Most fillings" can't be offered (the customer wouldn't know
+ * when to stop), so the product sells as it is and the editor is told.
+ */
+function mapFillingMenu(
+  fields: z.infer<typeof productFields>,
+  ctx: MapContext,
+): FillingMenu | null {
+  const [first, ...rest] = mapLinks(fields.fillings, ctx, mapFilling);
+  if (!first) return null;
+  if (fields.maxFillings === undefined) {
+    cmsLog.warn(
+      `Product "${fields.name}": it has fillings but no “Most fillings”, so its fillings are not offered.`,
+    );
+    return null;
+  }
+  return { max: fields.maxFillings, options: [first, ...rest] };
 }
 
 const variantFields = z.object({
@@ -542,6 +597,7 @@ export function mapProduct(entry: RawEntry, ctx: MapContext): Product | null {
       .filter(nonNull)
       .map(mapVariant)
       .filter(nonNull),
+    fillings: mapFillingMenu(fields, ctx),
     food: mapFood(fields),
     countryOfOrigin:
       textOrNull(fields.countryOfOrigin) ?? DEFAULT_COUNTRY_OF_ORIGIN,
@@ -982,6 +1038,7 @@ export const FIELD_SCHEMAS = {
   [CONTENT_TYPE.category]: categoryFields,
   [CONTENT_TYPE.product]: productFields,
   [CONTENT_TYPE.productVariant]: variantFields,
+  [CONTENT_TYPE.filling]: fillingFields,
   [CONTENT_TYPE.collection]: collectionFields,
   [CONTENT_TYPE.page]: pageFields,
   [CONTENT_TYPE.sectionHero]: heroFields,

@@ -3,6 +3,7 @@ import { MAX_LINES } from "@/features/cart/bag-store";
 import type { Product } from "@/lib/cms";
 import type { Account, NewOrder, SaveOrderResult } from "@/lib/db";
 import { todayInKolkata } from "@/lib/dates";
+import { chosenFillingsSchema } from "@/lib/fillings";
 import { MAX_QUANTITY } from "@/lib/quantity";
 import { checkDetails, type FieldErrors, type SavedDetails } from "./details";
 import { createOrderRef } from "./ref";
@@ -42,6 +43,7 @@ const bagLinesSchema = z
     z.object({
       productId: z.string().min(1).max(64),
       variantId: z.string().min(1).max(64).optional(),
+      fillings: chosenFillingsSchema.optional(),
       qty: z.number().int().min(1).max(MAX_QUANTITY),
       seenPrice: z.number().int().nonnegative().nullable().optional(),
     }),

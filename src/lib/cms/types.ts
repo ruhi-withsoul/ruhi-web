@@ -115,6 +115,29 @@ export type FoodDetails = {
   bestBefore: string | null;
 };
 
+/** Something a customer can put in a fill-your-own pouch or box. */
+export type Filling = {
+  id: string;
+  name: string;
+  /** How much one is, or a word about it, e.g. "50 g, lightly salted". */
+  description: string | null;
+  image: Image | null;
+  /** Paise for one, added to the product's price. May be 0. */
+  price: number;
+  /** Shown, greyed, but can't be chosen. */
+  soldOut: boolean;
+  vegMark: VegMark | null;
+  allergens: string | null;
+};
+
+/** What a fill-your-own product can hold. */
+export type FillingMenu = {
+  /** Most fillings in one, a filling chosen twice counting twice. At least 1. */
+  max: number;
+  /** In the editor's order. At least one. */
+  options: [Filling, ...Filling[]];
+};
+
 /** Just enough of a collection to link to it. */
 export type CollectionSummary = {
   title: string;
@@ -144,6 +167,11 @@ export type Product = {
   availability: Availability;
   featured: boolean;
   variants: ProductVariant[];
+  /**
+   * Set for a fill-your-own pouch or box: the customer chooses its
+   * fillings, and each adds its price to the product's.
+   */
+  fillings: FillingMenu | null;
   /** Set exactly when the product contains food. */
   food: FoodDetails | null;
   /** Where it is made, e.g. "India". Never empty. */

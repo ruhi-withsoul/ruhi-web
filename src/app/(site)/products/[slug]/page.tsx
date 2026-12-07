@@ -80,6 +80,7 @@ function purchasable(product: Product): PurchasableProduct {
     compareAtPrice,
     priceOnRequest,
     variants,
+    fillings,
     minOrderQty,
     availability,
   } = product;
@@ -91,6 +92,7 @@ function purchasable(product: Product): PurchasableProduct {
     compareAtPrice,
     priceOnRequest,
     variants,
+    fillings,
     minOrderQty,
     availability,
   };

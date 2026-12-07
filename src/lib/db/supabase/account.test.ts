@@ -18,6 +18,14 @@ const row = {
       position: 1,
       name: "Wedding Favour Pouch",
       variant_label: null,
+      fillings: [
+        {
+          id: "cashew",
+          name: "Roasted cashews",
+          qty: 2,
+          unit_price_paise: 9000,
+        },
+      ],
       qty: 25,
       line_total_paise: null,
     },
@@ -25,6 +33,7 @@ const row = {
       position: 0,
       name: "Cashew Thank-you Pouch",
       variant_label: "200 g",
+      fillings: null,
       qty: 2,
       line_total_paise: 130000,
     },
@@ -58,12 +67,14 @@ describe("toMyOrder", () => {
         {
           name: "Cashew Thank-you Pouch",
           variantLabel: "200 g",
+          fillings: [],
           qty: 2,
           lineTotal: 130000,
         },
         {
           name: "Wedding Favour Pouch",
           variantLabel: null,
+          fillings: [{ name: "Roasted cashews", qty: 2 }],
           qty: 25,
           lineTotal: null,
         },

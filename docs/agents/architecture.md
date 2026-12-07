@@ -53,6 +53,17 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 - Help text on every field, then update the mapper. Tests check model, mappers and seed agree.
 - `CONTENTFUL_MANAGEMENT_TOKEN` is for local scripts only; app code never reads it.
 
+## Fill your own
+
+- A pouch or box is a Product with `fillings` (links to `filling` entries) and `maxFillings`.
+  Any such product shows the picker; no code per product or category.
+- Customers choose 1 to `maxFillings`, repeats counting. Price for one = product (or option)
+  price + each filling's price × count. `lib/fillings.ts` holds the rules for both the picker's
+  running price and the server's; only the server's (reconcile) is trusted.
+- A bag line carries `fillings: [{id, qty}]`; different fillings make a different line (bag v2).
+  A filling sold out or gone blocks the line (`fillingsChanged`) until it is removed.
+- Orders keep a snapshot in `order_items.fillings` (jsonb), shown on the desk and in "Your orders".
+
 ## Database and accounts
 
 - `prepareOrder` saves each order through `saveOrder` from `@/lib/db` before the provider

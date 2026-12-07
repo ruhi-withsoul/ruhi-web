@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { box, favours } from "@/features/checkout/__fixtures__/products";
+import {
+  box,
+  favours,
+  fillYourOwn,
+} from "@/features/checkout/__fixtures__/products";
 import { reconcileLines } from "@/features/checkout/reconcile";
 import { lineNote } from "./line-note";
 
 const note = (input: Parameters<typeof reconcileLines>[0][number]) =>
-  lineNote(reconcileLines([input], [box, favours], "2026-12-02").lines[0]!);
+  lineNote(
+    reconcileLines([input], [box, favours, fillYourOwn], "2026-12-02")
+      .lines[0]!,
+  );
 
 describe("lineNote", () => {
   it("says nothing when all is well", () => {
@@ -20,6 +27,13 @@ describe("lineNote", () => {
   });
   it("gives the minimum", () => {
     expect(note({ productId: "favours", qty: 5 })).toBe("Minimum order is 25.");
+  });
+  it("asks to fill it again when its fillings changed", () => {
+    expect(
+      note({ productId: "fyo", fillings: [{ id: "pista", qty: 1 }], qty: 1 }),
+    ).toBe(
+      "Some fillings you chose are not available now. Remove this and fill it again.",
+    );
   });
   it("says when it's gone or sold out", () => {
     expect(note({ productId: "gone", qty: 1 })).toBe("No longer available.");

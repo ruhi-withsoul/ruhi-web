@@ -94,9 +94,9 @@ describe("seed content", () => {
     for (const id of ids) expect(id).toMatch(/^[a-zA-Z0-9._-]{1,64}$/);
   });
 
-  it("is about eight products with mixed availability and one price-on-request favour", () => {
+  it("is about ten products with mixed availability and one price-on-request favour", () => {
     const products = entries.filter((e) => e.contentType === "product");
-    expect(products.length).toBe(8);
+    expect(products.length).toBe(10);
     expect(new Set(products.map((p) => p.fields.availability))).toEqual(
       new Set(["inStock", "madeToOrder", "soldOut"]),
     );
@@ -172,8 +172,15 @@ describe("seed content through the site's mappers", () => {
       products.items,
       createMapContext(products, categories),
     );
-    expect(mapped).toHaveLength(8);
+    expect(mapped).toHaveLength(10);
     expect(errors).not.toHaveBeenCalled();
+    const pouch = mapped.find((p) => p.slug === "fill-your-own-pouch");
+    expect(pouch?.fillings?.max).toBe(3);
+    expect(pouch?.fillings?.options).toHaveLength(7);
+    expect(
+      pouch?.fillings?.options.filter((f) => f.soldOut).map((f) => f.name),
+    ).toEqual(["Pistachios"]);
+    expect(pouch?.fillings?.options[0]?.image).not.toBeNull();
     expect(mapped.find((p) => p.slug === "the-ruhi-box")).toMatchObject({
       price: 125000,
       compareAtPrice: 140000,

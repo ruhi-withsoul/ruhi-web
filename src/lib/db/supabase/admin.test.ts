@@ -65,6 +65,9 @@ describe("toOrderDetail", () => {
         position: 1,
         name: "Wedding Favour Pouch",
         variant_label: null,
+        fillings: [
+          { id: "dates", name: "Dates", qty: 1, unit_price_paise: 6000 },
+        ],
         qty: 25,
         unit_price_paise: null,
         line_total_paise: null,
@@ -73,6 +76,7 @@ describe("toOrderDetail", () => {
         position: 0,
         name: "Cashew Thank-you Pouch",
         variant_label: "200 g",
+        fillings: null,
         qty: 2,
         unit_price_paise: 65000,
         line_total_paise: 130000,
@@ -114,6 +118,10 @@ describe("toOrderDetail", () => {
       "Wedding Favour Pouch",
     ]);
     expect(detail.itemCount).toBe(27);
+    expect(detail.lines.map((line) => line.fillings)).toEqual([
+      [],
+      [{ name: "Dates", qty: 1 }],
+    ]);
     expect(detail.hasAccount).toBe(false);
   });
 

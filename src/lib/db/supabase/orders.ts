@@ -25,6 +25,10 @@ export type CreateOrderArgs = {
     variant_id: string | null;
     name: string;
     variant_label: string | null;
+    /** Null for a line that isn't fill-your-own. */
+    fillings:
+      | { id: string; name: string; qty: number; unit_price_paise: number }[]
+      | null;
     qty: number;
     unit_price_paise: number | null;
     line_total_paise: number | null;
@@ -52,6 +56,13 @@ export function toCreateOrderArgs(order: NewOrder): CreateOrderArgs {
       variant_id: line.variantId,
       name: line.name,
       variant_label: line.variantLabel,
+      fillings:
+        line.fillings?.map((filling) => ({
+          id: filling.id,
+          name: filling.name,
+          qty: filling.qty,
+          unit_price_paise: filling.unitPrice,
+        })) ?? null,
       qty: line.qty,
       unit_price_paise: line.unitPrice,
       line_total_paise: line.lineTotal,

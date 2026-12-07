@@ -19,21 +19,36 @@ const draft: OrderDraft = {
       variantId: "200g",
       name: "Cashew Thank-you Pouch",
       variantLabel: "200 g",
+      fillings: null,
       qty: 2,
       unitPrice: 65000,
       lineTotal: 130000,
+    },
+    {
+      productId: "fyo",
+      variantId: null,
+      name: "Fill-your-own Pouch",
+      variantLabel: null,
+      fillings: [
+        { id: "cashew", name: "Roasted cashews", qty: 2, unitPrice: 9000 },
+        { id: "dates", name: "Dates", qty: 1, unitPrice: 6000 },
+      ],
+      qty: 1,
+      unitPrice: 36000,
+      lineTotal: 36000,
     },
     {
       productId: "favours",
       variantId: null,
       name: "Wedding Favour Pouch",
       variantLabel: null,
+      fillings: null,
       qty: 25,
       unitPrice: null,
       lineTotal: null,
     },
   ],
-  subtotal: 130000,
+  subtotal: 166000,
   hasPriceOnRequest: true,
   details: {
     name: "Anjali Menon",
@@ -65,12 +80,14 @@ const NAMES = [
 ];
 
 /** Ids don't reach the message, so the helper fills them in. */
-type LineShape = Omit<OrderLine, "productId" | "variantId">;
+type LineShape = Omit<OrderLine, "productId" | "variantId" | "fillings"> &
+  Partial<Pick<OrderLine, "fillings">>;
 
 function bag(count: number, line: (i: number) => LineShape): OrderDraft {
   const lines = Array.from({ length: count }, (_, i): OrderLine => ({
     productId: `p${i}`,
     variantId: null,
+    fillings: null,
     ...line(i),
   }));
   return {
@@ -92,9 +109,11 @@ describe("the bag message", () => {
     expect(textOf(buildOrderUrl(NUMBER, draft))).toMatchInlineSnapshot(`
       "Hello Ruhi, I would like to order:
       • Cashew Thank-you Pouch, 200 g × 2 — ₹1,300
+      • Fill-your-own Pouch × 1 — ₹360
+        with 2 × Roasted cashews, Dates
       • Wedding Favour Pouch × 25 — price on request
 
-      Subtotal: ₹1,300, plus price on request (delivery to be confirmed)
+      Subtotal: ₹1,660, plus price on request (delivery to be confirmed)
       Name: Anjali Menon
       Delivery: Kochi, 682001
       Needed by: 12 Dec 2026
@@ -129,12 +148,12 @@ describe("the bag message", () => {
     const message = toBagMessage(draft);
     expect(
       buildBagOrderMessage({ ...message, hasPriceOnRequest: false }),
-    ).toContain("Subtotal: ₹1,300 (delivery to be confirmed)");
+    ).toContain("Subtotal: ₹1,660 (delivery to be confirmed)");
     expect(
       buildBagOrderMessage({
         ...message,
         subtotal: 0,
-        lines: [message.lines[1]!],
+        lines: [message.lines[2]!],
       }),
     ).toContain("Subtotal: price on request (delivery to be confirmed)");
   });
@@ -208,6 +227,43 @@ describe(`the URL budget (${URL_BUDGET} characters)`, () => {
     const text = textOf(buildOrderUrl(NUMBER, longNames));
     expect(text).toContain(", Gold ribbon x 50");
     expect(text).toContain(", Maroon ribbon x 50");
+  });
+
+  it("fits 20 fill-your-own lines, cutting fillings only when it must", () => {
+    const fillings = [
+      "Roasted cashews",
+      "Cardamom chocolates",
+      "Dark chocolates",
+      "Almonds",
+      "Dried rose petals",
+      "Dates",
+    ].map((name, i) => ({
+      id: `f${i}`,
+      name,
+      qty: 1 + (i % 2),
+      unitPrice: 9000,
+    }));
+    const full = bag(20, () => ({
+      name: "Fill-your-own Box",
+      variantLabel: null,
+      fillings,
+      qty: 12,
+      unitPrice: 116000,
+      lineTotal: 1392000,
+    }));
+    const url = buildOrderUrl(NUMBER, full);
+    expect(url.length).toBeLessThanOrEqual(URL_BUDGET);
+    const text = textOf(url);
+    expect(text.match(/^- Fill-your-own.* x 12: ₹13,920$/gm)).toHaveLength(20);
+    expect(text).toContain("Ref: RUHI-7K3M");
+
+    // A short bag keeps them whole.
+    const few = textOf(
+      buildOrderUrl(NUMBER, { ...full, lines: full.lines.slice(0, 2) }),
+    );
+    expect(few).toContain(
+      "  with Roasted cashews, 2 × Cardamom chocolates, Dark chocolates, 2 × Almonds, Dried rose petals, 2 × Dates",
+    );
   });
 
   it("tries the steps in order and the last one is the shortest", () => {

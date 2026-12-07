@@ -659,6 +659,98 @@ describe("mapProduct · food details", () => {
   });
 });
 
+describe("mapProduct · fillings", () => {
+  const link = (id: string) => ({
+    sys: { type: "Link", linkType: "Entry", id },
+  });
+  const filling = (id: string, fields: Record<string, unknown>) => ({
+    sys: { id, type: "Entry", contentType: { sys: { id: "filling" } } },
+    fields,
+  });
+  const fillings = [
+    filling("fill-cashew", {
+      name: "Roasted cashews",
+      description: " 50 g ",
+      priceInr: 90,
+      vegMark: "veg",
+      allergens: "Contains cashew.",
+    }),
+    filling("fill-card", { name: "A card", priceInr: 0, vegMark: "none" }),
+    filling("fill-dates", { name: "Dates", priceInr: 60, soldOut: true }),
+    // No price: skipped with a log.
+    filling("fill-bad", { name: "Mystery" }),
+  ];
+
+  function productWith(extra: Record<string, unknown>) {
+    const json = structuredClone(productsJson) as {
+      includes: { Entry: unknown[] };
+    };
+    json.includes.Entry.push(...fillings);
+    const response = load(json);
+    const ctx = createMapContext(response, categories());
+    const entry = response.items.find((item) => item.sys.id === "prod-cashew");
+    if (!entry) throw new Error("fixture missing");
+    return mapProduct({ ...entry, fields: { ...entry.fields, ...extra } }, ctx);
+  }
+
+  it("has none for an ordinary product", () => {
+    expect(productWith({})?.fillings).toBeNull();
+  });
+
+  it("maps the fillings in the editor's order, in paise, leaving out invalid ones", () => {
+    const product = productWith({
+      fillings: ["fill-dates", "fill-bad", "fill-cashew", "fill-card"].map(
+        link,
+      ),
+      maxFillings: 4,
+    });
+    expect(product?.fillings).toEqual({
+      max: 4,
+      options: [
+        {
+          id: "fill-dates",
+          name: "Dates",
+          description: null,
+          image: null,
+          price: 6000,
+          soldOut: true,
+          vegMark: null,
+          allergens: null,
+        },
+        {
+          id: "fill-cashew",
+          name: "Roasted cashews",
+          description: "50 g",
+          image: null,
+          price: 9000,
+          soldOut: false,
+          vegMark: "veg",
+          allergens: "Contains cashew.",
+        },
+        expect.objectContaining({ id: "fill-card", price: 0, vegMark: null }),
+      ],
+    });
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining('Skipped filling "Mystery"'),
+    );
+  });
+
+  it("offers no fillings without a most, and says so", () => {
+    const product = productWith({ fillings: [link("fill-cashew")] });
+    expect(product).not.toBeNull();
+    expect(product?.fillings).toBeNull();
+    expect(warnings).toHaveBeenCalledWith(
+      expect.stringContaining("no “Most fillings”"),
+    );
+  });
+
+  it("offers no fillings when none of them is published", () => {
+    expect(
+      productWith({ fillings: [link("fill-gone")], maxFillings: 2 })?.fillings,
+    ).toBeNull();
+  });
+});
+
 describe("mapSection · text", () => {
   const entry = (fields: Record<string, unknown>) => ({
     sys: {

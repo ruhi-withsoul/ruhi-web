@@ -32,37 +32,77 @@ const favours = makeProduct({
 
 describe("formatOrderLine", () => {
   it("names the product, quantity and absolute URL", () => {
-    expect(formatOrderLine(box, null, 2)).toBe(
+    expect(formatOrderLine({ product: box, quantity: 2 })).toBe(
       `• The Ruhi Box × 2\n${SITE}/products/the-ruhi-box`,
     );
   });
 
   it("adds the option after a comma", () => {
-    expect(formatOrderLine(pouch, pouch.variants[1], 3)).toBe(
+    expect(
+      formatOrderLine({
+        product: pouch,
+        variant: pouch.variants[1],
+        quantity: 3,
+      }),
+    ).toBe(
       `• Cashew Thank-you Pouch, 200 g × 3\n${SITE}/products/cashew-thank-you-pouch`,
     );
   });
 
   it("adds the line total when asked, using the option's own price", () => {
     expect(
-      formatOrderLine(pouch, pouch.variants[1], 2, { includePrice: true }),
+      formatOrderLine(
+        { product: pouch, variant: pouch.variants[1], quantity: 2 },
+        { includePrice: true },
+      ),
     ).toContain("× 2 — ₹1,300");
     // An option without a price costs the product price.
     expect(
-      formatOrderLine(pouch, pouch.variants[0], 2, { includePrice: true }),
+      formatOrderLine(
+        { product: pouch, variant: pouch.variants[0], quantity: 2 },
+        { includePrice: true },
+      ),
     ).toContain("× 2 — ₹700");
   });
 
   it("never shows a price for price on request", () => {
-    const line = formatOrderLine(favours, null, 25, { includePrice: true });
+    const line = formatOrderLine(
+      { product: favours, quantity: 25 },
+      { includePrice: true },
+    );
     expect(line).toBe(
       `• Wedding Favour Pouch × 25\n${SITE}/products/wedding-favour-pouch`,
     );
     expect(line).not.toMatch(/₹|—/);
   });
 
+  it("lists the fillings under a fill-your-own line, priced in", () => {
+    const pouch = makeProduct({
+      name: "Fill-your-own Pouch",
+      slug: "fill-your-own-pouch",
+      price: 12000,
+    });
+    expect(
+      formatOrderLine(
+        {
+          product: pouch,
+          fillings: [
+            { name: "Roasted cashews", qty: 2, unitPrice: 9000 },
+            { name: "Dates", qty: 1, unitPrice: 6000 },
+          ],
+          quantity: 2,
+        },
+        { includePrice: true },
+      ),
+    ).toBe(
+      `• Fill-your-own Pouch × 2 — ₹720\n  with 2 × Roasted cashews, Dates\n${SITE}/products/fill-your-own-pouch`,
+    );
+  });
+
   it.each([0, -1, 1.5, Number.NaN])("refuses quantity %s", (qty) => {
-    expect(() => formatOrderLine(box, null, qty)).toThrow(RangeError);
+    expect(() => formatOrderLine({ product: box, quantity: qty })).toThrow(
+      RangeError,
+    );
   });
 });
 

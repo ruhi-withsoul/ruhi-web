@@ -224,6 +224,7 @@ describe("toOrderLines", () => {
         variantId: "200g",
         name: "Cashew Thank-you Pouch",
         variantLabel: "200 g",
+        fillings: null,
         qty: 2,
         unitPrice: 65000,
         lineTotal: 130000,
@@ -233,10 +234,107 @@ describe("toOrderLines", () => {
         variantId: null,
         name: "Wedding Favour Pouch",
         variantLabel: null,
+        fillings: null,
         qty: 25,
         unitPrice: null,
         lineTotal: null,
       },
     ]);
+  });
+
+  it("keeps the fillings of a fill-your-own line", () => {
+    const result = reconcileLines(
+      [{ productId: "fyo", fillings: [{ id: "dates", qty: 1 }], qty: 2 }],
+      catalogue,
+      TODAY,
+    );
+    expect(toOrderLines(result)).toEqual([
+      expect.objectContaining({
+        name: "Fill-your-own Pouch",
+        fillings: [{ id: "dates", name: "Dates", qty: 1, unitPrice: 6000 }],
+        unitPrice: 18000,
+        lineTotal: 36000,
+      }),
+    ]);
+  });
+});
+
+describe("reconcileLines · fill your own", () => {
+  const line = (fillings?: { id: string; qty: number }[]) =>
+    reconcileLines(
+      [{ productId: "fyo", ...(fillings && { fillings }), qty: 2 }],
+      catalogue,
+      TODAY,
+    );
+
+  it("prices the pouch and its fillings, in the menu's order", () => {
+    const result = line([
+      { id: "dates", qty: 1 },
+      { id: "cashew", qty: 2 },
+    ]);
+    const [reconciled] = result.lines;
+    expect(reconciled?.status).toBe("ok");
+    // ₹120 + 2 × ₹90 + ₹60 = ₹360 each.
+    expect(reconciled?.details?.unitPrice).toBe(36000);
+    expect(reconciled?.lineTotal).toBe(72000);
+    expect(reconciled?.details?.fillings?.map((f) => f.name)).toEqual([
+      "Roasted cashews",
+      "Dates",
+    ]);
+    expect(reconciled?.fillings).toEqual([
+      { id: "dates", qty: 1 },
+      { id: "cashew", qty: 2 },
+    ]);
+    expect(reconciled?.key).toBe("fyo::cashew*2,dates*1");
+    expect(result.subtotal).toBe(72000);
+  });
+
+  it.each([
+    ["a sold-out filling", [{ id: "pista", qty: 1 }]],
+    ["one no longer offered", [{ id: "gone", qty: 1 }]],
+    ["more than fit", [{ id: "cashew", qty: 4 }]],
+    ["no fillings at all", undefined],
+  ])("blocks %s, unpriced and out of the subtotal", (_, fillings) => {
+    const result = line(fillings);
+    expect(result.lines[0]?.status).toBe("fillingsChanged");
+    expect(result.lines[0]?.lineTotal).toBeNull();
+    expect(result.subtotal).toBe(0);
+    expect(hasBlockingLines(result)).toBe(true);
+  });
+
+  it("blocks fillings sent for a product that no longer takes them", () => {
+    const result = reconcileLines(
+      [{ productId: "box", fillings: [{ id: "dates", qty: 1 }], qty: 1 }],
+      catalogue,
+      TODAY,
+    );
+    expect(result.lines[0]?.status).toBe("fillingsChanged");
+  });
+
+  it("flags a price change against the price seen with the fillings", () => {
+    const seen = (seenPrice: number) =>
+      reconcileLines(
+        [
+          {
+            productId: "fyo",
+            fillings: [{ id: "dates", qty: 1 }],
+            qty: 1,
+            seenPrice,
+          },
+        ],
+        catalogue,
+        TODAY,
+      ).lines[0]?.status;
+    expect(seen(18000)).toBe("ok");
+    expect(seen(12000)).toBe("priceChanged");
+  });
+
+  it("keeps a blocked line blocked when its quantity changes", () => {
+    const result = line([{ id: "pista", qty: 1 }]);
+    const applied = applyQuantities(result, [
+      { productId: "fyo", fillings: [{ id: "pista", qty: 1 }], qty: 5 },
+    ]);
+    expect(applied?.lines[0]?.status).toBe("fillingsChanged");
+    expect(applied?.lines[0]?.qty).toBe(5);
   });
 });

@@ -257,3 +257,69 @@ test("sold-out products have no Add to bag", async ({ page }) => {
   await expect(page.getByText("Sold out for now.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add to bag" })).toHaveCount(0);
 });
+
+test("fill your own: choose fillings, see the price add up, and order it", async ({
+  page,
+  context,
+}) => {
+  const whatsapp = await captureWhatsApp(context);
+  await page.goto("/products/fill-your-own-pouch");
+
+  // ₹120 for the pouch with the cheapest filling that can be chosen (₹30).
+  await expect(page.getByText("From ₹150", { exact: true })).toBeVisible();
+  const picker = page.getByRole("group", { name: "Fill it your way" });
+  await expect(picker.getByText("Choose up to 3.")).toBeVisible();
+  // Sold out: listed, but nothing to press.
+  await expect(picker.getByText("Sold out for now.")).toBeVisible();
+  await expect(
+    picker.getByRole("button", { name: "Increase quantity, Pistachios" }),
+  ).toHaveCount(0);
+
+  // Nothing chosen yet: the button says why instead of adding.
+  const add = page.getByRole("button", { name: "Add to bag" });
+  await expect(add).toHaveAttribute("aria-disabled", "true");
+  // aria-disabled, not disabled: people can still press it and hear why.
+  // Playwright waits for "enabled" unless forced.
+  await add.click({ force: true });
+  await expect(
+    page.getByText("Choose at least one filling first.").first(),
+  ).toBeVisible();
+  await expect(bagButton(page)).toHaveAccessibleName("Bag, 0 items");
+
+  const more = (name: string) =>
+    picker.getByRole("button", { name: `Increase quantity, ${name}` });
+  await more("Roasted cashews").click();
+  await more("Roasted cashews").click();
+  await more("Dates").click();
+  await expect(picker.getByText("3 of 3 chosen. That fills it.")).toBeVisible();
+  // Full: every + rests.
+  await expect(more("Almonds")).toHaveAttribute("aria-disabled", "true");
+  // ₹120 + 2 × ₹90 + ₹60.
+  await expect(page.getByText("Comes to ₹360 each")).toBeVisible();
+
+  await add.click();
+  await expect(
+    page.getByRole("button", { name: "Added · View bag" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Added · View bag" }).click();
+  const drawer = page.getByRole("dialog", { name: "Your bag" });
+  await expect(
+    drawer.getByText("With 2 × Roasted cashews, Dates"),
+  ).toBeVisible();
+  await expect(drawer.getByTestId("subtotal")).toHaveText("₹360");
+
+  await drawer.getByRole("link", { name: "Continue to checkout" }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await page.getByLabel("Your name").fill("Anjali Menon");
+  await page.getByLabel("Town or city").fill("Thrissur");
+  await page.getByLabel("Pincode").fill("680001");
+  await page.getByRole("combobox", { name: "Needed by" }).click();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
+
+  const text = new URL(await whatsapp()).searchParams.get("text") ?? "";
+  expect(text).toContain(
+    "• Fill-your-own Pouch × 1 — ₹360\n  with 2 × Roasted cashews, Dates",
+  );
+  expect(text).toContain("Subtotal: ₹360 (delivery to be confirmed)");
+});

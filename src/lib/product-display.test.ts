@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ProductVariant } from "@/lib/cms";
-import { makeProduct } from "@/test/product";
+import type { FillingMenu, ProductVariant } from "@/lib/cms";
+import { makeFilling, makeProduct } from "@/test/product";
 import {
   leadTimeNote,
   priceSummary,
@@ -60,6 +60,26 @@ describe("priceSummary", () => {
     expect(
       priceSummary({ ...priced, variants: [variant(90000), variant(150000)] }),
     ).toEqual({ kind: "from", amount: 90000 });
+  });
+
+  it("starts “from” the price with the cheapest filling that can be chosen", () => {
+    const fillings: FillingMenu = {
+      max: 3,
+      options: [
+        makeFilling({ id: "a", price: 6000 }),
+        makeFilling({ id: "b", price: 3000, soldOut: true }),
+        makeFilling({ id: "c", price: 9000 }),
+      ],
+    };
+    const fyo = { ...priced, price: 12000, fillings };
+    expect(priceSummary(fyo)).toEqual({ kind: "from", amount: 18000 });
+    expect(priceText(fyo)).toBe("From ₹180");
+    // Still “from” with an option chosen: the fillings are still to choose.
+    expect(
+      priceSummary(
+        variantPricing({ ...fyo, variants: [variant(15000)] }, variant(15000)),
+      ),
+    ).toEqual({ kind: "from", amount: 21000 });
   });
 
   it("is a single price when every option costs the same", () => {

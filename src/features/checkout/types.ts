@@ -1,4 +1,5 @@
 import type { Availability, Image } from "@/lib/cms";
+import type { ChosenFilling, PricedFilling } from "@/lib/fillings";
 import type { OrderDetails } from "./details";
 
 /*
@@ -15,12 +16,18 @@ export type LineStatus =
   /** Unpublished, deleted, or the chosen option no longer exists. */
   | "removed"
   /** The quantity is under the product's minimum order. */
-  | "belowMinimum";
+  | "belowMinimum"
+  /**
+   * A fill-your-own line whose fillings can't be made up now: one sold out
+   * or no longer offered, more than now fit, or none chosen.
+   */
+  | "fillingsChanged";
 
 /** What the bag sends to the server: no names, no prices to trust. */
 export type BagLineInput = {
   productId: string;
   variantId?: string;
+  fillings?: ChosenFilling[];
   qty: number;
   /**
    * The unit price (paise, null = on request) the customer last saw, only
@@ -35,8 +42,15 @@ export type LineDetails = {
   slug: string;
   image: Image;
   variantLabel: string | null;
-  /** Paise, or null for price on request. */
+  /**
+   * Paise for one, or null for price on request. For a fill-your-own line,
+   * the product's price and its fillings'.
+   */
   unitPrice: number | null;
+  /** The chosen fillings still offered, as priced now; null for other lines. */
+  fillings: PricedFilling[] | null;
+  /** False when the fillings chosen can't all be had now. */
+  fillingsAvailable: boolean;
   availability: Availability;
   leadTimeDays: number | null;
   minOrderQty: number;
@@ -46,6 +60,8 @@ export type ReconciledLine = {
   key: string;
   productId: string;
   variantId?: string;
+  /** As the bag sent them, so the line can be sent again. */
+  fillings?: ChosenFilling[];
   qty: number;
   status: LineStatus;
   /** Null exactly when the status is "removed". */
@@ -75,8 +91,10 @@ export type OrderLine = {
   variantId: string | null;
   name: string;
   variantLabel: string | null;
+  /** What went in a fill-your-own pouch or box; null for other lines. */
+  fillings: PricedFilling[] | null;
   qty: number;
-  /** Paise, or null for price on request. */
+  /** Paise, or null for price on request. Includes the fillings. */
   unitPrice: number | null;
   lineTotal: number | null;
 };

@@ -1,6 +1,7 @@
 import type { Product, ProductVariant } from "@/lib/cms";
 import { absoluteUrl } from "@/lib/absolute-url";
 import { formatLongDate } from "@/lib/dates";
+import { fillingsText } from "@/lib/fillings";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
@@ -16,9 +17,14 @@ type MessageProduct = Pick<
   "name" | "slug" | "price" | "priceOnRequest"
 >;
 
+/** A filling chosen on the product page, with its price for one (paise). */
+type MessageFilling = { name: string; qty: number; unitPrice: number };
+
 export type OrderLine = {
   product: MessageProduct;
   variant?: Pick<ProductVariant, "label" | "price"> | null;
+  /** A fill-your-own pouch or box: what goes in one. */
+  fillings?: readonly MessageFilling[];
   quantity: number;
 };
 
@@ -39,36 +45,58 @@ function assertQuantity(quantity: number): void {
   }
 }
 
-/** A line's total in paise, or null when the price is on request. */
+/**
+ * A line's total in paise, fillings included, or null when the price is
+ * on request.
+ */
 export function lineTotal({
   product,
   variant,
+  fillings = [],
   quantity,
 }: OrderLine): number | null {
   if (product.priceOnRequest) return null;
-  const unit = variant?.price ?? product.price;
-  return unit === null ? null : unit * quantity;
+  const base = variant?.price ?? product.price;
+  if (base === null) return null;
+  const extra = fillings.reduce((sum, f) => sum + f.unitPrice * f.qty, 0);
+  return (base + extra) * quantity;
+}
+
+/** "  with 2 × Roasted cashews, Dates", or nothing without fillings. */
+function fillingsLine(
+  fillings: readonly { name: string; qty: number }[] | undefined,
+  times: string,
+  ellipsis: string,
+  max = Infinity,
+): string[] {
+  if (!fillings?.length || max <= 0) return [];
+  return [`  with ${shorten(fillingsText(fillings, times), max, ellipsis)}`];
 }
 
 /**
- * One product in an order, as two lines:
+ * One product in an order, as two lines (three with fillings):
  *
  *     • Cashew Thank-you Pouch, 200 g × 2 — ₹1,300
+ *       with 2 × Roasted cashews, Dates        (fill your own only)
  *     https://ruhi.in/products/cashew-thank-you-pouch
  *
  * The price part appears only with `includePrice` and a known price.
  */
 export function formatOrderLine(
-  product: MessageProduct,
-  variant: OrderLine["variant"],
-  quantity: number,
+  { product, variant, fillings, quantity }: OrderLine,
   { includePrice = false }: { includePrice?: boolean } = {},
 ): string {
   assertQuantity(quantity);
   const name = variant ? `${product.name}, ${variant.label}` : product.name;
-  const total = includePrice ? lineTotal({ product, variant, quantity }) : null;
+  const total = includePrice
+    ? lineTotal({ product, variant, fillings, quantity })
+    : null;
   const price = total === null ? "" : ` — ${formatPrice(total)}`;
-  return `• ${name} × ${quantity}${price}\n${absoluteUrl(routes.product(product.slug))}`;
+  return [
+    `• ${name} × ${quantity}${price}`,
+    ...fillingsLine(fillings, "×", "…"),
+    absoluteUrl(routes.product(product.slug)),
+  ].join("\n");
 }
 
 /**
@@ -92,9 +120,7 @@ export function buildOrderMessage(
   return [
     GREETING,
     ...lines.map((line) =>
-      formatOrderLine(line.product, line.variant, line.quantity, {
-        includePrice: includePrices,
-      }),
+      formatOrderLine(line, { includePrice: includePrices }),
     ),
     ...QUESTIONS,
   ].join("\n");
@@ -107,6 +133,8 @@ export function buildOrderMessage(
 type BagMessageLine = {
   name: string;
   variantLabel: string | null;
+  /** What went in a fill-your-own pouch or box. Empty for other lines. */
+  fillings: readonly { name: string; qty: number }[];
   quantity: number;
   /** Paise, or null for price on request. */
   lineTotal: number | null;
@@ -138,6 +166,11 @@ export type BagMessageLimits = {
   maxLabelLength?: number;
   /** Longest note, in characters, before the ellipsis. */
   maxNoteLength?: number;
+  /**
+   * Longest list of fillings per line; 0 leaves fillings out. The very
+   * last resort: the saved order (by its ref) still has them all.
+   */
+  maxFillingsLength?: number;
   /**
    * Plain punctuation ("-", "x", ":", "...") instead of "•", "×", "—" and
    * "…": each of those takes 6 to 9 characters in a URL.
@@ -175,6 +208,8 @@ function subtotalLine(subtotal: number, hasPriceOnRequest: boolean): string {
  *
  *     Hello Ruhi, I would like to order:
  *     • Cashew Thank-you Pouch, 200 g × 2 — ₹1,300
+ *     • Fill-your-own Pouch × 1 — ₹360
+ *       with 2 × Roasted cashews, Dates
  *     • Wedding Favour Pouch × 25 — price on request
  *
  *     Subtotal: ₹1,300, plus price on request (delivery to be confirmed)
@@ -195,6 +230,7 @@ export function buildBagOrderMessage(
     maxNameLength,
     maxLabelLength,
     maxNoteLength,
+    maxFillingsLength,
     plain = false,
   }: BagMessageLimits = {},
 ): string {
@@ -202,8 +238,8 @@ export function buildBagOrderMessage(
     throw new RangeError("An order message needs at least one line");
   }
   const p = PUNCTUATION[plain ? "plain" : "fancy"];
-  const lines = order.lines.map(
-    ({ name, variantLabel, quantity, lineTotal }) => {
+  const lines = order.lines.flatMap(
+    ({ name, variantLabel, fillings, quantity, lineTotal }) => {
       assertQuantity(quantity);
       // Only the name is cut: the option tells similar lines apart.
       const short = shorten(name, maxNameLength, p.ellipsis);
@@ -214,7 +250,10 @@ export function buildBagOrderMessage(
       );
       const price =
         lineTotal === null ? "price on request" : formatPrice(lineTotal);
-      return `${p.bullet} ${label} ${p.times} ${quantity}${p.dash}${price}`;
+      return [
+        `${p.bullet} ${label} ${p.times} ${quantity}${p.dash}${price}`,
+        ...fillingsLine(fillings, p.times, p.ellipsis, maxFillingsLength),
+      ];
     },
   );
   const note = shorten(order.note.trim(), maxNoteLength, p.ellipsis);

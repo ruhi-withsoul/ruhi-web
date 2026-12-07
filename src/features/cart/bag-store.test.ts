@@ -50,6 +50,50 @@ describe("add", () => {
     ]);
   });
 
+  it("merges the same fillings in any order, and keeps other fillings apart", () => {
+    const { store } = makeStore();
+    const add = (fillings: { id: string; qty: number }[]) =>
+      store.getState().add({ productId: "fyo", fillings, qty: 1 });
+    add([
+      { id: "dates", qty: 1 },
+      { id: "cashew", qty: 2 },
+    ]);
+    add([
+      { id: "cashew", qty: 1 },
+      { id: "dates", qty: 1 },
+      { id: "cashew", qty: 1 },
+    ]);
+    add([{ id: "cashew", qty: 3 }]);
+    expect(store.getState().lines).toEqual([
+      {
+        productId: "fyo",
+        fillings: [
+          { id: "dates", qty: 1 },
+          { id: "cashew", qty: 2 },
+        ],
+        qty: 2,
+        addedAt: NOW.toISOString(),
+      },
+      {
+        productId: "fyo",
+        fillings: [{ id: "cashew", qty: 3 }],
+        qty: 1,
+        addedAt: NOW.toISOString(),
+      },
+    ]);
+  });
+
+  it("treats no fillings as an ordinary line, and refuses far too many", () => {
+    const { store } = makeStore();
+    store.getState().add({ productId: "box", fillings: [], qty: 1 });
+    store
+      .getState()
+      .add({ productId: "fyo", fillings: [{ id: "a", qty: 31 }], qty: 1 });
+    expect(store.getState().lines).toEqual([
+      { productId: "box", qty: 1, addedAt: NOW.toISOString() },
+    ]);
+  });
+
   it("keeps different options of one product apart", () => {
     const { store } = makeStore();
     store.getState().add({ productId: "pouch", qty: 1 });
@@ -197,6 +241,41 @@ describe("migrateBag", () => {
     expect(result.lines).toEqual([
       { ...line, qty: 999 },
       { productId: "c", qty: 1, addedAt: "x" },
+    ]);
+  });
+
+  it("reads a v1 bag as it was, keeping its line keys", () => {
+    const v1 = { productId: "pouch", variantId: "200g", qty: 1, addedAt: "x" };
+    const { lines } = migrateBag({ lines: [v1] }, 1);
+    expect(lines).toEqual([v1]);
+    expect(lines.map(lineKey)).toEqual(["pouch:200g"]);
+  });
+
+  it("drops a line with more fillings than any pouch holds", () => {
+    const result = migrateBag(
+      {
+        lines: [
+          line,
+          {
+            productId: "fyo",
+            fillings: [{ id: "a", qty: 31 }],
+            qty: 1,
+            addedAt: "x",
+          },
+          {
+            productId: "fyo",
+            fillings: [{ id: "a", qty: 0 }],
+            qty: 1,
+            addedAt: "x",
+          },
+        ],
+      },
+      BAG_VERSION,
+    );
+    // Fillings of nothing at all leave an ordinary line.
+    expect(result.lines).toEqual([
+      line,
+      { productId: "fyo", qty: 1, addedAt: "x" },
     ]);
   });
 

@@ -13,8 +13,10 @@ type QuantityStepperProps = {
   /** The minimum order; the hint "Minimum order: N" shows when above 1. */
   min?: number;
   max?: number;
-  /** Visible label. */
+  /** The label, shown above unless `labelHidden`. */
   label?: string;
+  /** Keep the label for screen readers only, where the row already names the item. */
+  labelHidden?: boolean;
   /**
    * The item's name, for screen readers, when there are several steppers
    * (the bag): "Quantity, The Ruhi Box", "Increase quantity, The Ruhi Box".
@@ -35,6 +37,7 @@ export function QuantityStepper({
   min = 1,
   max = MAX_QUANTITY,
   label = "Quantity",
+  labelHidden = false,
   itemName,
   className,
 }: QuantityStepperProps) {
@@ -70,10 +73,18 @@ export function QuantityStepper({
 
   return (
     <div className={className}>
-      <label htmlFor={id} className={eyebrowClassName}>
+      <label
+        htmlFor={id}
+        className={labelHidden ? "sr-only" : eyebrowClassName}
+      >
         {label}
       </label>
-      <div className="mt-2 flex w-fit items-center rounded-brand border border-(--heading)">
+      <div
+        className={cn(
+          "flex w-fit items-center rounded-brand border border-(--heading)",
+          !labelHidden && "mt-2",
+        )}
+      >
         <button
           type="button"
           aria-label={`Decrease quantity${of}`}

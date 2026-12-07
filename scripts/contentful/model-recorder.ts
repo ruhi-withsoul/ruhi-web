@@ -5,6 +5,7 @@ import pages from "./migrations/0002-pages.ts";
 import siteLinks from "./migrations/0003-site-links.ts";
 import sectionTones from "./migrations/0004-section-tones.ts";
 import launchReadiness from "./migrations/0005-launch-readiness.ts";
+import fillings from "./migrations/0006-fillings.ts";
 
 /** Test helper: run migrations against a recorder instead of a space. */
 
@@ -74,4 +75,11 @@ function recordModel(...migrations: ((m: Migration) => void)[]) {
 
 /** The full content model, as all migrations define it. */
 export const contentModel = () =>
-  recordModel(catalogue, pages, siteLinks, sectionTones, launchReadiness);
+  recordModel(
+    catalogue,
+    pages,
+    siteLinks,
+    sectionTones,
+    launchReadiness,
+    fillings,
+  );

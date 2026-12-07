@@ -5,6 +5,8 @@ import { track } from "@/lib/analytics";
 import { AddToBagButton } from "@/features/cart/add-to-bag-button";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { Product, ProductVariant } from "@/lib/cms";
+import { type ChosenFilling, priceFillings } from "@/lib/fillings";
+import { formatPrice } from "@/lib/format";
 import {
   selectVariant,
   variantParam,
@@ -16,6 +18,7 @@ import {
   buildProductEnquiry,
 } from "@/lib/whatsapp/messages";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
+import { FillingPicker } from "./filling-picker";
 import { Price } from "./price";
 import { VariantPicker } from "./variant-picker";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
@@ -30,9 +33,12 @@ export type PurchasableProduct = Pick<
   | "compareAtPrice"
   | "priceOnRequest"
   | "variants"
+  | "fillings"
   | "minOrderQty"
   | "availability"
 >;
+
+const CHOOSE_A_FILLING = "Choose at least one filling first.";
 
 type ProductPurchaseProps = {
   product: PurchasableProduct;
@@ -52,10 +58,13 @@ function writeVariantToUrl(variant: ProductVariant) {
 }
 
 /**
- * Price, options, quantity, "Add to bag" and the WhatsApp order button. The price
- * follows the chosen option; the choice is kept in ?variant= so the URL
- * can be shared. The message is built here because quantity and option
- * live here; the format lives in lib/whatsapp/messages.
+ * Price, options, fillings, quantity, "Add to bag" and the WhatsApp order
+ * button. The price follows the chosen option; the choice is kept in
+ * ?variant= so the URL can be shared. For a fill-your-own product, the
+ * price for one adds up as fillings are chosen (the same sums the server
+ * uses, lib/fillings; the bag shows the server's). The message is built
+ * here because quantity, option and fillings live here; the format lives
+ * in lib/whatsapp/messages.
  */
 export function ProductPurchase({
   product,
@@ -70,7 +79,16 @@ export function ProductPurchase({
   const [quantity, setQuantity] = useState(() =>
     clampQuantity(product.minOrderQty, product.minOrderQty),
   );
+  const [chosen, setChosen] = useState<ChosenFilling[]>([]);
   const soldOut = product.availability === "soldOut";
+
+  const base = product.priceOnRequest
+    ? null
+    : (variant?.price ?? product.price);
+  const filled = product.fillings
+    ? priceFillings(product.fillings, chosen)
+    : null;
+  const unitPrice = base === null ? null : base + (filled?.total ?? 0);
 
   function choose(next: ProductVariant) {
     setVariant(next);
@@ -79,9 +97,10 @@ export function ProductPurchase({
 
   const orderHref = buildWhatsAppUrl(
     whatsappNumber,
-    buildOrderMessage([{ product, variant, quantity }], {
-      includePrices: true,
-    }),
+    buildOrderMessage(
+      [{ product, variant, fillings: filled?.fillings, quantity }],
+      { includePrices: true },
+    ),
   );
 
   return (
@@ -100,6 +119,26 @@ export function ProductPurchase({
           onChange={choose}
           name={groupName}
         />
+      )}
+
+      {product.fillings && !soldOut && (
+        <div className="space-y-3">
+          <FillingPicker
+            menu={product.fillings}
+            value={chosen}
+            onChange={setChosen}
+          />
+          {filled && filled.fillings.length > 0 && unitPrice !== null && (
+            <p className="text-small" data-fill-total="">
+              <span className="font-semibold text-(--fg)">
+                Comes to {formatPrice(unitPrice)} each
+              </span>
+              {base !== null &&
+                ` (${formatPrice(base)} and ${formatPrice(filled.total)} of fillings)`}
+              . Your bag confirms the price.
+            </p>
+          )}
+        </div>
       )}
 
       {!soldOut && (
@@ -126,6 +165,9 @@ export function ProductPurchase({
             <AddToBagButton
               product={product}
               variant={variant}
+              fillings={product.fillings ? chosen : undefined}
+              unitPrice={unitPrice}
+              blocked={filled && !filled.ok ? CHOOSE_A_FILLING : undefined}
               quantity={quantity}
               className="w-full sm:w-auto"
             />

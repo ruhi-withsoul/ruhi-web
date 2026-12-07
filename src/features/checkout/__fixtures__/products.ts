@@ -1,10 +1,10 @@
 import type { Product } from "@/lib/cms";
-import { makeProduct } from "@/test/product";
+import { makeFilling, makeProduct } from "@/test/product";
 
 /*
  * Catalogue fixtures for checkout tests, shaped like the seed content:
  * a priced box, a pouch with options, a price-on-request favour with a
- * minimum order, and a sold-out box.
+ * minimum order, a sold-out box and a fill-your-own pouch.
  */
 
 export const box: Product = makeProduct({
@@ -47,4 +47,32 @@ export const soldOutBox: Product = makeProduct({
   availability: "soldOut",
 });
 
-export const catalogue: Product[] = [box, pouch, favours, soldOutBox];
+export const fillYourOwn: Product = makeProduct({
+  id: "fyo",
+  name: "Fill-your-own Pouch",
+  slug: "fill-your-own-pouch",
+  price: 12000,
+  leadTimeDays: 2,
+  availability: "madeToOrder",
+  fillings: {
+    max: 3,
+    options: [
+      makeFilling({ id: "cashew", name: "Roasted cashews", price: 9000 }),
+      makeFilling({ id: "dates", name: "Dates", price: 6000 }),
+      makeFilling({
+        id: "pista",
+        name: "Pistachios",
+        price: 14000,
+        soldOut: true,
+      }),
+    ],
+  },
+});
+
+export const catalogue: Product[] = [
+  box,
+  pouch,
+  favours,
+  soldOutBox,
+  fillYourOwn,
+];
