@@ -25,6 +25,8 @@ const text = (field: keyof DetailsDraft) =>
 
 const detailsSchema: z.ZodType<DetailsDraft> = z.object({
   name: text("name"),
+  // Missing from a session that began before phones were asked for.
+  phone: text("phone"),
   town: text("town"),
   pincode: text("pincode"),
   neededBy: text("neededBy"),

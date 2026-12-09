@@ -25,6 +25,20 @@ function createRef(prefix: string, random: Random): string {
   return `${prefix}-${code}`;
 }
 
+/**
+ * A ref as people type it: any case, with or without "RUHI-", spaces
+ * around. "7k3m", "ruhi 7k3m" and "RUHI-7K3M" are all "RUHI-7K3M". Null
+ * if it can't be one.
+ */
+export function normaliseRef(value: string): string | null {
+  const code = value
+    .trim()
+    .toUpperCase()
+    .replace(/^RUHI[\s-]*/, "");
+  const ref = `RUHI-${code}`;
+  return REF_PATTERN.test(ref) ? ref : null;
+}
+
 /** A new order reference. `random` is for tests. */
 export function createOrderRef(random: Random = cryptoRandom): string {
   return createRef("RUHI", random);

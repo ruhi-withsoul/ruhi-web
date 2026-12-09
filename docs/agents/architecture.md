@@ -111,7 +111,21 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
 - Status changes say what they expect (`from`): if someone changed it first, nothing
   is written and the desk shows the latest. Every change can be undone.
 - One URL holds the view: `?status=` tab, `?q=` search, `?order=` open order. A full
-  ref (`ruhi 7k3m`) opens that order.
+  ref (`ruhi 7k3m`) opens that order. A run of digits also searches phones.
+- Statuses live in `lib/order-status.ts` (same values as the `order_status` enum):
+  new → confirmed → ready → dispatched → delivered, or cancelled; ready can skip to
+  delivered (handed over in person). Moves and their undo are in `features/admin/transitions.ts`.
+  "Open" (`OPEN_ORDER_STATUSES`) drives the desk's tab, due dates and "In progress".
+
+## Order tracking (/track)
+
+- Checkout requires a mobile number, stored as digits with the country code
+  (`lib/phone.ts`: `98123 45678` and `+91 98123-45678` are both `919812345678`). Saved
+  details remember it.
+- `/track` is static; the form reads `?ref=` in the browser (the thank-you page links
+  there). `findOrderAction` reads ref and phone again and calls `trackOrder`, which reads
+  with the secret key: only lines, dates and status steps, never name, address or notes.
+  A wrong ref and a wrong phone get the same answer. The phone never goes in a URL.
 
 ## Environment
 

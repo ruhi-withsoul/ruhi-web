@@ -13,6 +13,7 @@ import {
 const dates = { today: "2026-12-02", earliestDate: "2026-12-05" };
 const valid = {
   name: "  Anjali Menon ",
+  phone: "98123 45678",
   town: " Kochi ",
   pincode: "682001",
   neededBy: "2026-12-05",
@@ -42,8 +43,22 @@ describe("checkDetails", () => {
     const result = checkDetails(valid, dates);
     expect(result).toEqual({
       ok: true,
-      details: { ...valid, name: "Anjali Menon", town: "Kochi" },
+      details: {
+        ...valid,
+        name: "Anjali Menon",
+        phone: "919812345678",
+        town: "Kochi",
+      },
     });
+  });
+
+  it("keeps the phone in one form, however it was typed", () => {
+    for (const phone of ["+91 98123-45678", "09812345678"]) {
+      const result = checkDetails({ ...valid, phone }, dates);
+      expect(result.ok && result.details.phone).toBe("919812345678");
+    }
+    const abroad = checkDetails({ ...valid, phone: "+971 50 123 4567" }, dates);
+    expect(abroad.ok && abroad.details.phone).toBe("971501234567");
   });
 
   it("accepts a pincode outside Kerala (warn, don't block)", () => {
@@ -54,6 +69,7 @@ describe("checkDetails", () => {
     const result = checkDetails(
       {
         name: " ",
+        phone: "12345",
         town: "",
         pincode: "68200",
         neededBy: "",
@@ -65,6 +81,7 @@ describe("checkDetails", () => {
       ok: false,
       errors: {
         name: MESSAGES.name,
+        phone: MESSAGES.phone,
         town: MESSAGES.town,
         pincode: MESSAGES.pincode,
         neededBy: MESSAGES.neededBy,
@@ -107,21 +124,35 @@ describe("dateProblem", () => {
 });
 
 describe("checkSavedDetails", () => {
-  it("accepts name, town and pincode, trimmed", () => {
+  it("accepts name, phone, town and pincode, trimmed", () => {
     expect(
-      checkSavedDetails({ name: " Anjali ", town: "Kochi", pincode: "682001" }),
+      checkSavedDetails({
+        name: " Anjali ",
+        phone: "+91 98123 45678",
+        town: "Kochi",
+        pincode: "682001",
+      }),
     ).toEqual({
       ok: true,
-      details: { name: "Anjali", town: "Kochi", pincode: "682001" },
+      details: {
+        name: "Anjali",
+        phone: "919812345678",
+        town: "Kochi",
+        pincode: "682001",
+      },
     });
   });
 
   it("uses the checkout form's messages", () => {
     expect(
-      checkSavedDetails({ name: "", town: "Kochi", pincode: "12" }),
+      checkSavedDetails({ name: "", phone: "", town: "Kochi", pincode: "12" }),
     ).toEqual({
       ok: false,
-      errors: { name: MESSAGES.name, pincode: MESSAGES.pincode },
+      errors: {
+        name: MESSAGES.name,
+        phone: MESSAGES.phone,
+        pincode: MESSAGES.pincode,
+      },
     });
   });
 });
@@ -129,10 +160,21 @@ describe("checkSavedDetails", () => {
 describe("fillEmpty", () => {
   const empty = { ...EMPTY_DETAILS };
 
-  it("fills empty fields from saved details", () => {
+  it("fills empty fields from saved details, the phone grouped to read", () => {
     expect(
-      fillEmpty(empty, { name: "Anjali", town: "Kochi", pincode: "682001" }),
-    ).toEqual({ ...empty, name: "Anjali", town: "Kochi", pincode: "682001" });
+      fillEmpty(empty, {
+        name: "Anjali",
+        phone: "919812345678",
+        town: "Kochi",
+        pincode: "682001",
+      }),
+    ).toEqual({
+      ...empty,
+      name: "Anjali",
+      phone: "+91 98123 45678",
+      town: "Kochi",
+      pincode: "682001",
+    });
   });
 
   it("never overwrites what was typed, and leaves date and note alone", () => {

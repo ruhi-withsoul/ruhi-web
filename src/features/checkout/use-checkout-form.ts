@@ -20,7 +20,14 @@ import { describedBy } from "@/components/ui/field";
 import { loadDetails, saveDetails } from "./session";
 
 /** Fields in page order, for moving focus to the first problem. */
-const ORDER: DetailsField[] = ["name", "town", "pincode", "neededBy", "note"];
+const ORDER: DetailsField[] = [
+  "name",
+  "phone",
+  "town",
+  "pincode",
+  "neededBy",
+  "note",
+];
 
 type CheckoutFormOptions = {
   dates: { today: string; earliestDate: string };

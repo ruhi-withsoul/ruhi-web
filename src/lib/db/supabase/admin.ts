@@ -1,8 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import {
-  ADMIN_ROLES,
+  OPEN_ORDER_STATUSES,
   ORDER_STATUSES,
+  isOpenOrder,
+} from "@/lib/order-status";
+import {
+  ADMIN_ROLES,
   type Admin,
   type DeskEvent,
   type OrderDetail,
@@ -25,8 +29,6 @@ import { fillingsColumn, toOrderFillings } from "./order-fillings";
 
 /** How many orders one list shows. */
 export const ORDER_LIST_LIMIT = 100;
-
-const OPEN: OrderStatus[] = ["new", "confirmed"];
 
 /** The team member signed in as `accountId`, or null if not on the team. */
 export async function adminWith(
@@ -62,6 +64,9 @@ const count = z.number().int().nonnegative();
 const overviewRow = z.object({
   new: count,
   confirmed: count,
+  // Older databases (before the ready and dispatched steps) send none.
+  ready: count.default(0),
+  dispatched: count.default(0),
   delivered: count,
   cancelled: count,
   overdue: count,
@@ -94,6 +99,8 @@ export async function overviewWith(
     counts: {
       new: row.new,
       confirmed: row.confirmed,
+      ready: row.ready,
+      dispatched: row.dispatched,
       delivered: row.delivered,
       cancelled: row.cancelled,
     },
@@ -149,17 +156,21 @@ export function textSearchFilter(text: string): string {
     .slice(0, 40);
   if (!safe) return "";
   const like = `"*${safe}*"`;
+  // Phones are stored as bare digits: "98123 45678" finds 919812345678.
+  const digits = safe.replace(/[ -]/g, "");
+  const phone = /^\d{4,}$/.test(digits) ? [`phone.like."*${digits}*"`] : [];
   return [
     `customer_name.ilike.${like}`,
     `town.ilike.${like}`,
     `ref.ilike.${like}`,
     `pincode.like.${like}`,
+    ...phone,
   ].join(",");
 }
 
 /**
- * Orders for one tab and an optional search. Open tabs (open, new,
- * confirmed) put the soonest needed-by first, the rest the newest first.
+ * Orders for one tab and an optional search. Open tabs (open, or one open
+ * status) put the soonest needed-by first, the rest the newest first.
  * `more` is true when there were more than the limit. Null if unreadable.
  */
 export async function listOrdersWith(
@@ -169,7 +180,7 @@ export async function listOrdersWith(
 ): Promise<{ orders: OrderSummary[]; more: boolean } | null> {
   let query = client.from("orders").select(SUMMARY_COLUMNS);
 
-  if (filter === "open") query = query.in("status", OPEN);
+  if (filter === "open") query = query.in("status", OPEN_ORDER_STATUSES);
   else if (filter !== "all") query = query.eq("status", filter);
 
   if (search && "ref" in search) query = query.eq("ref", search.ref);
@@ -179,7 +190,7 @@ export async function listOrdersWith(
   }
 
   const soonestFirst =
-    filter === "open" || filter === "new" || filter === "confirmed";
+    filter === "open" || (filter !== "all" && isOpenOrder(filter));
   query = soonestFirst
     ? query
         .order("needed_by", { ascending: true })
@@ -204,6 +215,7 @@ export async function listOrdersWith(
 
 const detailRow = summaryRow.extend({
   id: z.string(),
+  phone: z.string().nullable(),
   pincode: z.string(),
   earliest_date: z.string(),
   note: z.string(),
@@ -297,6 +309,7 @@ export function toOrderDetail(
 
   return {
     ...toOrderSummary(row),
+    phone: row.phone,
     pincode: row.pincode,
     earliestDate: row.earliest_date,
     note: row.note,
@@ -328,7 +341,7 @@ export async function orderDetailWith(
     client
       .from("orders")
       .select(
-        "id, ref, status, customer_name, town, pincode, created_at, needed_by, earliest_date, note, provider, user_id, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, unit_price_paise, line_total_paise), order_events (id, kind, status, body, actor_id, created_at)",
+        "id, ref, status, customer_name, phone, town, pincode, created_at, needed_by, earliest_date, note, provider, user_id, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, unit_price_paise, line_total_paise), order_events (id, kind, status, body, actor_id, created_at)",
       )
       .eq("ref", ref)
       .maybeSingle(),

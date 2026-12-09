@@ -24,6 +24,7 @@ function deps(overrides: Partial<Deps> = {}): Deps & {
 
 const details = {
   name: "Anjali Menon",
+  phone: "+91 98123 45678",
   town: "Thrissur",
   pincode: "680001",
   neededBy: "2026-12-12",
@@ -118,7 +119,7 @@ describe("prepare", () => {
         ],
         subtotal: 130000,
         hasPriceOnRequest: true,
-        details,
+        details: { ...details, phone: "919812345678" },
         earliestDate: "2026-12-12",
       },
     });
@@ -221,6 +222,7 @@ describe("prepare: saving the order", () => {
       ref: "RUHI-7K3M",
       provider: "whatsapp",
       customerName: "Anjali Menon",
+      phone: "919812345678",
       town: "Thrissur",
       pincode: "680001",
       neededBy: "2026-12-12",
@@ -350,6 +352,7 @@ describe("prepare: signed in", () => {
     );
     expect(rememberDetails).toHaveBeenCalledWith(account, {
       name: "Anjali Menon",
+      phone: "919812345678",
       town: "Thrissur",
       pincode: "680001",
     });

@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/lib/db";
+import { isOpenOrder, type OrderStatus } from "@/lib/order-status";
 import { daysBetween } from "@/lib/dates";
 
 /** "Due soon" means needed within this many days (today counts). */
@@ -18,7 +18,7 @@ export function dueState(
   neededBy: string,
   today: string,
 ): Due | null {
-  if (status !== "new" && status !== "confirmed") return null;
+  if (!isOpenOrder(status)) return null;
   const days = daysBetween(today, neededBy);
   if (days < 0) return { kind: "overdue", days: -days };
   if (days === 0) return { kind: "today" };

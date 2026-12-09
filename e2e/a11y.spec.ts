@@ -17,6 +17,7 @@ const PAGES = [
   "/contact",
   "/sign-in",
   "/enquire",
+  "/track",
   "/this-page-does-not-exist",
 ];
 

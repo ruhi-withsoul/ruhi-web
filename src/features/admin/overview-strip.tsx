@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import type { OrderOverview } from "@/lib/db";
+import { OPEN_ORDER_STATUSES } from "@/lib/order-status";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
@@ -23,9 +24,17 @@ type Tile = {
   alert?: boolean;
 };
 
+/** How many orders have any of `statuses`. */
+export function sumOf(
+  counts: OrderOverview["counts"],
+  statuses: readonly (keyof OrderOverview["counts"])[],
+): number {
+  return statuses.reduce((sum, status) => sum + counts[status], 0);
+}
+
 /** Four numbers at a glance: to confirm, due soon, open value, delivered. */
 export function OverviewStrip({ overview }: { overview: OrderOverview }) {
-  const open = overview.counts.new + overview.counts.confirmed;
+  const open = sumOf(overview.counts, OPEN_ORDER_STATUSES);
   const tiles: Tile[] = [
     {
       label: "To confirm",

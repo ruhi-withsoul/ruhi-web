@@ -185,6 +185,10 @@ They are not on the site until you publish them. For each one:
 
 Each page appears in the footer, under **Help**, as soon as it is published.
 
+**Track your order** (`/track`) is a page of the site, not of Contentful. To list it in the
+footer, add a **Link** under **Help** with the URL `/track` and the label "Track your
+order". Customers also reach it from the thank-you page after they order.
+
 For **Contact**, the Contact page already exists. Open it, check that **Contact us**
 (the text section) is first in its **Sections**, then fill in and publish that section.
 

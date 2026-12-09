@@ -1,41 +1,25 @@
-import { ENQUIRY_REF_PATTERN, REF_PATTERN } from "@/features/checkout/ref";
+import { ENQUIRY_REF_PATTERN, normaliseRef } from "@/features/checkout/ref";
 import type {
   EnquiryFilter,
   EnquirySearch,
   OrderFilter,
   OrderSearch,
 } from "@/lib/db";
+import { ORDER_STATUSES } from "@/lib/order-status";
 
 /** The desk's tabs, in order. */
 export const ORDER_FILTERS = [
   "open",
-  "new",
-  "confirmed",
-  "delivered",
-  "cancelled",
+  ...ORDER_STATUSES,
   "all",
 ] as const satisfies readonly OrderFilter[];
 
-/** The tab /admin opens on: orders still to confirm or deliver. */
+/** The tab /admin opens on: orders still on their way. */
 export const DEFAULT_FILTER: OrderFilter = "open";
 
 /** `?status=` as a tab; anything unknown is the default. */
 export function parseFilter(value: unknown): OrderFilter {
   return ORDER_FILTERS.find((filter) => filter === value) ?? DEFAULT_FILTER;
-}
-
-/**
- * A ref as people type it: any case, with or without "RUHI-", spaces
- * around. "7k3m", "ruhi 7k3m" and "RUHI-7K3M" are all "RUHI-7K3M". Null
- * if it can't be one.
- */
-export function normaliseRef(value: string): string | null {
-  const code = value
-    .trim()
-    .toUpperCase()
-    .replace(/^RUHI[\s-]*/, "");
-  const ref = `RUHI-${code}`;
-  return REF_PATTERN.test(ref) ? ref : null;
 }
 
 /**

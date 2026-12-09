@@ -5,6 +5,7 @@ import type {
   Packaging,
   Pieces,
 } from "@/lib/enquiry-options";
+import type { OrderStatus } from "@/lib/order-status";
 
 /**
  * Domain types for what the site stores. Nothing here mentions Supabase;
@@ -47,6 +48,8 @@ export type NewOrder = {
   /** The checkout provider that took it, e.g. "whatsapp". */
   provider: string;
   customerName: string;
+  /** Digits with the country code, e.g. "919812345678" (lib/phone). */
+  phone: string;
   town: string;
   pincode: string;
   neededBy: string;
@@ -111,18 +114,13 @@ export type Account = {
 /** Details remembered for checkout. Empty strings until first filled in. */
 export type Profile = {
   name: string;
+  /** Digits with the country code (lib/phone), or empty. */
+  phone: string;
   town: string;
   pincode: string;
 };
 
-export const ORDER_STATUSES = [
-  "new",
-  "confirmed",
-  "cancelled",
-  "delivered",
-] as const;
-
-export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type { OrderStatus };
 
 /** One of the signed-in customer's orders, for "Your orders". */
 export type MyOrder = {
@@ -144,6 +142,18 @@ export type MyOrder = {
     /** Paise, or null for price on request. */
     lineTotal: number | null;
   }[];
+};
+
+/** When an order reached a status, for the tracker. */
+export type OrderStep = { status: OrderStatus; at: string };
+
+/**
+ * An order found by its ref and phone (/track). What was ordered and how
+ * far along it is; never the name, address or note.
+ */
+export type TrackedOrder = MyOrder & {
+  /** Status changes, oldest first; the order was "new" at `placedAt`. */
+  steps: OrderStep[];
 };
 
 /** Why a sign-in step failed, for the UI to put into words. */
@@ -202,7 +212,7 @@ export type InviteResult =
   | "denied"
   | "failed";
 
-/** What the desk's list shows. "open" is new + confirmed. */
+/** What the desk's list shows. "open" is every OPEN_ORDER_STATUSES. */
 export type OrderFilter = "open" | OrderStatus | "all";
 
 /** One row in the desk's list. */
@@ -232,6 +242,8 @@ export type OrderEvent = DeskEvent<OrderStatus>;
 
 /** Everything about one order, for the desk's detail panel. */
 export type OrderDetail = OrderSummary & {
+  /** Stored digits (lib/phone); null for orders placed before tracking. */
+  phone: string | null;
   pincode: string;
   /** YYYY-MM-DD: the first date we could have it ready, when ordered. */
   earliestDate: string;
@@ -271,7 +283,7 @@ export type StatusChangeResult =
   | { status: "stale" }
   | { status: "failed" };
 
-/** A search on the desk: an exact ref, or words in the name, town, pincode or ref. */
+/** A search on the desk: an exact ref, or words in the name, town, pincode, phone or ref. */
 export type OrderSearch = { ref: string } | { text: string };
 
 // ---------------------------------------------------------------------------

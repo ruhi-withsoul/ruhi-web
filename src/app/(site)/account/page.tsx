@@ -126,7 +126,7 @@ async function Account() {
             <p>We fill these in for you at checkout.</p>
           </div>
           <SavedDetailsForm
-            initial={profile ?? { name: "", town: "", pincode: "" }}
+            initial={profile ?? { name: "", phone: "", town: "", pincode: "" }}
           />
         </Card>
       </div>

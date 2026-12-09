@@ -4,6 +4,7 @@ import { RoundBotanical } from "@/components/brand/round-botanical";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading, headingClassName } from "@/components/ui/heading";
 import { Section } from "@/components/ui/section";
+import { OPEN_ORDER_STATUSES, ORDER_STATUSES } from "@/lib/order-status";
 import {
   ORDER_LIST_LIMIT,
   type OrderDetail as Order,
@@ -18,18 +19,17 @@ import { EMPTY_LIST, FILTER_LABELS } from "./messages";
 import { OrderDetail } from "./order-detail";
 import { OrderList } from "./order-list";
 import { DeskToolbar } from "./desk-toolbar";
-import { OverviewStrip } from "./overview-strip";
+import { OverviewStrip, sumOf } from "./overview-strip";
 import { DEFAULT_FILTER, ORDER_FILTERS } from "./search";
 
 /** How many orders each tab holds, from the overview counts. */
 function tabCounts(
   counts: OrderOverview["counts"],
 ): Record<OrderFilter, number> {
-  const open = counts.new + counts.confirmed;
   return {
     ...counts,
-    open,
-    all: open + counts.delivered + counts.cancelled,
+    open: sumOf(counts, OPEN_ORDER_STATUSES),
+    all: sumOf(counts, ORDER_STATUSES),
   };
 }
 

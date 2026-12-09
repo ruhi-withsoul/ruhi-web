@@ -6,11 +6,8 @@ import { DeskSkeleton } from "@/features/admin/desk-skeleton";
 import { DeskView } from "@/features/admin/desk-view";
 import { DUE_SOON_DAYS } from "@/features/admin/due";
 import { NotOnTeam } from "@/features/admin/not-on-team";
-import {
-  normaliseRef,
-  parseFilter,
-  parseSearch,
-} from "@/features/admin/search";
+import { parseFilter, parseSearch } from "@/features/admin/search";
+import { normaliseRef } from "@/features/checkout/ref";
 import {
   getAdmin,
   getCurrentAccount,
