@@ -40,7 +40,12 @@ export function describedBy(
 export function Field({ id, label, hint, error, after, children }: FieldProps) {
   return (
     <div className="space-y-2">
-      <label id={`${id}-label`} htmlFor={id} className={eyebrowClassName}>
+      {/* Block, so the line is the label's own height (as its skeleton's). */}
+      <label
+        id={`${id}-label`}
+        htmlFor={id}
+        className={cn("block", eyebrowClassName)}
+      >
         {label}
       </label>
       {hint && (
