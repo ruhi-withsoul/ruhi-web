@@ -273,9 +273,30 @@
   }
 }
 
+@keyframes navigation-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
 @layer components {
   .loader-appear {
     animation: appear var(--duration-slow) var(--ease-brand) 300ms both;
+  }
+
+  /* <NavigationLoader>: the bar creeps on (never quite full) after a short
+     wait; the lotus's veil only if the wait goes on. */
+  .navigation-bar {
+    animation:
+      appear var(--duration-base) var(--ease-brand) 300ms both,
+      navigation-progress 10s cubic-bezier(0.1, 0.6, 0.3, 1) 300ms both;
+  }
+
+  .navigation-veil {
+    animation: appear var(--duration-slow) var(--ease-brand) 1200ms both;
   }
 
   @media (prefers-reduced-motion: no-preference) {
