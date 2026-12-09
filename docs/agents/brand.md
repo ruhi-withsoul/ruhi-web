@@ -32,6 +32,8 @@ When Nithin asks for a design change, update this file, the tokens and the tests
 
 List choice `<Select>` · date `<DatePicker>` · sold out: greyscale photo under `<SoldOutOverlay>` ·
 known-shape wait `<Skeleton>` · unknown wait `<LotusLoader>` · both inside `<LoadingStatus>`.
+Between a click and the next page: `<NavigationLoader>` (once, in the root layout; gold bar, then
+the lotus). Navigations in code call `startNavigation(href)` before `router.push`.
 
 - Buttons: `<Button>` (`href` for links, `newTab` for other sites); WhatsApp: `<WhatsAppButton>`.
 - Text styles off-element: `eyebrowClassName`, `headingClassName(size)`, `buttonClassName()`.

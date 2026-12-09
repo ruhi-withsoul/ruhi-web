@@ -20,6 +20,7 @@ import {
   EMAIL_INVALID,
   SIGN_IN_PROBLEMS,
 } from "./messages";
+import { startNavigation } from "@/features/navigation/navigation-store";
 
 const emailSchema = z.email();
 /** Supabase codes are 6 to 10 digits, set per project. */
@@ -90,6 +91,7 @@ export function SignInForm() {
       return;
     }
     if (await run(() => verifySignInCode(email.trim(), digits))) {
+      startNavigation(next);
       router.replace(next);
       router.refresh();
     }

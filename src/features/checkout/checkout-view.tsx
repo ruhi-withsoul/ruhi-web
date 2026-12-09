@@ -23,6 +23,7 @@ import { hasBlockingLines } from "./reconcile";
 import { prepareOrder, type CheckoutAccount } from "./server";
 import { saveLastOrder } from "./session";
 import { useCheckoutAccount } from "./use-checkout-account";
+import { startNavigation } from "@/features/navigation/navigation-store";
 
 /**
  * Phones open WhatsApp in the same tab (the app takes over); computers get
@@ -126,6 +127,7 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
         openOnArrival: true,
       });
     }
+    startNavigation(routes.checkoutSent);
     router.push(routes.checkoutSent);
   }
 

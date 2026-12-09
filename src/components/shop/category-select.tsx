@@ -5,6 +5,7 @@ import { Select } from "@/components/ui/select";
 import type { CategoryNode } from "@/lib/cms";
 import { routes } from "@/lib/routes";
 import { categoryOptions } from "./category-options";
+import { startNavigation } from "@/features/navigation/navigation-store";
 
 type CategorySelectProps = {
   tree: readonly CategoryNode[];
@@ -25,7 +26,10 @@ export function CategorySelect({
       value={
         currentPath.length > 0 ? routes.category(currentPath) : routes.shop
       }
-      onChange={(href) => router.push(href)}
+      onChange={(href) => {
+        startNavigation(href);
+        router.push(href);
+      }}
     />
   );
 }
