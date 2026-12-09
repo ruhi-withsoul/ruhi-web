@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.3.0...v0.3.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **e2e:** get main's CI green again ([#34](https://github.com/ruhi-withsoul/ruhi-web/issues/34)) ([c43c7cb](https://github.com/ruhi-withsoul/ruhi-web/commit/c43c7cb99d04c8db219b4dae2bfa5c8ed5568073))
+* **skeletons:** match every loading skeleton to its page's layout ([#33](https://github.com/ruhi-withsoul/ruhi-web/issues/33)) ([f78c9c5](https://github.com/ruhi-withsoul/ruhi-web/commit/f78c9c58ea493bc8bbc88169cb2bed93ca8dec1d))
+
 ## [0.3.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 
