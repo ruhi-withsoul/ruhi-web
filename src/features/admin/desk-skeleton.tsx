@@ -1,7 +1,9 @@
 import { LoadingStatus } from "@/components/layout/loading-status";
+import { eyebrowClassName } from "@/components/ui/eyebrow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonLine } from "@/components/ui/skeleton-line";
 import { cn } from "@/lib/utils/cn";
+import { emptyDetailClassName } from "./desk-view";
 import { ORDER_FILTERS } from "./search";
 
 /** An empty line of the given text size: sizes a tile from inside. */
@@ -25,7 +27,14 @@ export function DeskSkeleton({
   return (
     <LoadingStatus label={label}>
       <div className="space-y-6">
-        <SkeletonLine text="text-h2" className="w-56" />
+        {/* The greeting: date line and heading (orders), or heading and a line (enquiries). */}
+        <div className="space-y-2">
+          {overview && (
+            <SkeletonLine text={eyebrowClassName} className="w-48" />
+          )}
+          <SkeletonLine text="text-h2" className="w-72 max-w-full" />
+          {!overview && <SkeletonLine className="w-80 max-w-full" />}
+        </div>
         {/* OverviewStrip: label, number, detail. */}
         <div
           className={cn(
@@ -43,18 +52,19 @@ export function DeskSkeleton({
         </div>
         <div className="grid gap-6 lg:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0 space-y-4 lg:p-1">
-            {/* OrderToolbar: search (a body line in a 44px input), tabs. */}
-            <div className="space-y-3">
+            {/* DeskToolbar: a blush panel with search (a body line in a
+                44px input) and the tabs, two across from lg. */}
+            <div className="space-y-3 rounded-brand bg-blush/60 p-3 sm:p-4">
               <Skeleton
                 block
-                className="h-[calc(1lh+1rem+2px)] min-h-11 text-body"
+                className="h-[calc(1lh+1rem+2px)] min-h-11 bg-cream text-body"
               />
-              <div className="-mx-4 flex gap-2 overflow-hidden px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+              <div className="-mx-3 flex gap-2 overflow-hidden px-3 sm:-mx-4 sm:px-4 lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0">
                 {ORDER_FILTERS.map((tab) => (
                   <Skeleton
                     key={tab}
                     block
-                    className="h-11 w-24 shrink-0 rounded-full"
+                    className="h-11 w-24 shrink-0 rounded-full bg-cream lg:w-auto"
                   />
                 ))}
               </div>
@@ -70,7 +80,10 @@ export function DeskSkeleton({
               ))}
             </ul>
           </div>
-          <Skeleton block className="hidden h-96 lg:block" />
+          <Skeleton
+            block
+            className={cn("hidden lg:block", emptyDetailClassName)}
+          />
         </div>
       </div>
     </LoadingStatus>

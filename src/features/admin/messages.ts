@@ -114,6 +114,28 @@ export const ROLE_LABELS: Record<AdminRole, string> = {
   staff: "Staff",
 };
 
+/** What each role may do, as the team page explains it. */
+export const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
+  owner:
+    "Everything staff can do, and invites or removes people. An owner can’t be removed from this page.",
+  staff: "Sees every order and enquiry, updates them, and adds private notes.",
+};
+
+/** Under the team page's heading. */
+export const TEAM_INTRO = {
+  owner:
+    "Everyone here can open the orders and enquiries desks. You can invite people and remove staff.",
+  staff:
+    "Everyone here can open the orders and enquiries desks. To add or remove someone, ask an owner.",
+} as const;
+
+/** How an invite works, beside the invite form. */
+export const INVITE_STEPS = [
+  "Add their name and the email they sign in with.",
+  "They sign in on the site with that email, by code or Google.",
+  "The desk opens for them, as staff.",
+] as const;
+
 /** What the team page says after an invite. */
 export const INVITE_DONE = {
   added: (name: string) => `${name} is on the team now.`,

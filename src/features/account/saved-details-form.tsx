@@ -10,6 +10,7 @@ import {
   type SavedDetails,
 } from "@/features/checkout/details";
 import { cn } from "@/lib/utils/cn";
+import { accountLayoutClassName } from "./account-layout";
 import { saveDetailsAction } from "./actions";
 
 type Status =
@@ -68,31 +69,44 @@ export function SavedDetailsForm({ initial }: { initial: SavedDetails }) {
           className={inputClassName}
         />
       </Field>
-      <Field id={`${id}-town`} label="Town or city" error={errors.town}>
-        <input
-          {...input("town")}
-          type="text"
-          autoComplete="address-level2"
-          maxLength={TOWN_MAX}
-          onChange={(event) => update("town", event.target.value)}
-          className={inputClassName}
-        />
-      </Field>
-      <Field id={`${id}-pincode`} label="Pincode" error={errors.pincode}>
-        <input
-          {...input("pincode")}
-          type="text"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          maxLength={6}
-          onChange={(event) =>
-            update("pincode", event.target.value.replace(/\D/g, "").slice(0, 6))
-          }
-          className={cn(inputClassName, "max-w-48 tabular-nums")}
-        />
-      </Field>
+      {/* Town and pincode share a row where there is room. */}
+      <div className={accountLayoutClassName.detailsRow}>
+        <Field id={`${id}-town`} label="Town or city" error={errors.town}>
+          <input
+            {...input("town")}
+            type="text"
+            autoComplete="address-level2"
+            maxLength={TOWN_MAX}
+            onChange={(event) => update("town", event.target.value)}
+            className={inputClassName}
+          />
+        </Field>
+        <Field id={`${id}-pincode`} label="Pincode" error={errors.pincode}>
+          <input
+            {...input("pincode")}
+            type="text"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            maxLength={6}
+            onChange={(event) =>
+              update(
+                "pincode",
+                event.target.value.replace(/\D/g, "").slice(0, 6),
+              )
+            }
+            className={cn(
+              inputClassName,
+              "max-w-48 tabular-nums sm:max-w-none",
+            )}
+          />
+        </Field>
+      </div>
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" aria-disabled={pending || undefined}>
+        <Button
+          type="submit"
+          aria-disabled={pending || undefined}
+          className="w-full sm:w-auto"
+        >
           {pending ? "Saving…" : "Save details"}
         </Button>
         <p

@@ -73,7 +73,8 @@ export function InviteForm() {
 
   return (
     <form noValidate onSubmit={invite} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Stacked: the form sits in the narrow card beside the team. */}
+      <div className="space-y-4">
         <Field id={`${id}-name`} label="Name" error={errorFor("name")}>
           <input
             {...input("name")}
@@ -103,8 +104,8 @@ export function InviteForm() {
         </Field>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Inviting…" : "Invite"}
+        <Button type="submit" disabled={pending} className="w-full">
+          {pending ? "Inviting…" : "Send invite"}
         </Button>
         <p
           role="status"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { inputClassName } from "@/components/ui/field";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { pillClassName } from "@/components/ui/pill";
+import { Section } from "@/components/ui/section";
 import { cn } from "@/lib/utils/cn";
 
 type DeskToolbarProps<F extends string> = {
@@ -25,6 +26,8 @@ type DeskToolbarProps<F extends string> = {
   placeholder: string;
   /** For the status tabs' landmark, e.g. "Order status". */
   tabsLabel: string;
+  /** How many the search found in this tab; null when it didn't load. */
+  matches?: number | null;
 };
 
 /**
@@ -44,10 +47,16 @@ export function DeskToolbar<F extends string>({
   searchLabel,
   placeholder,
   tabsLabel,
+  matches = null,
 }: DeskToolbarProps<F>) {
   const searchId = `${action.replaceAll("/", "-").slice(1)}-search`;
   return (
-    <div className="space-y-3">
+    // One blush panel: search and the tabs read as a single control.
+    <Section
+      as="div"
+      tone="blush"
+      className="space-y-3 rounded-brand p-3 sm:p-4"
+    >
       <Form action={action} role="search" className="relative">
         {filter !== defaultFilter && (
           <input type="hidden" name="status" value={filter} />
@@ -70,7 +79,7 @@ export function DeskToolbar<F extends string>({
           enterKeyHint="search"
           className={cn(
             inputClassName,
-            "pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden",
+            "bg-cream pr-12 pl-12 [&::-webkit-search-cancel-button]:hidden",
           )}
         />
         {q && (
@@ -87,7 +96,9 @@ export function DeskToolbar<F extends string>({
       </Form>
 
       <nav aria-label={tabsLabel}>
-        <ul className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+        {/* Phones: one row that scrolls. From lg: an even grid, two across
+            (three don't fit the list's column). */}
+        <ul className="-mx-3 scrollbar-none flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4 lg:mx-0 lg:grid lg:grid-cols-2 lg:px-0">
           {filters.map((tab) => {
             const active = tab === filter;
             return (
@@ -98,12 +109,20 @@ export function DeskToolbar<F extends string>({
                   className={pillClassName({
                     interactive: true,
                     active,
-                    className: "gap-2 px-4",
+                    className: cn(
+                      "w-full justify-between gap-2 px-4",
+                      !active && "bg-cream",
+                    ),
                   })}
                 >
                   {labels[tab]}
                   {counts && (
-                    <span className="lining-nums tabular-nums opacity-80">
+                    <span
+                      className={cn(
+                        "min-w-6 rounded-full px-1.5 text-center leading-6 lining-nums tabular-nums",
+                        active ? "bg-(--btn-fg)/20" : "bg-(--heading)/10",
+                      )}
+                    >
                       {counts[tab]}
                     </span>
                   )}
@@ -113,6 +132,14 @@ export function DeskToolbar<F extends string>({
           })}
         </ul>
       </nav>
-    </div>
+
+      {/* None found: the list says so itself. */}
+      {q && matches !== null && matches > 0 && (
+        <p role="status" className="text-small">
+          {matches === 1 ? "1 match" : `${matches} matches`} for &ldquo;{q}
+          &rdquo;
+        </p>
+      )}
+    </Section>
   );
 }

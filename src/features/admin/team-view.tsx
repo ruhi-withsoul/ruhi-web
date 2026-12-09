@@ -1,11 +1,20 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
+import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
 import { Pill } from "@/components/ui/pill";
 import type { Admin, Team } from "@/lib/db";
 import { formatShortDate, todayInKolkata } from "@/lib/dates";
+import { cn } from "@/lib/utils/cn";
 import { ConfirmAction } from "./confirm-action";
 import { InviteForm } from "./invite-form";
-import { ROLE_LABELS } from "./messages";
+import {
+  INVITE_STEPS,
+  ROLE_DESCRIPTIONS,
+  ROLE_LABELS,
+  TEAM_INTRO,
+} from "./messages";
+import { teamLayoutClassName as layout } from "./team-layout";
 import { cancelInviteAction, removeAdminAction } from "./team-actions";
 
 /** "6 Dec", in India, from an ISO moment. */
@@ -14,127 +23,205 @@ function day(iso: string): string {
 }
 
 /**
- * The team page, given its data. Everyone on the team sees who is on it;
- * owners also invite people and remove staff. Owners can't be removed
- * here, so the shop can't lose its own desk.
+ * The team page, given its data: who is on the team and who is invited,
+ * and beside them (owners) how to invite someone, and what each role may
+ * do. Owners can't be removed here, so the shop can't lose its own desk.
  */
 export function TeamView({ me, team }: { me: Admin; team: Team | null }) {
   const isOwner = me.role === "owner";
   return (
-    <div className="mx-auto max-w-3xl space-y-10 lining-nums">
-      <div className="space-y-2">
+    <div className={layout.page}>
+      <header className={layout.intro}>
+        <Eyebrow>Team</Eyebrow>
         <Heading as="h1" size="h2">
-          The team
+          Who can use the desk
         </Heading>
-        <p>
-          {isOwner
-            ? "Everyone here can see and change orders. Invite someone with the email they sign in with."
-            : "Everyone here can see and change orders. Ask an owner to invite or remove someone."}
-        </p>
-      </div>
+        <p>{isOwner ? TEAM_INTRO.owner : TEAM_INTRO.staff}</p>
+      </header>
 
-      {isOwner && (
-        <section aria-labelledby="invite-heading" className="space-y-4">
-          <Heading as="h2" size="h4" id="invite-heading">
-            Invite someone
-          </Heading>
-          <InviteForm />
-        </section>
-      )}
-
-      {team === null ? (
-        <p role="alert">
-          The team didn&rsquo;t load. Please refresh in a moment.
-        </p>
-      ) : (
-        <>
-          <section aria-labelledby="members-heading" className="space-y-4">
-            <Heading as="h2" size="h4" id="members-heading">
-              On the team ({team.members.length})
-            </Heading>
-            <ul className="divide-y divide-(--rule) border-y border-(--rule)">
-              {team.members.map((member) => (
-                <Row
-                  key={member.id}
-                  name={
-                    member.id === me.id ? `${member.name} (you)` : member.name
-                  }
-                  email={member.email}
-                  tag={ROLE_LABELS[member.role]}
-                  when={`Since ${day(member.addedAt)}`}
-                >
-                  {isOwner &&
-                    member.role === "staff" &&
-                    member.id !== me.id && (
-                      <ConfirmAction
-                        label="Remove"
-                        question={`Remove ${member.name}?`}
-                        confirmLabel="Yes, remove"
-                        action={removeAdminAction.bind(null, member.id)}
-                      />
-                    )}
-                </Row>
-              ))}
-            </ul>
-          </section>
-
-          {team.invites.length > 0 && (
-            <section aria-labelledby="invites-heading" className="space-y-4">
-              <Heading as="h2" size="h4" id="invites-heading">
-                Waiting to sign in ({team.invites.length})
-              </Heading>
-              <ul className="divide-y divide-(--rule) border-y border-(--rule)">
-                {team.invites.map((invite) => (
-                  <Row
-                    key={invite.email}
-                    name={invite.name}
-                    email={invite.email}
-                    tag="Invited"
-                    when={`Invited ${day(invite.invitedAt)}`}
+      <div className={layout.columns}>
+        <div className={layout.people}>
+          {team === null ? (
+            <p role="alert">
+              The team didn&rsquo;t load. Please refresh in a moment.
+            </p>
+          ) : (
+            <>
+              <PeopleGroup
+                id="members-heading"
+                title="On the team"
+                count={team.members.length}
+              >
+                {team.members.map((member) => (
+                  <Person
+                    key={member.id}
+                    name={member.name}
+                    you={member.id === me.id}
+                    detail={`${member.email} · since ${day(member.addedAt)}`}
+                    tag={<Pill>{ROLE_LABELS[member.role]}</Pill>}
                   >
-                    {isOwner && (
-                      <ConfirmAction
-                        label="Cancel invite"
-                        question={`Cancel the invite for ${invite.name}?`}
-                        confirmLabel="Yes, cancel"
-                        action={cancelInviteAction.bind(null, invite.email)}
-                      />
-                    )}
-                  </Row>
+                    {isOwner &&
+                      member.role === "staff" &&
+                      member.id !== me.id && (
+                        <ConfirmAction
+                          label="Remove"
+                          question={`Remove ${member.name}?`}
+                          confirmLabel="Yes, remove"
+                          action={removeAdminAction.bind(null, member.id)}
+                        />
+                      )}
+                  </Person>
                 ))}
-              </ul>
-            </section>
+              </PeopleGroup>
+
+              {team.invites.length > 0 && (
+                <PeopleGroup
+                  id="invites-heading"
+                  title="Invited"
+                  count={team.invites.length}
+                  note="They join the first time they sign in with this email."
+                >
+                  {team.invites.map((invite) => (
+                    <Person
+                      key={invite.email}
+                      name={invite.name}
+                      invited
+                      detail={`${invite.email} · invited ${day(invite.invitedAt)}`}
+                    >
+                      {isOwner && (
+                        <ConfirmAction
+                          label="Cancel invite"
+                          question={`Cancel the invite for ${invite.name}?`}
+                          confirmLabel="Yes, cancel"
+                          action={cancelInviteAction.bind(null, invite.email)}
+                        />
+                      )}
+                    </Person>
+                  ))}
+                </PeopleGroup>
+              )}
+            </>
           )}
-        </>
-      )}
+        </div>
+
+        <aside aria-label="About the team" className={layout.aside}>
+          {isOwner && (
+            <Card
+              as="section"
+              aria-labelledby="invite-heading"
+              className={layout.card}
+            >
+              <Heading as="h2" size="h4" id="invite-heading">
+                Invite someone
+              </Heading>
+              <ol className={layout.steps}>
+                {INVITE_STEPS.map((step, index) => (
+                  <li key={step} className="flex gap-3">
+                    <span aria-hidden="true" className={layout.stepNumber}>
+                      {index + 1}
+                    </span>
+                    <span className="sr-only">Step {index + 1}: </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <InviteForm />
+            </Card>
+          )}
+
+          <Card
+            as="section"
+            aria-labelledby="roles-heading"
+            className={layout.card}
+          >
+            <Heading as="h2" size="h4" id="roles-heading">
+              Roles
+            </Heading>
+            <dl className="space-y-3">
+              {(["owner", "staff"] as const).map((role) => (
+                <div key={role}>
+                  <dt className="font-semibold text-(--heading)">
+                    {ROLE_LABELS[role]}
+                  </dt>
+                  <dd className="text-small">{ROLE_DESCRIPTIONS[role]}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }
 
-function Row({
+/** A titled list of people in one bordered panel. */
+function PeopleGroup({
+  id,
+  title,
+  count,
+  note,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <div className="space-y-1">
+        <Heading as="h2" size="h4" id={id} className="flex items-center gap-2">
+          {title}
+          <span className={layout.count}>{count}</span>
+        </Heading>
+        {note && <p className="text-small">{note}</p>}
+      </div>
+      <ul className={layout.list}>{children}</ul>
+    </section>
+  );
+}
+
+/** One person: their initial, name and role, email and since when, action. */
+function Person({
   name,
-  email,
+  you = false,
+  invited = false,
+  detail,
   tag,
-  when,
   children,
 }: {
   name: string;
-  email: string;
-  tag: string;
-  when: string;
+  you?: boolean;
+  /** Not signed in yet: a dashed, empty-looking initial. */
+  invited?: boolean;
+  detail: string;
+  /** Beside the name, e.g. their role. */
+  tag?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
-      <div className="min-w-0 space-y-1">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">{name}</span>
-          <Pill>{tag}</Pill>
+    <li className={layout.row}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          layout.avatar,
+          invited
+            ? "border border-dashed border-(--heading) text-(--heading)"
+            : "bg-(--btn-bg) text-(--btn-fg)",
+        )}
+      >
+        {name.trim().charAt(0).toUpperCase()}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold text-(--heading)">{name}</span>
+          {you && <span className="text-small">(you)</span>}
+          {tag}
         </p>
-        <p className="text-small break-all">{email}</p>
-        <p className="text-small">{when}</p>
+        <p className="text-small wrap-break-word">{detail}</p>
       </div>
-      {children}
+      {children && <div className={layout.action}>{children}</div>}
     </li>
   );
 }

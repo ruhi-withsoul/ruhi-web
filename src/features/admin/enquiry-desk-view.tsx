@@ -73,6 +73,7 @@ export function EnquiryDeskView({
             hrefFor={routes.adminEnquiriesView}
             searchLabel="Search enquiries"
             placeholder="Ref, name, town or pincode"
+            matches={list && !list.more ? list.enquiries.length : null}
             tabsLabel="Enquiry status"
           />
           {list === null ? (
@@ -103,12 +104,13 @@ export function EnquiryDeskView({
         <div className={cn("min-w-0", !openRef && "max-lg:hidden")}>
           {enquiry === null || enquiry === "failed" ? (
             <EmptyDetail
+              title={openRef ? undefined : "Choose an enquiry"}
               text={
                 enquiry === "failed"
                   ? "That enquiry didn’t load. Please refresh in a moment."
                   : openRef
                     ? `There is no enquiry ${openRef}.`
-                    : "Choose an enquiry to see it here."
+                    : "Pick one from the list to see the occasion, what they have in mind, and how to reply."
               }
               backHref={openRef ? backHref : null}
               backLabel="All enquiries"
