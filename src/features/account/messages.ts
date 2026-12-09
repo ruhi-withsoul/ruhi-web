@@ -17,9 +17,12 @@ export const CALLBACK_PROBLEM =
 export const EMAIL_INVALID = "Please enter your email address.";
 export const CODE_INVALID = "Please enter the code from the email.";
 
+/** The customer's words for each status, in Your account and on /track. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   new: "Sent to us",
   confirmed: "Confirmed",
-  cancelled: "Cancelled",
+  ready: "Packed and ready",
+  dispatched: "On its way",
   delivered: "Delivered",
+  cancelled: "Cancelled",
 };

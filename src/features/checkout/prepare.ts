@@ -128,14 +128,14 @@ export async function prepare(
   return { ok: true, draft: saved };
 }
 
-/** Keep name, town and pincode on their account. Never stops the order. */
+/** Keep name, phone, town and pincode on their account. Never stops the order. */
 async function remember(
   account: Account,
-  { name, town, pincode }: SavedDetails,
+  { name, phone, town, pincode }: SavedDetails,
   { rememberDetails }: Deps,
 ): Promise<void> {
   try {
-    await rememberDetails?.(account, { name, town, pincode });
+    await rememberDetails?.(account, { name, phone, town, pincode });
   } catch (error) {
     console.error("[checkout] remembering details failed", error);
   }
@@ -152,6 +152,7 @@ export function toNewOrder(
     provider,
     userId,
     customerName: draft.details.name,
+    phone: draft.details.phone,
     town: draft.details.town,
     pincode: draft.details.pincode,
     neededBy: draft.details.neededBy,

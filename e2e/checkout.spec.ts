@@ -92,6 +92,9 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await send.click();
   await expect(page.getByText("Please tell us your name.")).toBeVisible();
   await expect(
+    page.getByText("Please enter a mobile number", { exact: false }),
+  ).toBeVisible();
+  await expect(
     page.getByText("Please tell us the town or city."),
   ).toBeVisible();
   await expect(page.getByText("Please enter a 6-digit pincode.")).toBeVisible();
@@ -101,6 +104,7 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   await expect(name).toHaveAttribute("aria-invalid", "true");
 
   await name.fill("Anjali Menon");
+  await page.getByLabel("Mobile number").fill("98123 45678");
   await page.getByLabel("Town or city").fill("Thrissur");
   const pincode = page.getByLabel("Pincode");
   await pincode.fill("560001");
@@ -162,6 +166,9 @@ test("add two products, check out, and send the order on WhatsApp", async ({
   );
   await expect(page.getByTestId("order-ref")).toHaveText(ref ?? "");
   await expect(
+    page.getByRole("link", { name: "track your order" }),
+  ).toHaveAttribute("href", `/track?ref=${ref}`);
+  await expect(
     page.getByRole("link", { name: "Open WhatsApp again" }),
   ).toHaveAttribute("href", url.href);
 
@@ -183,10 +190,12 @@ test("the form is kept when going back to the bag", async ({ page }) => {
   await addToBag(page, "the-ruhi-box");
   await page.goto("/checkout");
   await page.getByLabel("Your name").fill("Rahul");
+  await page.getByLabel("Mobile number").fill("94471 23456");
   await page.getByLabel("Town or city").fill("Kottayam");
   await page.goto("/products/the-ruhi-box");
   await page.goto("/checkout");
   await expect(page.getByLabel("Your name")).toHaveValue("Rahul");
+  await expect(page.getByLabel("Mobile number")).toHaveValue("94471 23456");
   await expect(page.getByLabel("Town or city")).toHaveValue("Kottayam");
 });
 
@@ -311,6 +320,7 @@ test("fill your own: choose fillings, see the price add up, and order it", async
   await drawer.getByRole("link", { name: "Continue to checkout" }).click();
   await expect(page).toHaveURL(/\/checkout$/);
   await page.getByLabel("Your name").fill("Anjali Menon");
+  await page.getByLabel("Mobile number").fill("98123 45678");
   await page.getByLabel("Town or city").fill("Thrissur");
   await page.getByLabel("Pincode").fill("680001");
   await page.getByRole("combobox", { name: "Needed by" }).click();

@@ -12,7 +12,7 @@ export type SaveDetailsResult =
   { ok: true } | { ok: false; message: string; errors?: FieldErrors };
 
 /**
- * Save name, town and pincode on the signed-in account, checked with the
+ * Save name, phone, town and pincode on the signed-in account, checked with the
  * checkout form's rules. The account comes from the session, never from
  * the browser.
  */

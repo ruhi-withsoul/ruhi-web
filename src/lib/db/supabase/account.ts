@@ -1,11 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import {
-  ORDER_STATUSES,
-  type Account,
-  type MyOrder,
-  type Profile,
-} from "../types";
+import { ORDER_STATUSES } from "@/lib/order-status";
+import { type Account, type MyOrder, type Profile } from "../types";
 import { fillingsColumn, toOrderFillings } from "./order-fillings";
 
 /*
@@ -38,6 +34,8 @@ export async function currentAccountWith(
 
 const profileRow = z.object({
   name: z.string(),
+  // Added later: a profile saved before has the column's default, "".
+  phone: z.string(),
   town: z.string(),
   pincode: z.string(),
 });
@@ -48,7 +46,7 @@ export async function profileWith(
 ): Promise<Profile | null> {
   const { data, error } = await client
     .from("profiles")
-    .select("name, town, pincode")
+    .select("name, phone, town, pincode")
     .eq("id", accountId)
     .maybeSingle();
   if (error) {
@@ -75,7 +73,11 @@ export async function saveProfileWith(
   return true;
 }
 
-const orderRow = z.object({
+/** An orders row with its lines, as "Your orders" and /track read it. */
+export const MY_ORDER_COLUMNS =
+  "ref, status, created_at, needed_by, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, line_total_paise)";
+
+export const orderRow = z.object({
   ref: z.string(),
   status: z.enum(ORDER_STATUSES),
   created_at: z.string(),
@@ -126,9 +128,7 @@ export async function myOrdersWith(
 ): Promise<MyOrder[] | null> {
   const { data, error } = await client
     .from("orders")
-    .select(
-      "ref, status, created_at, needed_by, subtotal_paise, has_price_on_request, order_items (position, name, variant_label, fillings, qty, line_total_paise)",
-    )
+    .select(MY_ORDER_COLUMNS)
     .eq("user_id", accountId)
     .order("created_at", { ascending: false })
     .limit(MY_ORDERS_LIMIT);

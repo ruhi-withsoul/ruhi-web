@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { addDays, formatShortDate, isIsoDate } from "@/lib/dates";
+import { formatPhone, normalisePhone } from "@/lib/phone";
+import { readAs } from "@/lib/utils/read-as";
 
 /*
  * The checkout form's fields and rules, shared by the form (instant
@@ -9,6 +11,8 @@ import { addDays, formatShortDate, isIsoDate } from "@/lib/dates";
 
 export const NAME_MAX = 80;
 export const TOWN_MAX = 60;
+/** Room for "+91 98123 45678" or a number from abroad with spaces. */
+export const PHONE_MAX = 20;
 export const NOTE_MAX = 300;
 /** How far ahead an order can be placed. */
 export const MAX_DAYS_AHEAD = 365;
@@ -19,6 +23,8 @@ const PINCODE = /^\d{6}$/;
 
 export const MESSAGES = {
   name: "Please tell us your name.",
+  phone:
+    "Please enter a mobile number, like 98123 45678. From outside India, start with + and the country code.",
   town: "Please tell us the town or city.",
   pincode: "Please enter a 6-digit pincode.",
   neededBy: "Please choose a date.",
@@ -30,6 +36,8 @@ export const MESSAGES = {
 
 const detailsSchema = z.object({
   name: z.string().trim().min(1, MESSAGES.name).max(NAME_MAX, MESSAGES.name),
+  // As typed in the form; stored as digits with the country code.
+  phone: readAs(normalisePhone, MESSAGES.phone),
   // Anywhere in Kerala: the town as they write it, checked by the pincode.
   town: z.string().trim().min(1, MESSAGES.town).max(TOWN_MAX, MESSAGES.town),
   pincode: z.string().trim().regex(PINCODE, MESSAGES.pincode),
@@ -39,13 +47,14 @@ const detailsSchema = z.object({
 
 /** Validated checkout details. */
 export type OrderDetails = z.output<typeof detailsSchema>;
-/** What the form holds while someone types. */
+/** What the form holds while someone types: the phone as typed. */
 export type DetailsDraft = Record<keyof OrderDetails, string>;
 export type DetailsField = keyof DetailsDraft;
 export type FieldErrors = Partial<Record<DetailsField, string>>;
 
 export const EMPTY_DETAILS: DetailsDraft = {
   name: "",
+  phone: "",
   town: "",
   pincode: "",
   neededBy: "",
@@ -114,11 +123,12 @@ export function checkDetails(
 
 const profileSchema = detailsSchema.pick({
   name: true,
+  phone: true,
   town: true,
   pincode: true,
 });
 
-/** Name, town and pincode: what an account remembers for next time. */
+/** Name, phone, town and pincode: what an account remembers for next time. */
 export type SavedDetails = z.output<typeof profileSchema>;
 
 type ProfileCheck =
@@ -132,6 +142,11 @@ export function checkSavedDetails(input: unknown): ProfileCheck {
     : { ok: false, errors: errorsFrom(parsed.error) };
 }
 
+/** Saved details as the form shows them: the phone grouped to read. */
+export function savedForForm<T extends Partial<SavedDetails>>(saved: T): T {
+  return saved.phone ? { ...saved, phone: formatPhone(saved.phone) } : saved;
+}
+
 /**
  * The form with saved details in the fields that are still empty. What
  * the customer has typed always wins.
@@ -141,8 +156,9 @@ export function fillEmpty(
   saved: Partial<SavedDetails>,
 ): DetailsDraft {
   const next = { ...draft };
-  for (const field of ["name", "town", "pincode"] as const) {
-    const value = saved[field];
+  const shown = savedForForm(saved);
+  for (const field of ["name", "phone", "town", "pincode"] as const) {
+    const value = shown[field];
     if (value && !next[field].trim()) next[field] = value;
   }
   return next;

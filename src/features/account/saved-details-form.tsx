@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Field, describedBy, inputClassName } from "@/components/ui/field";
 import {
   NAME_MAX,
+  PHONE_MAX,
   TOWN_MAX,
+  savedForForm,
   type FieldErrors,
   type SavedDetails,
 } from "@/features/checkout/details";
@@ -16,10 +18,12 @@ import { saveDetailsAction } from "./actions";
 type Status =
   { kind: "idle" } | { kind: "saved" } | { kind: "error"; message: string };
 
-/** Name, town and pincode, filled in for them at checkout. */
+/** Name, phone, town and pincode, filled in for them at checkout. */
 export function SavedDetailsForm({ initial }: { initial: SavedDetails }) {
   const id = useId();
-  const [details, setDetails] = useState<SavedDetails>(initial);
+  const [details, setDetails] = useState<SavedDetails>(() =>
+    savedForForm(initial),
+  );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [pending, setPending] = useState(false);
@@ -42,7 +46,7 @@ export function SavedDetailsForm({ initial }: { initial: SavedDetails }) {
         : { kind: "error", message: result.message },
     );
     if (!result.ok && result.errors) {
-      const first = (["name", "town", "pincode"] as const).find(
+      const first = (["name", "phone", "town", "pincode"] as const).find(
         (field) => result.errors?.[field],
       );
       if (first) document.getElementById(`${id}-${first}`)?.focus();
@@ -67,6 +71,17 @@ export function SavedDetailsForm({ initial }: { initial: SavedDetails }) {
           maxLength={NAME_MAX}
           onChange={(event) => update("name", event.target.value)}
           className={inputClassName}
+        />
+      </Field>
+      <Field id={`${id}-phone`} label="Mobile number" error={errors.phone}>
+        <input
+          {...input("phone")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={PHONE_MAX}
+          onChange={(event) => update("phone", event.target.value)}
+          className={cn(inputClassName, "max-w-64 tabular-nums")}
         />
       </Field>
       {/* Town and pincode share a row where there is room. */}

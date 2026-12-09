@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { EmptyPouch } from "@/components/brand/empty-pouch";
 import { EnvelopeIllustration } from "@/components/brand/envelope-illustration";
@@ -95,6 +96,16 @@ export function SentView() {
       <p>
         Your order is waiting in WhatsApp. Press send and we will reply to
         confirm the price, delivery and timeline.
+      </p>
+      <p>
+        Keep this reference. With it and your mobile number, you can{" "}
+        <Link
+          href={routes.trackRef(order.ref)}
+          className="font-semibold text-(--heading) underline decoration-(color:--rule) underline-offset-4"
+        >
+          track your order
+        </Link>{" "}
+        any time.
       </p>
       {cleared && (
         <div role="status" className="space-y-4 pt-4">

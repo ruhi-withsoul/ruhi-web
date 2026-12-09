@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { OrderStatus } from "@/lib/db";
-import { ENQUIRY_MOVES, STATUS_MOVES, canMove, canMoveIn } from "./transitions";
+import {
+  ENQUIRY_MOVES,
+  STATUS_MOVES,
+  canMove,
+  canMoveIn,
+  type StatusMove,
+} from "./transitions";
 
 const ORDER_STATUSES = Object.keys(STATUS_MOVES) as OrderStatus[];
 
@@ -27,8 +33,33 @@ describe("STATUS_MOVES", () => {
   });
 
   it("lets every finished order be reopened", () => {
-    expect(canMove("delivered", "confirmed")).toBe(true);
+    expect(canMove("delivered", "dispatched")).toBe(true);
     expect(canMove("cancelled", "new")).toBe(true);
+  });
+
+  it("walks an order from new to delivered by its main steps", () => {
+    let current: OrderStatus = "new";
+    const path: OrderStatus[] = [current];
+    // Bounded, in case a main step ever loops back.
+    for (let i = 0; i < ORDER_STATUSES.length; i++) {
+      const next: StatusMove | undefined = STATUS_MOVES[current].find(
+        (move) => move.primary,
+      );
+      if (!next) break;
+      current = next.to;
+      path.push(current);
+    }
+    expect(path).toEqual([
+      "new",
+      "confirmed",
+      "ready",
+      "dispatched",
+      "delivered",
+    ]);
+  });
+
+  it("lets a ready order be handed over without dispatching", () => {
+    expect(canMove("ready", "delivered")).toBe(true);
   });
 });
 

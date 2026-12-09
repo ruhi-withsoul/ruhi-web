@@ -102,8 +102,15 @@ error is in the Vercel logs (`[db] …`).
   nothing. Signed in, a customer reads only their own orders and their own profile, and
   can change only their profile. Only the server writes orders, with the secret key,
   through `create_order()`.
-- **Finding an order:** Table Editor → `orders`, search by `ref`. Change `status`
-  (`new` → `confirmed` → `delivered`, or `cancelled`) by hand for now.
+- **Finding an order:** the desk at `/admin`, or Table Editor → `orders`, search by
+  `ref`. Statuses: `new` → `confirmed` → `ready` → `dispatched` → `delivered`, or
+  `cancelled`. Customers see each step at `/track`.
+- **Order tracking (Dec 2026):** apply `*_order_steps.sql`, then `*_order_tracking.sql`,
+  **before** deploying the code (in that order: Postgres needs new enum values committed
+  before they are used). Checkout then asks for a mobile number; orders placed before have
+  none and can't be found at `/track` (the desk still has them). `/track` has no rate
+  limit of its own: if Vercel logs show many lookups, add a Vercel Firewall rate-limit rule
+  on `POST /track`.
 - **Check after launch:** place a test order and look for its ref in `orders`.
 
 ### Accounts (Supabase Auth)

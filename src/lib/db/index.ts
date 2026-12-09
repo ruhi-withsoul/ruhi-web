@@ -25,6 +25,7 @@ import { getServerClient } from "./supabase/client";
 import { saveEnquiryWith } from "./supabase/enquiries";
 import { saveOrderWith } from "./supabase/orders";
 import { getSessionClient } from "./supabase/session";
+import { trackOrderWith } from "./supabase/track";
 import {
   cancelInviteWith,
   claimInviteWith,
@@ -56,6 +57,7 @@ import type {
   SaveOrderResult,
   StatusChangeResult,
   Team,
+  TrackedOrder,
 } from "./types";
 
 /*
@@ -69,7 +71,12 @@ import type {
  */
 
 export type * from "./types";
-export { ADMIN_ROLES, ENQUIRY_STATUSES, ORDER_STATUSES } from "./types";
+export { ADMIN_ROLES, ENQUIRY_STATUSES } from "./types";
+export {
+  OPEN_ORDER_STATUSES,
+  ORDER_STATUSES,
+  isOpenOrder,
+} from "@/lib/order-status";
 export { ORDER_LIST_LIMIT } from "./supabase/admin";
 export { ENQUIRY_LIST_LIMIT } from "./supabase/admin-enquiries";
 
@@ -100,6 +107,25 @@ export async function saveEnquiry(
   } catch (error) {
     console.error("[db] saveEnquiry failed", error);
     return { status: "failed" };
+  }
+}
+
+/**
+ * An order by its ref and the phone given at checkout (both in stored
+ * form), for /track. Null when nothing matches; "failed" if unreadable.
+ * Never throws. Reads with the secret key: callers must not widen what it
+ * returns.
+ */
+export async function trackOrder(
+  ref: string,
+  phone: string,
+): Promise<TrackedOrder | null | "failed"> {
+  if (env.DB_SOURCE === "off") return null;
+  try {
+    return await trackOrderWith(getServerClient(), ref, phone);
+  } catch (error) {
+    console.error("[db] trackOrder failed", error);
+    return "failed";
   }
 }
 

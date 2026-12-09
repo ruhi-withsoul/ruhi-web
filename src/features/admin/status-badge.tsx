@@ -13,6 +13,8 @@ const LOOKS = {
 const ORDER_LOOKS: Record<OrderStatus, keyof typeof LOOKS> = {
   new: "todo",
   confirmed: "going",
+  ready: "going",
+  dispatched: "going",
   delivered: "done",
   cancelled: "stopped",
 };

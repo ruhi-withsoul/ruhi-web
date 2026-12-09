@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   normaliseEnquiryRef,
-  normaliseRef,
   parseEnquiryFilter,
   parseEnquirySearch,
   parseFilter,
@@ -16,18 +15,6 @@ describe("parseFilter", () => {
     expect(parseFilter(undefined)).toBe("open");
     expect(parseFilter(["new"])).toBe("open");
   });
-});
-
-describe("normaliseRef", () => {
-  it.each(["RUHI-7K3M", "ruhi-7k3m", " ruhi 7k3m ", "RUHI7K3M", "7k3m"])(
-    "reads %j as RUHI-7K3M",
-    (value) => expect(normaliseRef(value)).toBe("RUHI-7K3M"),
-  );
-
-  it.each(["RUHI-7K3", "RUHI-7K3MX", "RUHI-0K3M", "RUHI-IK3M", ""])(
-    "refuses %j",
-    (value) => expect(normaliseRef(value)).toBeNull(),
-  );
 });
 
 describe("parseSearch", () => {

@@ -3,6 +3,7 @@ import {
   ENQUIRY_REF_PATTERN,
   REF_ALPHABET,
   REF_PATTERN,
+  normaliseRef,
   createEnquiryRef,
   createOrderRef,
 } from "./ref";
@@ -34,4 +35,16 @@ describe("createEnquiryRef", () => {
       expect(ref).not.toMatch(REF_PATTERN);
     }
   });
+});
+
+describe("normaliseRef", () => {
+  it.each(["RUHI-7K3M", "ruhi-7k3m", " ruhi 7k3m ", "RUHI7K3M", "7k3m"])(
+    "reads %j as RUHI-7K3M",
+    (value) => expect(normaliseRef(value)).toBe("RUHI-7K3M"),
+  );
+
+  it.each(["RUHI-7K3", "RUHI-7K3MX", "RUHI-0K3M", "RUHI-IK3M", ""])(
+    "refuses %j",
+    (value) => expect(normaliseRef(value)).toBeNull(),
+  );
 });

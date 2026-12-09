@@ -1,7 +1,5 @@
-import type { MyOrder, OrderStatus } from "@/lib/db";
-
-/** Still on its way to the customer: what they come to check on. */
-const IN_PROGRESS: ReadonlySet<OrderStatus> = new Set(["new", "confirmed"]);
+import type { MyOrder } from "@/lib/db";
+import { isOpenOrder } from "@/lib/order-status";
 
 /**
  * Splits the customer's orders into those still in progress and earlier
@@ -14,7 +12,8 @@ export function groupOrders(orders: readonly MyOrder[]): {
   const current: MyOrder[] = [];
   const past: MyOrder[] = [];
   for (const order of orders) {
-    (IN_PROGRESS.has(order.status) ? current : past).push(order);
+    // Still on its way to the customer: what they come to check on.
+    (isOpenOrder(order.status) ? current : past).push(order);
   }
   return { current, past };
 }

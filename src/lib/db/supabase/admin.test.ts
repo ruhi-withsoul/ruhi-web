@@ -55,6 +55,7 @@ describe("toOrderDetail", () => {
   const row = {
     ...summary,
     id: "b3c1f1de-0000-4000-8000-000000000000",
+    phone: "919812345678",
     pincode: "682001",
     earliest_date: "2026-12-08",
     note: "Gold ribbon, please",
@@ -123,6 +124,7 @@ describe("toOrderDetail", () => {
       [{ name: "Dates", qty: 1 }],
     ]);
     expect(detail.hasAccount).toBe(false);
+    expect(detail.phone).toBe("919812345678");
   });
 
   it("orders the history oldest first and names the team", () => {
@@ -158,6 +160,13 @@ describe("textSearchFilter", () => {
     );
   });
 
+  it("looks in phones too for a number, spaces and hyphens ignored", () => {
+    expect(textSearchFilter("98123 45678")).toContain(
+      'phone.like."*9812345678*"',
+    );
+    expect(textSearchFilter("Anjali 98")).not.toContain("phone");
+  });
+
   it("drops PostgREST syntax so a search can't add filters", () => {
     expect(textSearchFilter('a"),status.eq.new,(b*')).toBe(
       textSearchFilter("a status eq new b"),
@@ -175,7 +184,10 @@ describe("listOrdersWith", () => {
     const { client, calls } = fakeFrom({ data: [summary], error: null });
     const result = await listOrdersWith(client, "open", null);
     expect(result?.orders).toHaveLength(1);
-    expect(calls).toContainEqual(["in", ["status", ["new", "confirmed"]]]);
+    expect(calls).toContainEqual([
+      "in",
+      ["status", ["new", "confirmed", "ready", "dispatched"]],
+    ]);
     expect(calls).toContainEqual(["order", ["needed_by", { ascending: true }]]);
   });
 
@@ -233,6 +245,8 @@ describe("overviewWith", () => {
       data: {
         new: 2,
         confirmed: 1,
+        ready: 4,
+        dispatched: 1,
         delivered: 5,
         cancelled: 0,
         overdue: 1,
@@ -243,7 +257,14 @@ describe("overviewWith", () => {
       error: null,
     }));
     expect(await overviewWith({ rpc } as never, "2026-12-06", 3)).toEqual({
-      counts: { new: 2, confirmed: 1, delivered: 5, cancelled: 0 },
+      counts: {
+        new: 2,
+        confirmed: 1,
+        ready: 4,
+        dispatched: 1,
+        delivered: 5,
+        cancelled: 0,
+      },
       overdue: 1,
       dueSoon: 2,
       openValue: 60000,

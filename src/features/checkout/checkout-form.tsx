@@ -9,6 +9,7 @@ import {
   MAX_DAYS_AHEAD,
   NAME_MAX,
   NOTE_MAX,
+  PHONE_MAX,
   TOWN_MAX,
   isOutsideKerala,
   type DetailsDraft,
@@ -42,7 +43,7 @@ type CheckoutFormProps = {
 };
 
 /**
- * Name, where, when and a note. Checked here for quick feedback and again
+ * Name, phone, where, when and a note. Checked here for quick feedback and again
  * on the server. Errors appear after the first try to send, are tied to
  * their fields (aria-describedby, aria-invalid), and focus moves to the
  * first one. What is typed is kept for the session.
@@ -82,6 +83,23 @@ export function CheckoutForm({
           maxLength={NAME_MAX}
           required
           className={inputClassName}
+        />
+      </Field>
+
+      <Field
+        id={fieldId("phone")}
+        label="Mobile number"
+        hint="To find your order later, with its reference. Only we see it."
+        error={shown.phone}
+      >
+        <input
+          {...form.inputProps("phone", { hint: true })}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={PHONE_MAX}
+          required
+          className={cn(inputClassName, "max-w-64 tabular-nums")}
         />
       </Field>
 

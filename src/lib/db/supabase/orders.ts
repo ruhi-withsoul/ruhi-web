@@ -11,6 +11,7 @@ export type CreateOrderArgs = {
     ref: string;
     provider: string;
     customer_name: string;
+    phone: string;
     town: string;
     pincode: string;
     needed_by: string;
@@ -42,6 +43,7 @@ export function toCreateOrderArgs(order: NewOrder): CreateOrderArgs {
       ref: order.ref,
       provider: order.provider,
       customer_name: order.customerName,
+      phone: order.phone,
       town: order.town,
       pincode: order.pincode,
       needed_by: order.neededBy,

@@ -14,16 +14,15 @@ import type {
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   new: "New",
   confirmed: "Confirmed",
+  ready: "Ready",
+  dispatched: "Dispatched",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
 
 export const FILTER_LABELS: Record<OrderFilter, string> = {
   open: "Open",
-  new: "New",
-  confirmed: "Confirmed",
-  delivered: "Delivered",
-  cancelled: "Cancelled",
+  ...STATUS_LABELS,
   all: "All",
 };
 
@@ -31,6 +30,8 @@ export const FILTER_LABELS: Record<OrderFilter, string> = {
 export const STATUS_EVENT_LABELS: Record<OrderStatus, string> = {
   new: "Marked as new",
   confirmed: "Confirmed",
+  ready: "Marked ready",
+  dispatched: "Dispatched",
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
@@ -39,6 +40,8 @@ export const STATUS_EVENT_LABELS: Record<OrderStatus, string> = {
 export const STATUS_DONE: Record<OrderStatus, string> = {
   new: "Moved back to new.",
   confirmed: "Order confirmed.",
+  ready: "Marked as ready.",
+  dispatched: "Marked as dispatched.",
   delivered: "Marked as delivered.",
   cancelled: "Order cancelled.",
 };
@@ -46,7 +49,9 @@ export const STATUS_DONE: Record<OrderStatus, string> = {
 export const EMPTY_LIST: Record<OrderFilter, string> = {
   open: "Nothing open. Every order is delivered or cancelled.",
   new: "No new orders waiting.",
-  confirmed: "No confirmed orders waiting to go out.",
+  confirmed: "No confirmed orders waiting to be made up.",
+  ready: "Nothing packed and waiting to go out.",
+  dispatched: "Nothing on its way just now.",
   delivered: "No delivered orders yet.",
   cancelled: "No cancelled orders.",
   all: "No orders yet.",

@@ -39,7 +39,7 @@ function OrderGroup({ label, orders }: { label: string; orders: MyOrder[] }) {
   );
 }
 
-function OrderCard({ order }: { order: MyOrder }) {
+export function OrderCard({ order }: { order: MyOrder }) {
   return (
     <Card as="li" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

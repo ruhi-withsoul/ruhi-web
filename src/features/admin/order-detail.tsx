@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import type { OrderDetail as Order } from "@/lib/db";
 import { formatShortDate, formatShortDateTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
+import { formatPhone } from "@/lib/phone";
 import { CopyRefButton } from "./copy-ref-button";
 import { DeskFact as Fact } from "./desk-fact";
 import { DueNote } from "./due-note";
@@ -142,6 +143,17 @@ export function OrderDetail({
             </Eyebrow>
             <dl className="space-y-2">
               <Fact term="Name">{order.customerName}</Fact>
+              {order.phone && (
+                <Fact term="Phone">
+                  {/* -my: a 44px tap target that keeps the row's height. */}
+                  <a
+                    href={`tel:+${order.phone}`}
+                    className="-my-3 inline-flex min-h-11 items-center font-semibold text-(--heading) lining-nums tabular-nums underline decoration-(color:--rule) underline-offset-4"
+                  >
+                    {formatPhone(order.phone)}
+                  </a>
+                </Fact>
+              )}
               <Fact term="Delivers to">
                 {order.town},{" "}
                 <span className="lining-nums tabular-nums">

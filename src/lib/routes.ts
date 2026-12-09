@@ -21,6 +21,10 @@ export const routes = {
   /** Weddings and other large orders: an enquiry, not a bag. */
   enquire: "/enquire",
   enquireSent: "/enquire/sent",
+  /** Find an order by its ref and phone. */
+  track: "/track",
+  /** /track with the reference filled in (never the phone). */
+  trackRef: (ref: string) => `/track?ref=${encodeURIComponent(ref)}`,
   signIn: "/sign-in",
   account: "/account",
   /** The orders desk, for the Ruhi team. */

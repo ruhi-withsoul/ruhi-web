@@ -23,7 +23,8 @@ const CANCEL_ORDER: ConfirmWords = {
 
 /**
  * What an order can move to from each status, main step first. Anything
- * can be undone: a finished order can be reopened.
+ * can be undone: a finished order can be reopened. A ready order picked
+ * up or handed over in person can skip dispatched.
  */
 export const STATUS_MOVES: StatusMoves<OrderStatus> = {
   new: [
@@ -31,11 +32,22 @@ export const STATUS_MOVES: StatusMoves<OrderStatus> = {
     { to: "cancelled", label: "Cancel order", confirm: CANCEL_ORDER },
   ],
   confirmed: [
-    { to: "delivered", label: "Mark delivered", primary: true },
+    { to: "ready", label: "Mark ready", primary: true },
     { to: "new", label: "Back to new" },
     { to: "cancelled", label: "Cancel order", confirm: CANCEL_ORDER },
   ],
-  delivered: [{ to: "confirmed", label: "Reopen as confirmed" }],
+  ready: [
+    { to: "dispatched", label: "Mark dispatched", primary: true },
+    { to: "delivered", label: "Handed over in person" },
+    { to: "confirmed", label: "Back to confirmed" },
+    { to: "cancelled", label: "Cancel order", confirm: CANCEL_ORDER },
+  ],
+  dispatched: [
+    { to: "delivered", label: "Mark delivered", primary: true },
+    { to: "ready", label: "Back to ready" },
+    { to: "cancelled", label: "Cancel order", confirm: CANCEL_ORDER },
+  ],
+  delivered: [{ to: "dispatched", label: "Reopen as dispatched" }],
   cancelled: [{ to: "new", label: "Reopen as new" }],
 };
 

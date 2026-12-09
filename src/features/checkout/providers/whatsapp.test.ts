@@ -52,6 +52,7 @@ const draft: OrderDraft = {
   hasPriceOnRequest: true,
   details: {
     name: "Anjali Menon",
+    phone: "919812345678",
     town: "Kochi",
     pincode: "682001",
     neededBy: "2026-12-12",
