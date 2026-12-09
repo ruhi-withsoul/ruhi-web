@@ -29,6 +29,9 @@ function onClick(event: MouseEvent) {
 function onSubmit(event: SubmitEvent) {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || event.defaultPrevented) return;
+  // No action: a form run in code (steps, sign-in). Its method still reads
+  // "get" by default, and this listener runs before React can prevent it.
+  if (!form.hasAttribute("action")) return;
   if (form.method !== "get" || (form.target && form.target !== "_self")) return;
   const url = new URL(form.action);
   for (const [name, value] of new FormData(form)) {

@@ -42,6 +42,8 @@ test("send a wedding enquiry in four steps", async ({ page, context }) => {
 
   // Step 2: the rough total fills in once both are chosen.
   await expect(stepHeading).toHaveText("How many, and the budget");
+  // A step is not a page: the navigation loader must not start.
+  await expect(page.locator(".navigation-bar")).toHaveCount(0);
   await expect(stepHeading).toBeFocused();
   await page.getByText("200 – 350", { exact: true }).click();
   await page.getByText("₹100 – 200", { exact: true }).click();
