@@ -35,6 +35,8 @@ for (const [width, height] of VIEWPORTS) {
     await page.setViewportSize({ width, height });
     for (const path of PAGES) {
       await page.goto(path);
+      // Measure the page, not the skeleton it streams in over.
+      await expect(page.locator("main h1").first(), path).toBeVisible();
       const layout = await page.evaluate(() => {
         const left = (selector: string) =>
           document.querySelector(selector)?.getBoundingClientRect().left;
@@ -107,6 +109,9 @@ test("the layout fills a 4K screen instead of staying laptop-sized", async ({
 test("the product photo fits a laptop screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/products/cashew-thank-you-pouch");
-  const box = await page.locator("[data-gallery]").boundingBox();
+  // The product streams in over its skeleton; measure the real gallery.
+  const gallery = page.locator("[data-gallery]");
+  await expect(gallery).toBeVisible();
+  const box = await gallery.boundingBox();
   expect((box?.y ?? Infinity) + (box?.height ?? 0)).toBeLessThanOrEqual(900);
 });

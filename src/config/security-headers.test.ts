@@ -24,7 +24,7 @@ describe("contentSecurityPolicy", () => {
   });
 
   const prod = directives(
-    contentSecurityPolicy({ dev: false, vercelPreview: false }),
+    contentSecurityPolicy({ dev: false, https: true, vercelPreview: false }),
   );
 
   it("locks everything to this origin by default", () => {
@@ -34,6 +34,14 @@ describe("contentSecurityPolicy", () => {
     expect(prod.get("form-action")).toEqual(["'self'"]);
     expect(prod.get("frame-src")).toEqual(["'none'"]);
     expect(prod.has("upgrade-insecure-requests")).toBe(true);
+  });
+
+  it("upgrades http:// URLs only when served over HTTPS", () => {
+    // Over plain http (next start, CI) it would break same-site redirects.
+    const http = directives(
+      contentSecurityPolicy({ dev: false, vercelPreview: false }),
+    );
+    expect(http.has("upgrade-insecure-requests")).toBe(false);
   });
 
   it("loads images from the CMS and lets its editor frame the site", () => {

@@ -7,6 +7,23 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
+/**
+ * Waits until React has hydrated `element`, i.e. its event handlers work.
+ * The page shows (streamed HTML) a moment before that, so a key press or
+ * scroll straight after goto() can land on a node with no handler yet.
+ * React keeps each hydrated node's props on a `__reactProps$…` key.
+ */
+async function hydrated(element: Locator) {
+  await expect(element).toBeVisible();
+  await expect
+    .poll(() =>
+      element.evaluate((node) =>
+        Object.keys(node).some((key) => key.startsWith("__reactProps$")),
+      ),
+    )
+    .toBe(true);
+}
+
 /** The text a WhatsApp link pre-types, decoded. */
 async function whatsappText(link: Locator): Promise<string> {
   const href = await link.getAttribute("href");
@@ -236,6 +253,7 @@ test.describe("gallery", () => {
   }) => {
     test.skip(!isMobile(page), "dots are for phones");
     await page.goto("/products/the-ruhi-box");
+    await hydrated(track(page));
     await track(page).evaluate((el) =>
       el.scrollTo({ left: el.clientWidth, behavior: "instant" }),
     );
@@ -246,6 +264,7 @@ test.describe("gallery", () => {
 
   test("arrow keys move between photos", async ({ page }) => {
     await page.goto("/products/the-ruhi-box");
+    await hydrated(track(page));
     await track(page).focus();
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => scrolledTo(page)).toBe(1);
@@ -260,6 +279,8 @@ test.describe("breadcrumbs", () => {
   }) => {
     await page.goto("/products/wedding-favour-box");
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    // The product streams in over its skeleton; read the trail once shown.
+    await expect(crumbs).toBeVisible();
     const hrefs = await crumbs
       .getByRole("link")
       .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
