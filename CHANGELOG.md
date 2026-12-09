@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.3.1...v0.4.0) (2026-12-09)
+
+
+### Features
+
+* **enquiries:** wedding and bulk enquiries, with a desk to answer them ([#38](https://github.com/ruhi-withsoul/ruhi-web/issues/38)) ([c6908c9](https://github.com/ruhi-withsoul/ruhi-web/commit/c6908c9a6c19dad209946bbfe9bdb8bf5757cb30))
+* **navigation:** show a loader between a click and the next page ([#35](https://github.com/ruhi-withsoul/ruhi-web/issues/35)) ([ce6f104](https://github.com/ruhi-withsoul/ruhi-web/commit/ce6f104da782fc8c7a50721f0d9597a86e8a554b))
+* **ui:** roomier account page and a clearer team desk ([#40](https://github.com/ruhi-withsoul/ruhi-web/issues/40)) ([b1a1981](https://github.com/ruhi-withsoul/ruhi-web/commit/b1a19813af6567bc1ae6e30a4499acd6be873ab4))
+
+
+### Bug Fixes
+
+* **navigation:** don't show the page loader when a form is handled in code ([#39](https://github.com/ruhi-withsoul/ruhi-web/issues/39)) ([c843558](https://github.com/ruhi-withsoul/ruhi-web/commit/c84355822cc9bb1b48211383f354d1e5dcf4298d))
+
 ## [0.3.1](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.3.0...v0.3.1) (2026-12-09)
 
 
