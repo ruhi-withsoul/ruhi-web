@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* **tracking:** track an order with its ref and mobile number ([#42](https://github.com/ruhi-withsoul/ruhi-web/issues/42)) ([d3729ec](https://github.com/ruhi-withsoul/ruhi-web/commit/d3729ecd25ca8b0f696aa85cb03babde6fea5232))
+* **ui:** roomier account page and a clearer team desk ([#41](https://github.com/ruhi-withsoul/ruhi-web/issues/41)) ([009912d](https://github.com/ruhi-withsoul/ruhi-web/commit/009912d1fd601026af5f4432ca526bda5137926d))
+
 ## [0.4.0](https://github.com/ruhi-withsoul/ruhi-web/compare/v0.3.1...v0.4.0) (2026-12-09)
 
 
