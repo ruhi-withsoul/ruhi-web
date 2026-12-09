@@ -1,3 +1,10 @@
+import {
+  CalendarClock,
+  ClipboardCheck,
+  PackageCheck,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import type { OrderOverview } from "@/lib/db";
@@ -10,6 +17,7 @@ type Tile = {
   label: string;
   value: string;
   detail: string;
+  Icon: LucideIcon;
   href?: string;
   /** Needs attention: maroon instead of blush. */
   alert?: boolean;
@@ -21,6 +29,7 @@ export function OverviewStrip({ overview }: { overview: OrderOverview }) {
   const tiles: Tile[] = [
     {
       label: "To confirm",
+      Icon: ClipboardCheck,
       value: String(overview.counts.new),
       detail: overview.counts.new === 1 ? "new order" : "new orders",
       href: routes.adminView({ status: "new" }),
@@ -28,6 +37,7 @@ export function OverviewStrip({ overview }: { overview: OrderOverview }) {
     },
     {
       label: "Due soon",
+      Icon: CalendarClock,
       value: String(overview.dueSoon),
       detail:
         overview.overdue > 0
@@ -38,11 +48,13 @@ export function OverviewStrip({ overview }: { overview: OrderOverview }) {
     },
     {
       label: "Open value",
+      Icon: Wallet,
       value: formatPrice(overview.openValue),
       detail: `${open} open ${open === 1 ? "order" : "orders"}`,
     },
     {
       label: "Delivered",
+      Icon: PackageCheck,
       value: String(overview.deliveredThisMonth),
       detail: "this month",
       href: routes.adminView({ status: "delivered" }),
@@ -63,8 +75,13 @@ export function OverviewStrip({ overview }: { overview: OrderOverview }) {
 function OverviewTile({ tile }: { tile: Tile }) {
   const body = (
     <>
-      <span className="block font-body text-label font-semibold tracking-label uppercase">
+      {/* The icon is no taller than the label's line, so the skeleton holds; phones leave it out, the label needs the room. */}
+      <span className="flex items-center justify-between gap-2 font-body text-label font-semibold tracking-label uppercase">
         {tile.label}
+        <tile.Icon
+          aria-hidden="true"
+          className="size-[1.25em] shrink-0 text-(--accent-text) max-sm:hidden"
+        />
       </span>
       <span className="mt-1 block font-display text-h3 font-bold text-(--heading) lining-nums tabular-nums">
         {tile.value}

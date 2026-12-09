@@ -1,5 +1,9 @@
+import { MessagesSquare } from "lucide-react";
 import Link from "next/link";
-import { Heading } from "@/components/ui/heading";
+import { RoundBotanical } from "@/components/brand/round-botanical";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { Heading, headingClassName } from "@/components/ui/heading";
+import { Section } from "@/components/ui/section";
 import {
   ORDER_LIST_LIMIT,
   type OrderDetail as Order,
@@ -9,7 +13,7 @@ import {
 } from "@/lib/db";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
-import { greeting } from "./greeting";
+import { deskDate, greeting } from "./greeting";
 import { EMPTY_LIST, FILTER_LABELS } from "./messages";
 import { OrderDetail } from "./order-detail";
 import { OrderList } from "./order-list";
@@ -68,15 +72,17 @@ export function DeskView({
     // Lining figures: refs, prices and dates read evenly in Cormorant.
     <div className="space-y-6 lining-nums">
       <div className={cn("space-y-6", openRef && "max-lg:hidden")}>
-        <div className="space-y-1">
+        <div className="space-y-2">
+          <Eyebrow>{deskDate(now)}</Eyebrow>
           <Heading as="h1" size="h2">
             {greeting(now)}, {adminName}
           </Heading>
           {newEnquiries > 0 && (
             <Link
               href={routes.adminEnquiriesView({ status: "new" })}
-              className="inline-flex min-h-11 items-center font-semibold text-(--heading) underline decoration-(color:--rule) underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold text-(--heading) underline decoration-(color:--rule) underline-offset-4"
             >
+              <MessagesSquare aria-hidden="true" className="size-5 shrink-0" />
               {newEnquiries} new {newEnquiries === 1 ? "enquiry" : "enquiries"}{" "}
               waiting for a reply
             </Link>
@@ -104,6 +110,7 @@ export function DeskView({
             hrefFor={routes.adminView}
             searchLabel="Search orders"
             placeholder="Ref, name, town or pincode"
+            matches={list && !list.more ? list.orders.length : null}
             tabsLabel="Order status"
           />
           {list === null ? (
@@ -135,12 +142,13 @@ export function DeskView({
         <div className={cn("min-w-0", !openRef && "max-lg:hidden")}>
           {order === null || order === "failed" ? (
             <EmptyDetail
+              title={openRef ? undefined : "Choose an order"}
               text={
                 order === "failed"
                   ? "That order didn’t load. Please refresh in a moment."
                   : openRef
                     ? `There is no order ${openRef}.`
-                    : "Choose an order to see it here."
+                    : "Pick one from the list to see what was ordered, who it is for, and what to do next. Search a ref to go straight to it."
               }
               backHref={openRef ? backHref : null}
             />
@@ -153,27 +161,46 @@ export function DeskView({
   );
 }
 
-/** The detail side with nothing to show, and (phones) a way back. */
+/** The detail panel's height from lg, shared with DeskSkeleton. */
+export const emptyDetailClassName = "lg:min-h-[28rem]";
+
+/**
+ * The detail side with nothing open (or nothing found): a soft blush panel
+ * with a plant, so the wide side of the desk doesn't sit empty, and (phones)
+ * a way back to the list.
+ */
 export function EmptyDetail({
+  title,
   text,
   backHref,
   backLabel = "All orders",
 }: {
+  /** e.g. "Choose an order". */
+  title?: string;
   text: string;
   backHref: string | null;
   backLabel?: string;
 }) {
   return (
-    <div className="space-y-4 rounded-brand border border-dashed border-(--rule) p-10 text-center">
-      <p>{text}</p>
+    <Section
+      as="div"
+      tone="blush"
+      className={cn(
+        "flex flex-col items-center justify-center gap-4 rounded-brand px-6 py-12 text-center",
+        emptyDetailClassName,
+      )}
+    >
+      <RoundBotanical index={2} className="w-28" />
+      {title && <p className={headingClassName("h4")}>{title}</p>}
+      <p className="max-w-sm">{text}</p>
       {backHref && (
         <Link
           href={backHref}
-          className="inline-flex min-h-11 items-center font-semibold text-(--heading) underline underline-offset-4 lg:hidden"
+          className="inline-flex min-h-11 items-center font-semibold text-(--heading) underline decoration-(color:--rule) underline-offset-4 lg:hidden"
         >
           {backLabel}
         </Link>
       )}
-    </div>
+    </Section>
   );
 }
