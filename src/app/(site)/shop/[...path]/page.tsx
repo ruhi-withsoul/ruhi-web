@@ -63,7 +63,9 @@ export default function CategoryPage({ params }: PageProps<"/shop/[...path]">) {
   // The URL is read inside <Suspense>, so the App Shell (one per route) has
   // something to show at once on a click instead of waiting for the server.
   return (
-    <Suspense fallback={<ListingSkeleton label="Loading the category…" />}>
+    <Suspense
+      fallback={<ListingSkeleton label="Loading the category…" toolbar />}
+    >
       <CategoryContent params={params} />
     </Suspense>
   );

@@ -9,7 +9,9 @@ import { LinkButton } from "@/components/ui/link-button";
 import { quietLinkClassName } from "@/components/ui/quiet-link-class";
 import { SiteLink } from "@/components/ui/site-link";
 import { HOME_SLUG, resolveLink } from "@/lib/routes";
+import { cn } from "@/lib/utils/cn";
 import { ARCH_SIZE, FirstScreen } from "./first-screen";
+import { heroClassName } from "./hero-layout";
 import type { SectionProps } from "./types";
 
 // The arch is at most half the screen wide and 4/5 of its height (split),
@@ -57,25 +59,19 @@ export function HeroSection({
       }
     >
       {eyebrow && (
-        <Eyebrow className="mb-3 split:mb-5 short:split:hidden">
-          {eyebrow}
-        </Eyebrow>
+        <Eyebrow className={heroClassName.eyebrow}>{eyebrow}</Eyebrow>
       )}
       <Heading
         as="h1"
         size="display"
         id={headingId}
-        className="max-sm:text-h1 short:text-h2"
+        className={heroClassName.heading}
       >
         {heading}
       </Heading>
-      {body && (
-        <p className="mx-auto mt-4 max-w-prose text-balance split:mx-0 lg:split:mt-6 short:split:mt-2">
-          {body}
-        </p>
-      )}
+      {body && <p className={cn(heroClassName.body, "text-balance")}>{body}</p>}
       {primary && (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 split:justify-start lg:split:mt-10 short:split:mt-4">
+        <div className={heroClassName.actions}>
           <LinkButton link={primary} />
           {secondary && (
             <SiteLink link={secondary} className={quietLinkClassName()}>
