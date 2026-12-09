@@ -13,6 +13,13 @@ import { CMS_HOSTS } from "./cms-hosts";
 type Options = {
   /** `next dev`: React needs eval for its error overlays. */
   dev: boolean;
+  /**
+   * Served over HTTPS (on Vercel). Only then upgrade http:// URLs: on plain
+   * http (`next start` locally and in CI) the upgrade turns same-site
+   * redirects, like a prefetch of /account sent to sign in, into failed
+   * https requests.
+   */
+  https?: boolean;
   /** A Vercel preview deployment: the Vercel toolbar loads from vercel.live. */
   vercelPreview: boolean;
   /** The Supabase project URL: sign-in talks to its Auth API from the browser. */
@@ -26,6 +33,7 @@ const VERCEL_LIVE = "https://vercel.live";
 
 export function contentSecurityPolicy({
   dev,
+  https = false,
   vercelPreview,
   supabaseUrl,
 }: Options): string {
@@ -64,7 +72,7 @@ export function contentSecurityPolicy({
     "form-action": ["'self'"],
     "base-uri": ["'self'"],
     "object-src": ["'none'"],
-    ...(dev ? {} : { "upgrade-insecure-requests": [] }),
+    ...(https ? { "upgrade-insecure-requests": [] } : {}),
   };
   return Object.entries(directives)
     .map(([name, sources]) => [name, ...sources].join(" "))

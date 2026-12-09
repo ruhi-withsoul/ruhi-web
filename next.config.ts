@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders({
           dev: process.env.NODE_ENV === "development",
+          // Vercel serves only HTTPS; a local `next start` and CI are http.
+          https: process.env.VERCEL === "1",
           vercelPreview: process.env.VERCEL_ENV === "preview",
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
         }),
