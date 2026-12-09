@@ -4,13 +4,14 @@ import { Heading } from "@/components/ui/heading";
 import type { MyOrder } from "@/lib/db";
 import { formatShortDate, todayInKolkata } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
+import { accountClassName } from "./account-layout";
 import { ORDER_STATUS_LABELS } from "./messages";
 import { FillingsNote } from "@/components/product/fillings-note";
 
 /** The customer's orders, newest first: ref, status, dates, lines, total. */
 export function OrderList({ orders }: { orders: MyOrder[] }) {
   return (
-    <ul className="space-y-4">
+    <ul className={accountClassName.orderList}>
       {orders.map((order) => (
         <Card as="li" key={order.ref} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
