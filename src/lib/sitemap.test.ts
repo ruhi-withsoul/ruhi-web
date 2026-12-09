@@ -35,6 +35,7 @@ describe("buildSitemap", () => {
       `${SITE}/collections/thank-you`,
       `${SITE}/products/the-ruhi-box`,
       `${SITE}/products/cashew-pouch`,
+      `${SITE}/enquire`,
     ]);
   });
 
@@ -58,6 +59,7 @@ describe("buildSitemap", () => {
       `${SITE}/`,
       `${SITE}/shop`,
       `${SITE}/collections`,
+      `${SITE}/enquire`,
     ]);
   });
 });

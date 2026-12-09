@@ -10,11 +10,24 @@ import {
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
 import { greeting } from "./greeting";
-import { EMPTY_LIST } from "./messages";
+import { EMPTY_LIST, FILTER_LABELS } from "./messages";
 import { OrderDetail } from "./order-detail";
 import { OrderList } from "./order-list";
-import { OrderToolbar } from "./order-toolbar";
+import { DeskToolbar } from "./desk-toolbar";
 import { OverviewStrip } from "./overview-strip";
+import { DEFAULT_FILTER, ORDER_FILTERS } from "./search";
+
+/** How many orders each tab holds, from the overview counts. */
+function tabCounts(
+  counts: OrderOverview["counts"],
+): Record<OrderFilter, number> {
+  const open = counts.new + counts.confirmed;
+  return {
+    ...counts,
+    open,
+    all: open + counts.delivered + counts.cancelled,
+  };
+}
 
 export type DeskViewProps = {
   adminName: string;
@@ -28,6 +41,8 @@ export type DeskViewProps = {
   overview: OrderOverview | null;
   list: { orders: OrderSummary[]; more: boolean } | null;
   order: Order | null | "failed";
+  /** Enquiries waiting for a reply, pointed to under the greeting. */
+  newEnquiries?: number;
 };
 
 /**
@@ -45,6 +60,7 @@ export function DeskView({
   overview,
   list,
   order,
+  newEnquiries = 0,
 }: DeskViewProps) {
   const backHref = routes.adminView({ status: filter, q });
 
@@ -52,9 +68,20 @@ export function DeskView({
     // Lining figures: refs, prices and dates read evenly in Cormorant.
     <div className="space-y-6 lining-nums">
       <div className={cn("space-y-6", openRef && "max-lg:hidden")}>
-        <Heading as="h1" size="h2">
-          {greeting(now)}, {adminName}
-        </Heading>
+        <div className="space-y-1">
+          <Heading as="h1" size="h2">
+            {greeting(now)}, {adminName}
+          </Heading>
+          {newEnquiries > 0 && (
+            <Link
+              href={routes.adminEnquiriesView({ status: "new" })}
+              className="inline-flex min-h-11 items-center font-semibold text-(--heading) underline decoration-(color:--rule) underline-offset-4"
+            >
+              {newEnquiries} new {newEnquiries === 1 ? "enquiry" : "enquiries"}{" "}
+              waiting for a reply
+            </Link>
+          )}
+        </div>
         {overview && <OverviewStrip overview={overview} />}
       </div>
 
@@ -66,10 +93,18 @@ export function DeskView({
             openRef && "max-lg:hidden",
           )}
         >
-          <OrderToolbar
+          <DeskToolbar
+            action={routes.admin}
+            filters={ORDER_FILTERS}
+            labels={FILTER_LABELS}
             filter={filter}
+            defaultFilter={DEFAULT_FILTER}
             q={q}
-            counts={overview?.counts ?? null}
+            counts={overview ? tabCounts(overview.counts) : null}
+            hrefFor={routes.adminView}
+            searchLabel="Search orders"
+            placeholder="Ref, name, town or pincode"
+            tabsLabel="Order status"
           />
           {list === null ? (
             <p role="alert">
@@ -118,12 +153,15 @@ export function DeskView({
   );
 }
 
-function EmptyDetail({
+/** The detail side with nothing to show, and (phones) a way back. */
+export function EmptyDetail({
   text,
   backHref,
+  backLabel = "All orders",
 }: {
   text: string;
   backHref: string | null;
+  backLabel?: string;
 }) {
   return (
     <div className="space-y-4 rounded-brand border border-dashed border-(--rule) p-10 text-center">
@@ -133,7 +171,7 @@ function EmptyDetail({
           href={backHref}
           className="inline-flex min-h-11 items-center font-semibold text-(--heading) underline underline-offset-4 lg:hidden"
         >
-          All orders
+          {backLabel}
         </Link>
       )}
     </div>

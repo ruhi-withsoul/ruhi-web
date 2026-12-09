@@ -5,15 +5,25 @@ import { Button } from "@/components/ui/button";
 import { describedBy, inputClassName } from "@/components/ui/field";
 import { eyebrowClassName } from "@/components/ui/eyebrow";
 import { cn } from "@/lib/utils/cn";
-import { addNoteAction } from "./actions";
+import { addEnquiryNoteAction, addNoteAction } from "./actions";
 import { ACTION_PROBLEMS, NOTE_MAX } from "./messages";
 
+const ACTIONS = { orders: addNoteAction, enquiries: addEnquiryNoteAction };
+
 /**
- * A private note for the order's history ("Paid by UPI", "gold ribbon").
- * Only the team sees notes. Key it by ref, so a draft doesn't follow you
- * to another order.
+ * A private note for an order's or enquiry's history ("Paid by UPI",
+ * "sent three samples"). Only the team sees notes. Key it by ref, so a
+ * draft doesn't follow you elsewhere.
  */
-export function NoteForm({ orderRef }: { orderRef: string }) {
+export function NoteForm({
+  desk,
+  refId,
+  placeholder = "Only the team sees this, e.g. paid by UPI",
+}: {
+  desk: keyof typeof ACTIONS;
+  refId: string;
+  placeholder?: string;
+}) {
   const id = useId();
   const [body, setBody] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -27,7 +37,7 @@ export function NoteForm({ orderRef }: { orderRef: string }) {
       return;
     }
     startTransition(async () => {
-      const result = await addNoteAction({ ref: orderRef, body });
+      const result = await ACTIONS[desk]({ ref: refId, body });
       if (result.ok) {
         setBody("");
         setProblem(null);
@@ -52,7 +62,7 @@ export function NoteForm({ orderRef }: { orderRef: string }) {
         }}
         maxLength={NOTE_MAX}
         rows={2}
-        placeholder="Only the team sees this, e.g. paid by UPI"
+        placeholder={placeholder}
         aria-invalid={problem ? true : undefined}
         aria-describedby={describedBy(id, {
           error: problem ?? undefined,

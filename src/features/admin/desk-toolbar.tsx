@@ -4,59 +4,67 @@ import Link from "next/link";
 import { inputClassName } from "@/components/ui/field";
 import { iconButtonClassName } from "@/components/ui/icon-button-class";
 import { pillClassName } from "@/components/ui/pill";
-import type { OrderFilter, OrderOverview } from "@/lib/db";
-import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils/cn";
-import { FILTER_LABELS } from "./messages";
-import { ORDER_FILTERS } from "./search";
 
-/** How many orders each tab holds, from the overview counts. */
-function tabCount(filter: OrderFilter, counts: OrderOverview["counts"]) {
-  switch (filter) {
-    case "open":
-      return counts.new + counts.confirmed;
-    case "all":
-      return (
-        counts.new + counts.confirmed + counts.delivered + counts.cancelled
-      );
-    default:
-      return counts[filter];
-  }
-}
+type DeskToolbarProps<F extends string> = {
+  /** The desk's path, where the search form goes. */
+  action: string;
+  /** The tabs, in order, and what each is called. */
+  filters: readonly F[];
+  labels: Record<F, string>;
+  filter: F;
+  /** The tab the desk opens on: left out of the URL. */
+  defaultFilter: F;
+  q: string;
+  /** How many each tab holds; null hides the numbers. */
+  counts: Record<F, number> | null;
+  /** The desk with a tab and a search. */
+  hrefFor: (view: { status: F; q?: string }) => string;
+  /** e.g. "Search orders". */
+  searchLabel: string;
+  placeholder: string;
+  /** For the status tabs' landmark, e.g. "Order status". */
+  tabsLabel: string;
+};
 
 /**
- * Search (a ref, a name, a town or a pincode) and the status tabs. A plain
+ * Search and the status tabs, for the orders and enquiries desks. A plain
  * GET form: works before the page's script loads; next/form makes it a
  * client navigation after.
  */
-export function OrderToolbar({
+export function DeskToolbar<F extends string>({
+  action,
+  filters,
+  labels,
   filter,
+  defaultFilter,
   q,
   counts,
-}: {
-  filter: OrderFilter;
-  q: string;
-  counts: OrderOverview["counts"] | null;
-}) {
+  hrefFor,
+  searchLabel,
+  placeholder,
+  tabsLabel,
+}: DeskToolbarProps<F>) {
+  const searchId = `${action.replaceAll("/", "-").slice(1)}-search`;
   return (
     <div className="space-y-3">
-      <Form action={routes.admin} role="search" className="relative">
-        {filter !== "open" && (
+      <Form action={action} role="search" className="relative">
+        {filter !== defaultFilter && (
           <input type="hidden" name="status" value={filter} />
         )}
-        <label htmlFor="order-search" className="sr-only">
-          Search orders
+        <label htmlFor={searchId} className="sr-only">
+          {searchLabel}
         </label>
         <Search
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-(--heading)"
         />
         <input
-          id="order-search"
+          id={searchId}
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="Ref, name, town or pincode"
+          placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -67,7 +75,7 @@ export function OrderToolbar({
         />
         {q && (
           <Link
-            href={routes.adminView({ status: filter })}
+            href={hrefFor({ status: filter })}
             aria-label="Clear search"
             className={iconButtonClassName(
               "absolute top-1/2 right-0 -translate-y-1/2",
@@ -78,14 +86,14 @@ export function OrderToolbar({
         )}
       </Form>
 
-      <nav aria-label="Order status">
+      <nav aria-label={tabsLabel}>
         <ul className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-          {ORDER_FILTERS.map((tab) => {
+          {filters.map((tab) => {
             const active = tab === filter;
             return (
               <li key={tab} className="shrink-0">
                 <Link
-                  href={routes.adminView({ status: tab, q })}
+                  href={hrefFor({ status: tab, q })}
                   aria-current={active ? "page" : undefined}
                   className={pillClassName({
                     interactive: true,
@@ -93,10 +101,10 @@ export function OrderToolbar({
                     className: "gap-2 px-4",
                   })}
                 >
-                  {FILTER_LABELS[tab]}
+                  {labels[tab]}
                   {counts && (
                     <span className="lining-nums tabular-nums opacity-80">
-                      {tabCount(tab, counts)}
+                      {counts[tab]}
                     </span>
                   )}
                 </Link>

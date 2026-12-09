@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { REF_ALPHABET, REF_PATTERN, createOrderRef } from "./ref";
+import {
+  ENQUIRY_REF_PATTERN,
+  REF_ALPHABET,
+  REF_PATTERN,
+  createEnquiryRef,
+  createOrderRef,
+} from "./ref";
 
 describe("createOrderRef", () => {
   it("is RUHI- and four characters from the unambiguous alphabet", () => {
@@ -17,5 +23,15 @@ describe("createOrderRef", () => {
       return bytes;
     };
     expect(createOrderRef(fixed([0, 31, 32, 255]))).toBe("RUHI-2Z2Z");
+  });
+});
+
+describe("createEnquiryRef", () => {
+  it("is ENQ- and four characters from the same alphabet", () => {
+    for (let i = 0; i < 200; i++) {
+      const ref = createEnquiryRef();
+      expect(ref).toMatch(ENQUIRY_REF_PATTERN);
+      expect(ref).not.toMatch(REF_PATTERN);
+    }
   });
 });

@@ -1,6 +1,7 @@
 import { track as sendToVercel } from "@vercel/analytics";
 import { z } from "zod";
 import { SLUG_PATTERN } from "@/config/patterns";
+import { PIECES, valuesOf } from "@/lib/enquiry-options";
 
 /*
  * Custom events for Vercel Web Analytics (cookieless). Every event has a
@@ -46,10 +47,18 @@ const EVENTS = {
   }),
   whatsapp_product_click: z.object({ productSlug, qty }),
   whatsapp_callout_click: z.object({}),
+  /** A range ("200-350"), never who or where. */
+  enquiry_submitted: z.object({ pieces: z.enum(valuesOf(PIECES)) }),
+  /** Which way into the enquiry was taken. */
+  enquiry_cta_click: z.object({
+    place: z.enum(["home", "listing", "product", "bag"]),
+  }),
 } as const;
 
-type AnalyticsEvent = keyof typeof EVENTS;
-type EventProperties<E extends AnalyticsEvent> = z.infer<(typeof EVENTS)[E]>;
+export type AnalyticsEvent = keyof typeof EVENTS;
+export type EventProperties<E extends AnalyticsEvent> = z.infer<
+  (typeof EVENTS)[E]
+>;
 
 /** Sent as snake_case, like the event names. */
 const snake = (key: string) =>

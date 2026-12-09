@@ -1,6 +1,21 @@
 import type { Product, ProductVariant } from "@/lib/cms";
 import { absoluteUrl } from "@/lib/absolute-url";
 import { formatLongDate } from "@/lib/dates";
+import {
+  BUDGETS,
+  EXTRAS,
+  OCCASIONS,
+  PACKAGING,
+  PIECES,
+  estimateTotal,
+  formatEstimate,
+  labelOf,
+  type Budget,
+  type Extra,
+  type Occasion,
+  type Packaging,
+  type Pieces,
+} from "@/lib/enquiry-options";
 import { fillingsText } from "@/lib/fillings";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -267,6 +282,72 @@ export function buildBagOrderMessage(
     `Needed by: ${formatLongDate(order.neededBy)}`,
     ...(note ? [`Note: ${note}`] : []),
     `Ref: ${order.ref}`,
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries (weddings and other large orders)
+
+export type EnquiryMessage = {
+  ref: string;
+  occasion: Occasion;
+  /** YYYY-MM-DD, or null while the date isn't fixed. */
+  eventDate: string | null;
+  pieces: Pieces;
+  budget: Budget;
+  packaging: Packaging;
+  extras: readonly Extra[];
+  theme: string;
+  customerName: string;
+  town: string;
+  pincode: string;
+  note: string;
+};
+
+/**
+ * The enquiry message. Lines with nothing to say are left out:
+ *
+ *     Hello Ruhi, I would like to ask about favours for a wedding.
+ *     Date: 14 Feb 2027
+ *     How many: 200 – 350
+ *     Budget for each: ₹100 – 200 (about ₹20,000 – ₹70,000 in all)
+ *     Packaging: Pouches
+ *     Also: Name or monogram tags, Delivery to the venue
+ *     Colours or theme: Ivory and gold
+ *     Name: Anjali Menon
+ *     Delivery: Thrissur, 680001
+ *     Note: …
+ *     Ref: ENQ-7K3M
+ *
+ * `maxNoteLength` shortens the note, for when the URL would be too long.
+ */
+export function buildEnquiryMessage(
+  enquiry: EnquiryMessage,
+  { maxNoteLength }: { maxNoteLength?: number } = {},
+): string {
+  const occasion =
+    enquiry.occasion === "other"
+      ? "a special occasion"
+      : `a ${labelOf(OCCASIONS, enquiry.occasion).toLowerCase()}`;
+  const estimate = estimateTotal(enquiry.pieces, enquiry.budget);
+  const budget = labelOf(BUDGETS, enquiry.budget);
+  const extras = EXTRAS.filter((extra) => enquiry.extras.includes(extra.value))
+    .map((extra) => extra.label)
+    .join(", ");
+  const theme = enquiry.theme.trim();
+  const note = shorten(enquiry.note.trim(), maxNoteLength);
+  return [
+    `Hello Ruhi, I would like to ask about favours for ${occasion}.`,
+    `Date: ${enquiry.eventDate ? formatLongDate(enquiry.eventDate) : "not fixed yet"}`,
+    `How many: ${labelOf(PIECES, enquiry.pieces)}`,
+    `Budget for each: ${estimate ? `${budget} (about ${formatEstimate(estimate)} in all)` : budget}`,
+    `Packaging: ${labelOf(PACKAGING, enquiry.packaging)}`,
+    ...(extras ? [`Also: ${extras}`] : []),
+    ...(theme ? [`Colours or theme: ${theme}`] : []),
+    `Name: ${enquiry.customerName}`,
+    `Delivery: ${enquiry.town}, ${enquiry.pincode}`,
+    ...(note ? [`Note: ${note}`] : []),
+    `Ref: ${enquiry.ref}`,
   ].join("\n");
 }
 

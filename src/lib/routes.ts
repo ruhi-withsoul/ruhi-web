@@ -18,6 +18,9 @@ export const routes = {
   collections: "/collections",
   checkout: "/checkout",
   checkoutSent: "/checkout/sent",
+  /** Weddings and other large orders: an enquiry, not a bag. */
+  enquire: "/enquire",
+  enquireSent: "/enquire/sent",
   signIn: "/sign-in",
   account: "/account",
   /** The orders desk, for the Ruhi team. */
@@ -36,14 +39,19 @@ export const routes = {
     status?: string;
     q?: string;
     order?: string;
-  }) => {
-    const params = new URLSearchParams();
-    if (status && status !== "open") params.set("status", status);
-    if (q) params.set("q", q);
-    if (order) params.set("order", order);
-    const query = params.toString();
-    return query ? `/admin?${query}` : "/admin";
-  },
+  }) => deskUrl("/admin", { status, q, order }),
+  /** Wedding and large-order enquiries, for the Ruhi team. */
+  adminEnquiries: "/admin/enquiries",
+  /** The enquiries desk with a tab, a search and an open enquiry, as adminView. */
+  adminEnquiriesView: ({
+    status,
+    q,
+    enquiry,
+  }: {
+    status?: string;
+    q?: string;
+    enquiry?: string;
+  }) => deskUrl("/admin/enquiries", { status, q, enquiry }),
   /** Where Google and sign-in email links come back to (a route handler). */
   authCallback: "/auth/callback",
   /** Sign in, then come back to `next` (a site path). */
@@ -68,6 +76,23 @@ export const routes = {
   categoryShareImage: (path: readonly string[]) =>
     `/share-image/category/${path.join("/")}`,
 } as const;
+
+/**
+ * A desk's URL with its view in the query, each part left out when empty
+ * (the "open" tab is the default).
+ */
+function deskUrl(
+  path: string,
+  { status, ...rest }: { status?: string } & Record<string, string | undefined>,
+): string {
+  const params = new URLSearchParams();
+  if (status && status !== "open") params.set("status", status);
+  for (const [key, value] of Object.entries(rest)) {
+    if (value) params.set(key, value);
+  }
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
 
 /** Anything on this site with its own URL. */
 type Routable = Exclude<LinkTarget, { kind: "url" }>;

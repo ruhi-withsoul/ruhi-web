@@ -16,7 +16,7 @@ function latest(items: readonly Dated[]): string | null {
 
 /**
  * sitemap.xml entries: home, CMS pages, /shop, categories, /collections,
- * collections and products, each with lastModified from the CMS. Listing
+ * collections, products and the enquiry page, each with lastModified from the CMS. Listing
  * pages take the latest date of what they list.
  */
 export function buildSitemap(
@@ -39,5 +39,7 @@ export function buildSitemap(
     entry(routes.collections, latest(collections)),
     ...collections.map((c) => entry(routes.collection(c.slug), c.updatedAt)),
     ...products.map((p) => entry(routes.product(p.slug), p.updatedAt)),
+    // Not in the CMS: no date to give.
+    entry(routes.enquire, null),
   ];
 }

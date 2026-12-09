@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { makeProduct } from "@/test/product";
 import {
+  buildEnquiryMessage,
   buildOrderMessage,
   buildProductEnquiry,
   formatOrderLine,
   lineTotal,
   shorten,
+  type EnquiryMessage,
 } from "./messages";
 import { buildWhatsAppUrl } from "./url";
 
@@ -188,5 +190,67 @@ describe("shorten", () => {
     expect(shorten("The Ruhi Box", 9)).toBe("The Ruhi…");
     expect(shorten("The Ruhi Box", 10, "...")).toBe("The Ruh...");
     expect(shorten("₹₹₹₹", 3)).toBe("₹₹…");
+  });
+});
+
+describe("buildEnquiryMessage", () => {
+  const enquiry: EnquiryMessage = {
+    ref: "ENQ-7K3M",
+    occasion: "wedding",
+    eventDate: "2027-02-14",
+    pieces: "200-350",
+    budget: "100-200",
+    packaging: "pouch",
+    extras: ["venue", "tags"],
+    theme: "Ivory and gold",
+    customerName: "Anjali Menon",
+    town: "Thrissur",
+    pincode: "680001",
+    note: "Mostly family from Kochi.",
+  };
+
+  it("writes out the whole enquiry", () => {
+    expect(buildEnquiryMessage(enquiry)).toBe(
+      [
+        "Hello Ruhi, I would like to ask about favours for a wedding.",
+        "Date: 14 Feb 2027",
+        "How many: 200 – 350",
+        "Budget for each: ₹100 – 200 (about ₹20,000 – ₹70,000 in all)",
+        "Packaging: Pouches",
+        "Also: Name or monogram tags, Delivery to the venue",
+        "Colours or theme: Ivory and gold",
+        "Name: Anjali Menon",
+        "Delivery: Thrissur, 680001",
+        "Note: Mostly family from Kochi.",
+        "Ref: ENQ-7K3M",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves out what wasn't given, and says an open date plainly", () => {
+    const message = buildEnquiryMessage({
+      ...enquiry,
+      occasion: "other",
+      eventDate: null,
+      budget: "unsure",
+      extras: [],
+      theme: " ",
+      note: "",
+    });
+    expect(message).toContain("favours for a special occasion.");
+    expect(message).toContain("Date: not fixed yet");
+    expect(message).toContain("Budget for each: Not sure yet\n");
+    expect(message).not.toContain("Also:");
+    expect(message).not.toContain("Colours or theme:");
+    expect(message).not.toContain("Note:");
+  });
+
+  it("shortens the note when asked", () => {
+    expect(buildEnquiryMessage(enquiry, { maxNoteLength: 10 })).toContain(
+      "Note: Mostly fa…",
+    );
+    expect(buildEnquiryMessage(enquiry, { maxNoteLength: 0 })).not.toContain(
+      "Note:",
+    );
   });
 });

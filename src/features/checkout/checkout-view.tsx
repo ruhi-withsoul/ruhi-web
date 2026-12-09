@@ -12,6 +12,7 @@ import { BagLineItem } from "@/features/cart/bag-line-item";
 import { lineKey } from "@/features/cart/bag-store";
 import { toLineInput } from "@/features/cart/line-input";
 import { BagTotals } from "@/features/cart/bag-totals";
+import { BulkNudge } from "@/features/cart/bulk-nudge";
 import { drawerStore } from "@/features/cart/drawer-store";
 import { rememberSeenPrices } from "@/features/cart/seen-prices";
 import { useReconciledBag } from "@/features/cart/use-reconciled-bag";
@@ -162,6 +163,7 @@ export function CheckoutView({ whatsappNumber }: { whatsappNumber: string }) {
         <div className="border-t border-(--rule) py-5">
           <BagTotals reconciliation={reconciliation} />
         </div>
+        <BulkNudge reconciliation={reconciliation} className="mb-5" />
       </section>
 
       <section aria-labelledby="details-heading" className="lg:order-1">

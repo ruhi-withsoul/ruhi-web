@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/shop/breadcrumbs";
 import { ListingHeader } from "@/components/shop/listing-header";
+import { EnquiryBanner } from "@/features/enquiry/enquiry-banner";
+import { isMadeInQuantity } from "@/lib/enquiry-options";
 import { ListingSkeleton } from "@/components/shop/listing-skeleton";
 import { ProductListing } from "@/components/shop/product-listing";
 import { Container } from "@/components/ui/container";
@@ -103,6 +105,9 @@ async function CollectionContent({
           />
         </Container>
       </Section>
+      {collection.products.some(isMadeInQuantity) && (
+        <EnquiryBanner place="listing" />
+      )}
     </>
   );
 }

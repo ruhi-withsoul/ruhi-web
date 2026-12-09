@@ -14,7 +14,15 @@ import {
   overviewWith,
   setStatusWith,
 } from "./supabase/admin";
+import {
+  addEnquiryNoteWith,
+  enquiryCountsWith,
+  enquiryDetailWith,
+  listEnquiriesWith,
+  setEnquiryStatusWith,
+} from "./supabase/admin-enquiries";
 import { getServerClient } from "./supabase/client";
+import { saveEnquiryWith } from "./supabase/enquiries";
 import { saveOrderWith } from "./supabase/orders";
 import { getSessionClient } from "./supabase/session";
 import {
@@ -27,8 +35,15 @@ import {
 import type {
   Account,
   Admin,
+  EnquiryCounts,
+  EnquiryDetail,
+  EnquiryFilter,
+  EnquirySearch,
+  EnquiryStatus,
+  EnquirySummary,
   InviteResult,
   MyOrder,
+  NewEnquiry,
   NewOrder,
   OrderDetail,
   OrderFilter,
@@ -37,6 +52,7 @@ import type {
   OrderStatus,
   OrderSummary,
   Profile,
+  SaveEnquiryResult,
   SaveOrderResult,
   StatusChangeResult,
   Team,
@@ -53,8 +69,9 @@ import type {
  */
 
 export type * from "./types";
-export { ADMIN_ROLES, ORDER_STATUSES } from "./types";
+export { ADMIN_ROLES, ENQUIRY_STATUSES, ORDER_STATUSES } from "./types";
 export { ORDER_LIST_LIMIT } from "./supabase/admin";
+export { ENQUIRY_LIST_LIMIT } from "./supabase/admin-enquiries";
 
 /**
  * Save a new order with its lines, both or neither. Never throws.
@@ -66,6 +83,22 @@ export async function saveOrder(order: NewOrder): Promise<SaveOrderResult> {
     return await saveOrderWith(getServerClient(), order);
   } catch (error) {
     console.error("[db] saveOrder failed", error);
+    return { status: "failed" };
+  }
+}
+
+/**
+ * Save a wedding or large-order enquiry. Never throws. "duplicateRef"
+ * means try again with a new ref.
+ */
+export async function saveEnquiry(
+  enquiry: NewEnquiry,
+): Promise<SaveEnquiryResult> {
+  if (env.DB_SOURCE === "off") return { status: "skipped" };
+  try {
+    return await saveEnquiryWith(getServerClient(), enquiry);
+  } catch (error) {
+    console.error("[db] saveEnquiry failed", error);
     return { status: "failed" };
   }
 }
@@ -172,6 +205,47 @@ export async function addOrderNote(
   body: string,
 ): Promise<boolean> {
   return addNoteWith(await getSessionClient(), ref, body);
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries desk (/admin/enquiries). As the signed-in person: row level
+// security lets only the team read enquiries.
+
+/** Tab counts; null if unreadable. */
+export async function getEnquiryCounts(): Promise<EnquiryCounts | null> {
+  return enquiryCountsWith(await getSessionClient());
+}
+
+/** One tab of enquiries, optionally searched; null if unreadable. */
+export async function listEnquiries(
+  filter: EnquiryFilter,
+  search: EnquirySearch | null,
+): Promise<{ enquiries: EnquirySummary[]; more: boolean } | null> {
+  return listEnquiriesWith(await getSessionClient(), filter, search);
+}
+
+/** One enquiry by ref; null if there is none, "failed" if unreadable. */
+export async function getEnquiry(
+  ref: string,
+): Promise<EnquiryDetail | null | "failed"> {
+  return enquiryDetailWith(await getSessionClient(), ref);
+}
+
+/** Change an enquiry's status if it is still `from`. Actions only. */
+export async function setEnquiryStatus(
+  ref: string,
+  from: EnquiryStatus,
+  to: EnquiryStatus,
+): Promise<StatusChangeResult> {
+  return setEnquiryStatusWith(await getSessionClient(), ref, from, to);
+}
+
+/** Add a private note to an enquiry. False if it failed. Actions only. */
+export async function addEnquiryNote(
+  ref: string,
+  body: string,
+): Promise<boolean> {
+  return addEnquiryNoteWith(await getSessionClient(), ref, body);
 }
 
 // ---------------------------------------------------------------------------

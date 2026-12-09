@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrderStatus } from "@/lib/db";
-import { STATUS_MOVES, canMove } from "./transitions";
+import { ENQUIRY_MOVES, STATUS_MOVES, canMove, canMoveIn } from "./transitions";
 
 const ORDER_STATUSES = Object.keys(STATUS_MOVES) as OrderStatus[];
 
@@ -21,7 +21,7 @@ describe("STATUS_MOVES", () => {
   it("asks before cancelling", () => {
     for (const status of ORDER_STATUSES) {
       for (const move of STATUS_MOVES[status]) {
-        if (move.to === "cancelled") expect(move.confirm).toBe(true);
+        if (move.to === "cancelled") expect(move.confirm).toBeDefined();
       }
     }
   });
@@ -29,5 +29,29 @@ describe("STATUS_MOVES", () => {
   it("lets every finished order be reopened", () => {
     expect(canMove("delivered", "confirmed")).toBe(true);
     expect(canMove("cancelled", "new")).toBe(true);
+  });
+});
+
+describe("ENQUIRY_MOVES", () => {
+  const statuses = Object.keys(ENQUIRY_MOVES) as (keyof typeof ENQUIRY_MOVES)[];
+
+  it("offers at most one main step, never to the same status", () => {
+    for (const status of statuses) {
+      const moves = ENQUIRY_MOVES[status];
+      expect(moves.filter((move) => move.primary).length).toBeLessThanOrEqual(
+        1,
+      );
+      expect(canMoveIn(ENQUIRY_MOVES, status, status)).toBe(false);
+    }
+  });
+
+  it("asks before closing, and anything can be reopened", () => {
+    for (const status of statuses) {
+      for (const move of ENQUIRY_MOVES[status]) {
+        if (move.to === "closed") expect(move.confirm).toBeDefined();
+      }
+    }
+    expect(canMoveIn(ENQUIRY_MOVES, "booked", "replied")).toBe(true);
+    expect(canMoveIn(ENQUIRY_MOVES, "closed", "new")).toBe(true);
   });
 });

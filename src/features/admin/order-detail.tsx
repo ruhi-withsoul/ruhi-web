@@ -1,19 +1,18 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Heading } from "@/components/ui/heading";
 import type { OrderDetail as Order } from "@/lib/db";
 import { formatShortDate, formatShortDateTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
-import { cn } from "@/lib/utils/cn";
 import { CopyRefButton } from "./copy-ref-button";
+import { DeskFact as Fact } from "./desk-fact";
 import { DueNote } from "./due-note";
 import { dueState } from "./due";
-import { PROVIDER_LABELS } from "./messages";
+import { PROVIDER_LABELS, STATUS_EVENT_LABELS } from "./messages";
 import { NoteForm } from "./note-form";
-import { OrderHistory } from "./order-history";
+import { DeskHistory } from "./desk-history";
 import { StatusActions } from "./status-actions";
 import { StatusBadge } from "./status-badge";
 import { totalLabel } from "./total";
@@ -59,7 +58,7 @@ export function OrderDetail({
           <CopyRefButton value={order.ref} />
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <StatusBadge status={order.status} />
+          <StatusBadge desk="orders" status={order.status} />
           {due && <DueNote due={due} />}
         </div>
       </header>
@@ -77,7 +76,8 @@ export function OrderDetail({
         )}
         <StatusActions
           key={order.ref}
-          orderRef={order.ref}
+          desk="orders"
+          refId={order.ref}
           status={order.status}
         />
       </Card>
@@ -180,33 +180,14 @@ export function OrderDetail({
         <Heading as="h3" size="h4" id="history-heading">
           History and notes
         </Heading>
-        <NoteForm key={order.ref} orderRef={order.ref} />
-        <OrderHistory order={order} />
+        <NoteForm key={order.ref} desk="orders" refId={order.ref} />
+        <DeskHistory
+          history={order.history}
+          labels={STATUS_EVENT_LABELS}
+          placedAt={order.placedAt}
+          hasAccount={order.hasAccount}
+        />
       </section>
     </article>
-  );
-}
-
-function Fact({
-  term,
-  strong = false,
-  children,
-}: {
-  term: string;
-  strong?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex justify-between gap-4">
-      <dt className="text-small">{term}</dt>
-      <dd
-        className={cn(
-          "text-right",
-          strong && "font-semibold text-(--accent-text)",
-        )}
-      >
-        {children}
-      </dd>
-    </div>
   );
 }

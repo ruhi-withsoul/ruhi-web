@@ -202,7 +202,7 @@ describe("seed content through the site's mappers", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("maps site settings with the four nav links and three footer groups", () => {
+  it("maps site settings with the five nav links and three footer groups", () => {
     const settings = response("siteSettings");
     const [entry] = settings.items;
     if (!entry) throw new Error("no settings");
@@ -213,6 +213,7 @@ describe("seed content through the site's mappers", () => {
     expect(mapped?.navLinks.map(resolveLink)).toEqual([
       { label: "Shop", href: "/shop", external: false },
       { label: "Collections", href: "/collections", external: false },
+      { label: "Weddings", href: "/enquire", external: false },
       { label: "Our Story", href: "/our-story", external: false },
       { label: "Contact", href: "/contact", external: false },
     ]);
@@ -228,6 +229,7 @@ describe("seed content through the site's mappers", () => {
           "/shop/gifting/thank-you-pouches",
           "/shop/gifting/gift-boxes",
           "/shop/gifting/wedding-favours",
+          "/enquire",
         ],
       ],
       ["Ruhi", ["/our-story", "/contact"]],

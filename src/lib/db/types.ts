@@ -1,3 +1,11 @@
+import type {
+  Budget,
+  Extra,
+  Occasion,
+  Packaging,
+  Pieces,
+} from "@/lib/enquiry-options";
+
 /**
  * Domain types for what the site stores. Nothing here mentions Supabase;
  * swapping the database means a new folder beside lib/db/supabase.
@@ -60,6 +68,35 @@ export type SaveOrderResult =
   | { status: "failed" }
   /** Saving is off (DB_SOURCE=off, CI and tests). */
   | { status: "skipped" };
+
+// ---------------------------------------------------------------------------
+// Enquiries: weddings and other large orders
+
+/** An enquiry to save, checked on the server. */
+export type NewEnquiry = {
+  /** e.g. "ENQ-7K3M"; unique across all enquiries. */
+  ref: string;
+  /** The handoff that took it, e.g. "whatsapp". */
+  provider: string;
+  occasion: Occasion;
+  /** YYYY-MM-DD, or null while the date isn't fixed. */
+  eventDate: string | null;
+  pieces: Pieces;
+  budget: Budget;
+  packaging: Packaging;
+  extras: Extra[];
+  /** Colours or theme, as they wrote it; may be empty. */
+  theme: string;
+  customerName: string;
+  town: string;
+  pincode: string;
+  note: string;
+  /** The signed-in customer, from the verified session. Null for a guest. */
+  userId: string | null;
+};
+
+/** Same outcomes as saving an order. */
+export type SaveEnquiryResult = SaveOrderResult;
 
 // ---------------------------------------------------------------------------
 // Accounts
@@ -185,10 +222,13 @@ export type OrderSummary = {
   itemCount: number;
 };
 
-/** A status change or a private note, newest last. */
-export type OrderEvent =
-  | { kind: "status"; status: OrderStatus; at: string; by: string | null }
+/** A status change or a private note, on an order or an enquiry. */
+export type DeskEvent<S extends string> =
+  | { kind: "status"; status: S; at: string; by: string | null }
   | { kind: "note"; body: string; at: string; by: string | null };
+
+/** A status change or a private note, newest last. */
+export type OrderEvent = DeskEvent<OrderStatus>;
 
 /** Everything about one order, for the desk's detail panel. */
 export type OrderDetail = OrderSummary & {
@@ -233,3 +273,49 @@ export type StatusChangeResult =
 
 /** A search on the desk: an exact ref, or words in the name, town, pincode or ref. */
 export type OrderSearch = { ref: string } | { text: string };
+
+// ---------------------------------------------------------------------------
+// Enquiries desk (/admin/enquiries)
+
+export const ENQUIRY_STATUSES = ["new", "replied", "booked", "closed"] as const;
+
+/** new: not answered yet · replied: ideas or a quote sent · booked · closed. */
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+
+/** What the enquiries list shows. "open" is new + replied. */
+export type EnquiryFilter = "open" | EnquiryStatus | "all";
+
+/** A search: an exact ref, or words in the name, town, pincode or ref. */
+export type EnquirySearch = OrderSearch;
+
+/** One row in the enquiries list. */
+export type EnquirySummary = {
+  ref: string;
+  status: EnquiryStatus;
+  customerName: string;
+  town: string;
+  /** ISO 8601. */
+  placedAt: string;
+  occasion: Occasion;
+  /** YYYY-MM-DD, or null while the date isn't fixed. */
+  eventDate: string | null;
+  pieces: Pieces;
+  budget: Budget;
+};
+
+/** Everything about one enquiry, for the desk's detail panel. */
+export type EnquiryDetail = EnquirySummary & {
+  pincode: string;
+  packaging: Packaging;
+  extras: Extra[];
+  theme: string;
+  note: string;
+  provider: string;
+  /** Sent while signed in (else a guest). */
+  hasAccount: boolean;
+  /** Oldest first. */
+  history: DeskEvent<EnquiryStatus>[];
+};
+
+/** How many enquiries have each status, for the tabs. */
+export type EnquiryCounts = Record<EnquiryStatus, number>;

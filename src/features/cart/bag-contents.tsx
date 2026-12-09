@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 import { bagStore } from "./bag";
 import { BagLineItem } from "./bag-line-item";
 import { BagTotals } from "./bag-totals";
+import { BulkNudge } from "./bulk-nudge";
 import { useReconciledBag } from "./use-reconciled-bag";
 import { headingClassName } from "@/components/ui/heading";
 
@@ -88,6 +89,11 @@ export function BagContents({ onNavigate }: { onNavigate: () => void }) {
               />
             ))}
           </ul>
+          <BulkNudge
+            reconciliation={reconciliation}
+            onNavigate={onNavigate}
+            className="mt-4"
+          />
           <div className="sticky bottom-0 mt-auto space-y-4 border-t border-(--rule) bg-(--bg) pt-5 pb-6 short:static">
             <BagTotals reconciliation={reconciliation} />
             <Button
