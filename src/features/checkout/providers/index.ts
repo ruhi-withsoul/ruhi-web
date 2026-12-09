@@ -1,8 +1,12 @@
-import type { CheckoutProvider } from "../types";
+import type { CheckoutProvider, EnquiryProvider } from "../types";
 import { WHATSAPP_PROVIDER_ID, createWhatsAppProvider } from "./whatsapp";
+import { createWhatsAppEnquiryProvider } from "./whatsapp-enquiry";
 
 /** The id of the provider getCheckoutProvider returns, saved with each order. */
 export const CHECKOUT_PROVIDER_ID = WHATSAPP_PROVIDER_ID;
+
+/** The id of the provider getEnquiryProvider returns, saved with each enquiry. */
+export const ENQUIRY_PROVIDER_ID = WHATSAPP_PROVIDER_ID;
 
 /** What a provider may need from the site. */
 type ProviderConfig = {
@@ -26,4 +30,12 @@ type ProviderConfig = {
  */
 export function getCheckoutProvider(config: ProviderConfig): CheckoutProvider {
   return createWhatsAppProvider(config.whatsappNumber);
+}
+
+/**
+ * The enquiry handoff in use. Enquiries are a conversation about a quote,
+ * so they stay on WhatsApp even once payments arrive.
+ */
+export function getEnquiryProvider(config: ProviderConfig): EnquiryProvider {
+  return createWhatsAppEnquiryProvider(config.whatsappNumber);
 }

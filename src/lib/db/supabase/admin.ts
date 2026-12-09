@@ -4,6 +4,7 @@ import {
   ADMIN_ROLES,
   ORDER_STATUSES,
   type Admin,
+  type DeskEvent,
   type OrderDetail,
   type OrderEvent,
   type OrderFilter,
@@ -233,6 +234,57 @@ const detailRow = summaryRow.extend({
 
 type DetailRow = z.infer<typeof detailRow>;
 
+/** An events row (order_events or enquiry_events), parsed. */
+type EventRow<S extends string> = {
+  id: number;
+  kind: "status" | "note";
+  status: S | null;
+  body: string | null;
+  actor_id: string | null;
+  created_at: string;
+};
+
+/**
+ * Event rows as history, oldest first, each actor named from the team
+ * (null if unknown or not on it). Malformed rows are left out.
+ */
+export function toHistory<S extends string>(
+  events: readonly EventRow<S>[],
+  teamNames: ReadonlyMap<string, string>,
+): DeskEvent<S>[] {
+  const by = (id: string | null) => (id && teamNames.get(id)) || null;
+  return [...events]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((event): DeskEvent<S>[] => {
+      const base = { at: event.created_at, by: by(event.actor_id) };
+      if (event.kind === "status" && event.status) {
+        return [{ kind: "status", status: event.status, ...base }];
+      }
+      if (event.kind === "note" && event.body) {
+        return [{ kind: "note", body: event.body, ...base }];
+      }
+      return [];
+    });
+}
+
+/**
+ * Team members' names by account id, for history. Names are a nicety:
+ * without them the history says "someone", so failures give an empty map.
+ */
+export async function teamNamesWith(
+  client: Pick<SupabaseClient, "from">,
+): Promise<Map<string, string>> {
+  const { data } = await client.from("admins").select("user_id, name");
+  const names = new Map<string, string>();
+  for (const row of data ?? []) {
+    const member = z
+      .object({ user_id: z.string(), name: z.string() })
+      .safeParse(row);
+    if (member.success) names.set(member.data.user_id, member.data.name);
+  }
+  return names;
+}
+
 /**
  * A detail row as a domain order: lines in bag order, history oldest
  * first, each actor named from the team (null if unknown or not on it).
@@ -241,32 +293,7 @@ export function toOrderDetail(
   row: DetailRow,
   teamNames: ReadonlyMap<string, string>,
 ): OrderDetail {
-  const by = (id: string | null) => (id && teamNames.get(id)) || null;
-  const history = [...row.order_events]
-    .sort((a, b) => a.id - b.id)
-    .flatMap((event): OrderEvent[] => {
-      if (event.kind === "status" && event.status) {
-        return [
-          {
-            kind: "status",
-            status: event.status,
-            at: event.created_at,
-            by: by(event.actor_id),
-          },
-        ];
-      }
-      if (event.kind === "note" && event.body) {
-        return [
-          {
-            kind: "note",
-            body: event.body,
-            at: event.created_at,
-            by: by(event.actor_id),
-          },
-        ];
-      }
-      return [];
-    });
+  const history: OrderEvent[] = toHistory(row.order_events, teamNames);
 
   return {
     ...toOrderSummary(row),
@@ -297,7 +324,7 @@ export async function orderDetailWith(
   client: Pick<SupabaseClient, "from">,
   ref: string,
 ): Promise<OrderDetail | null | "failed"> {
-  const [order, team] = await Promise.all([
+  const [order, names] = await Promise.all([
     client
       .from("orders")
       .select(
@@ -305,7 +332,7 @@ export async function orderDetailWith(
       )
       .eq("ref", ref)
       .maybeSingle(),
-    client.from("admins").select("user_id, name"),
+    teamNamesWith(client),
   ]);
   if (order.error) {
     console.error(
@@ -320,14 +347,6 @@ export async function orderDetailWith(
   if (!parsed.success) {
     console.error("[db] order row had an unexpected shape");
     return "failed";
-  }
-  // Names are a nicety: without them the history says "someone".
-  const names = new Map<string, string>();
-  for (const row of team.data ?? []) {
-    const member = z
-      .object({ user_id: z.string(), name: z.string() })
-      .safeParse(row);
-    if (member.success) names.set(member.data.user_id, member.data.name);
   }
   return toOrderDetail(parsed.data, names);
 }

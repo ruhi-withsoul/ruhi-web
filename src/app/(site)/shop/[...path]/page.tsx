@@ -14,7 +14,10 @@ import {
   getCategoryByPath,
   getCategoryTrail,
   getCategoryTree,
+  getProducts,
 } from "@/lib/cms";
+import { EnquiryBanner } from "@/features/enquiry/enquiry-banner";
+import { isMadeInQuantity } from "@/lib/enquiry-options";
 import { shopCrumbs } from "@/lib/breadcrumbs";
 import { entityMetadata } from "@/lib/metadata";
 import { routes } from "@/lib/routes";
@@ -77,11 +80,14 @@ async function CategoryContent({
   params: PageProps<"/shop/[...path]">["params"];
 }) {
   const { path } = await params;
-  const [category, trail, tree, site] = await Promise.all([
+  const query = { categoryPath: path, includeDescendants: true };
+  const [category, trail, tree, site, listed] = await Promise.all([
     getCategoryByPath(path),
     getCategoryTrail(path),
     getCategoryTree(),
     getSite(),
+    // The same cached read SortedProducts makes: no extra request.
+    getProducts(query),
   ]);
   if (!category || !trail) notFound();
 
@@ -97,12 +103,13 @@ async function CategoryContent({
       <Section tone="cream" space="end">
         <Container>
           <SortedProducts
-            query={{ categoryPath: category.path, includeDescendants: true }}
+            query={query}
             whatsappNumber={site.whatsappNumber}
             filter={<CategorySelect tree={tree} currentPath={category.path} />}
           />
         </Container>
       </Section>
+      {listed.items.some(isMadeInQuantity) && <EnquiryBanner place="listing" />}
     </>
   );
 }

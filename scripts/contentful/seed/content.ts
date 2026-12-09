@@ -51,6 +51,22 @@ export type SeedAsset = {
 };
 
 const ref = (id: string): Ref => ({ ref: id });
+
+/**
+ * The ways to the wedding and large-order enquiry (/enquire, not a CMS
+ * page): in the menu and in the footer's Shop column. Shared with
+ * add-enquiry-links.ts, which adds them to a space seeded before.
+ */
+export const ENQUIRY_NAV_LINK = {
+  id: "nav-weddings",
+  label: "Weddings",
+  url: "/enquire",
+} as const;
+export const ENQUIRY_FOOTER_LINK = {
+  id: "footer-enquire",
+  label: "Weddings and large orders",
+  url: "/enquire",
+} as const;
 const asset = (id: string): AssetRef => ({ asset: id });
 
 // --- Images ------------------------------------------------------------
@@ -829,6 +845,11 @@ export function seedContent(whatsappNumber: string): {
         .filter((c) => c.parent)
         .map((c) =>
           link(`footer-${c.slug}`, c.name, { internal: categoryId(c.slug) }),
+        )
+        .concat(
+          link(ENQUIRY_FOOTER_LINK.id, ENQUIRY_FOOTER_LINK.label, {
+            url: ENQUIRY_FOOTER_LINK.url,
+          }),
         ),
     ),
     linkGroup("ruhi", "Ruhi", [
@@ -849,6 +870,9 @@ export function seedContent(whatsappNumber: string): {
       navLinks: [
         link("nav-shop", "Shop", { url: "/shop" }),
         link("nav-collections", "Collections", { url: "/collections" }),
+        link(ENQUIRY_NAV_LINK.id, ENQUIRY_NAV_LINK.label, {
+          url: ENQUIRY_NAV_LINK.url,
+        }),
         link("nav-our-story", "Our Story", { internal: storyPageId }),
         link("nav-contact", "Contact", { internal: contactPageId }),
       ].map(ref),

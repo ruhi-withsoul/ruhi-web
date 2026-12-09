@@ -18,6 +18,7 @@ import {
 import { HOME_SLUG, routes } from "@/lib/routes";
 import { getSite } from "@/lib/site";
 import { WhatsAppButton } from "@/components/ui/whatsapp-button";
+import { EnquiryBanner } from "@/features/enquiry/enquiry-banner";
 
 /*
  * "/" is the CMS page with slug "home". Static: every read is 'use cache'
@@ -78,6 +79,10 @@ export default async function HomePage() {
       <SectionRenderer
         sections={sections}
         context={{ whatsappNumber: site.whatsappNumber, slug: page.slug }}
+      />
+      <EnquiryBanner
+        place="home"
+        tone={sections.at(-1)?.tone === "maroon" ? "blush" : "maroon"}
       />
     </>
   );

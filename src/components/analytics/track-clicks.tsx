@@ -1,11 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { track } from "@/lib/analytics";
+import { track, type EventProperties } from "@/lib/analytics";
 
-type TrackClicksProps = {
-  /** Only events that carry no properties. */
-  event: "whatsapp_callout_click";
+/** Events a link in a server component may count. */
+type ClickEvent = "whatsapp_callout_click" | "enquiry_cta_click";
+
+type TrackClicksProps<E extends ClickEvent> = {
+  event: E;
+  /** The event's own properties, if it has any. */
+  properties?: EventProperties<E>;
   children: ReactNode;
 };
 
@@ -14,9 +18,17 @@ type TrackClicksProps = {
  * be counted without becoming a client component. `display: contents`
  * keeps it out of the layout.
  */
-export function TrackClicks({ event, children }: TrackClicksProps) {
+export function TrackClicks<E extends ClickEvent>({
+  event,
+  properties,
+  children,
+}: TrackClicksProps<E>) {
   return (
-    <span className="contents" onClick={() => track(event, {})}>
+    <span
+      className="contents"
+      // Checked again inside track: only the event's own fields are sent.
+      onClick={() => track(event, (properties ?? {}) as EventProperties<E>)}
+    >
       {children}
     </span>
   );

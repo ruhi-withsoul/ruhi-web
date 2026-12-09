@@ -13,6 +13,8 @@ import {
   productSectionClassName,
 } from "@/components/product/product-layout";
 import { ProductPurchaseFromUrl } from "@/components/product/product-purchase-from-url";
+import { EnquiryNudge } from "@/features/enquiry/enquiry-nudge";
+import { isMadeInQuantity } from "@/lib/enquiry-options";
 import { ProductSkeleton } from "@/components/product/product-skeleton";
 import { GoldRule } from "@/components/brand/gold-rule";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -160,6 +162,13 @@ async function ProductContent({
               >
                 <ProductPurchaseFromUrl {...order} />
               </Suspense>
+              {isMadeInQuantity(product) && (
+                <EnquiryNudge place="product">
+                  Planning a wedding or a big day? Tell us how many and when,
+                  and we will suggest fillings and wrapping, with a quote for
+                  the lot.
+                </EnquiryNudge>
+              )}
               <ProductDetails
                 product={product}
                 deliveryNote={site.deliveryNote}

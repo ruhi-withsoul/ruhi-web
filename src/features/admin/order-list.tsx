@@ -44,7 +44,7 @@ export function OrderList({
                 <span className="font-semibold text-(--heading) lining-nums tabular-nums">
                   {order.ref}
                 </span>
-                <StatusBadge status={order.status} />
+                <StatusBadge desk="orders" status={order.status} />
               </span>
               <span className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate">

@@ -1,5 +1,6 @@
 import type { Availability, Image } from "@/lib/cms";
 import type { ChosenFilling, PricedFilling } from "@/lib/fillings";
+import type { EnquiryDraft } from "@/features/enquiry/types";
 import type { OrderDetails } from "./details";
 
 /*
@@ -110,10 +111,19 @@ export type OrderDraft = {
   earliestDate: string;
 };
 
-type CheckoutResult =
+export type CheckoutResult =
   { type: "redirect"; url: string } | { type: "error"; message: string };
 
 export interface CheckoutProvider {
   readonly id: string;
   submit(draft: OrderDraft): Promise<CheckoutResult>;
+}
+
+/**
+ * Takes a wedding or large-order enquiry. Like a CheckoutProvider, the UI
+ * calls only `submit(draft)` and follows the result.
+ */
+export interface EnquiryProvider {
+  readonly id: string;
+  submit(draft: EnquiryDraft): Promise<CheckoutResult>;
 }

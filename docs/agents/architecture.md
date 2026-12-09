@@ -64,6 +64,20 @@ supabase/migrations/ database schema as code: <timestamp>_<name>.sql
   A filling sold out or gone blocks the line (`fillingsChanged`) until it is removed.
 - Orders keep a snapshot in `order_items.fillings` (jsonb), shown on the desk and in "Your orders".
 
+## Enquiries (weddings and large orders)
+
+- `/enquire`: four steps (occasion and date → how many and budget → packaging → about you),
+  then WhatsApp. For 50 to 500+ pieces, a conversation about a quote rather than a bag.
+- Choices live in `lib/enquiry-options.ts`; the `enquiries` table checks the same values, so a
+  new choice needs a migration. Rules in `features/enquiry/details.ts` (form and server).
+- `sendEnquiry` checks again, saves through `saveEnquiry` (best effort, refs `ENQ-XXXX`), then the
+  UI calls `getEnquiryProvider().submit(draft)` from `features/checkout/providers`.
+- Desk: `/admin/enquiries` (new → replied → booked, or closed). It shares the orders desk's
+  toolbar, history, notes and status buttons; moves live in `features/admin/transitions.ts`.
+- Ways in: the menu and footer links (live space: `pnpm cms:enquiry-links`, idempotent,
+  `--dry-run` first), the home banner, a banner on listings that hold made-in-quantity
+  products (min order ≥ 10), a nudge on those product pages, and one in the bag at 50+ of a line.
+
 ## Database and accounts
 
 - `prepareOrder` saves each order through `saveOrder` from `@/lib/db` before the provider

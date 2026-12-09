@@ -81,7 +81,7 @@ Warm, refined, sincere. Quietly Indian. Short sentences. Say "thank you" plainly
 - Words: soul · crafted · made with care · thoughtful · for you. No hype; ≤ 1 exclamation per page.
 - Site-wide copy stays general ("filled as you choose"). Product pages name what's inside and vary
   examples between products.
-- Never "gift shop" or gifts-only wording in nav/headlines. Nav: Shop · Collections · Our Story · Contact.
+- Never "gift shop" or gifts-only wording in nav/headlines. Nav: Shop · Collections · Weddings · Our Story · Contact.
 
 ## Motion and performance
 

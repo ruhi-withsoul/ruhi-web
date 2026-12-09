@@ -1,15 +1,30 @@
-import type { OrderDetail } from "@/lib/db";
+import type { DeskEvent } from "@/lib/db";
 import { formatShortDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils/cn";
-import { STATUS_EVENT_LABELS } from "./messages";
 
 /**
- * What happened to an order, newest first, ending with "Placed". Status
- * changes are one line; notes are quoted in a soft panel. "by" is left
- * out when the change came from outside the site.
+ * What happened to an order or enquiry, newest first, ending with when it
+ * came in. Status changes are one line; notes are quoted in a soft panel.
+ * "by" is left out when the change came from outside the site.
  */
-export function OrderHistory({ order }: { order: OrderDetail }) {
-  const entries = [...order.history].reverse();
+export function DeskHistory<S extends string>({
+  history,
+  labels,
+  placedAt,
+  hasAccount,
+  placedLabel = "Placed",
+}: {
+  /** Oldest first. */
+  history: readonly DeskEvent<S>[];
+  /** What each status change says, e.g. "Confirmed". */
+  labels: Record<S, string>;
+  /** ISO 8601. */
+  placedAt: string;
+  hasAccount: boolean;
+  /** The first entry, e.g. "Placed" or "Sent". */
+  placedLabel?: string;
+}) {
+  const entries = [...history].reverse();
   return (
     <ol className="relative space-y-4 border-l border-(--rule) pl-5">
       {entries.map((event, index) => (
@@ -17,9 +32,7 @@ export function OrderHistory({ order }: { order: OrderDetail }) {
           <Dot strong={event.kind === "status"} />
           {event.kind === "status" ? (
             <p>
-              <span className="font-semibold">
-                {STATUS_EVENT_LABELS[event.status]}
-              </span>
+              <span className="font-semibold">{labels[event.status]}</span>
               {event.by && ` by ${event.by}`}
               <When at={event.at} />
             </p>
@@ -39,9 +52,9 @@ export function OrderHistory({ order }: { order: OrderDetail }) {
       <li className="relative">
         <Dot strong />
         <p>
-          <span className="font-semibold">Placed</span>
-          {order.hasAccount ? " by a signed-in customer" : " as a guest"}
-          <When at={order.placedAt} />
+          <span className="font-semibold">{placedLabel}</span>
+          {hasAccount ? " by a signed-in customer" : " as a guest"}
+          <When at={placedAt} />
         </p>
       </li>
     </ol>

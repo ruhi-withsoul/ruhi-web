@@ -1,4 +1,10 @@
-import type { AdminRole, OrderFilter, OrderStatus } from "@/lib/db";
+import type {
+  AdminRole,
+  EnquiryFilter,
+  EnquiryStatus,
+  OrderFilter,
+  OrderStatus,
+} from "@/lib/db";
 
 /*
  * Desk copy in one place. The team's words, not the customer's: a new
@@ -46,10 +52,46 @@ export const EMPTY_LIST: Record<OrderFilter, string> = {
   all: "No orders yet.",
 };
 
+export const ENQUIRY_STATUS_LABELS: Record<EnquiryStatus, string> = {
+  new: "New",
+  replied: "Replied",
+  booked: "Booked",
+  closed: "Closed",
+};
+
+export const ENQUIRY_FILTER_LABELS: Record<EnquiryFilter, string> = {
+  open: "Open",
+  ...ENQUIRY_STATUS_LABELS,
+  all: "All",
+};
+
+export const ENQUIRY_EVENT_LABELS: Record<EnquiryStatus, string> = {
+  new: "Marked as new",
+  replied: "Marked replied",
+  booked: "Booked",
+  closed: "Closed",
+};
+
+export const ENQUIRY_DONE: Record<EnquiryStatus, string> = {
+  new: "Moved back to new.",
+  replied: "Marked as replied.",
+  booked: "Marked as booked.",
+  closed: "Enquiry closed.",
+};
+
+export const ENQUIRY_EMPTY_LIST: Record<EnquiryFilter, string> = {
+  open: "Nothing open. Every enquiry is booked or closed.",
+  new: "No new enquiries waiting for a reply.",
+  replied: "No enquiries waiting to hear back.",
+  booked: "No booked enquiries yet.",
+  closed: "No closed enquiries.",
+  all: "No enquiries yet.",
+};
+
 export const ACTION_PROBLEMS = {
   signedOut: "Please sign in again.",
-  notAdmin: "This account can't change orders.",
-  stale: "Someone changed this order a moment ago. Here is the latest.",
+  notAdmin: "This account can't make changes on the desk.",
+  stale: "Someone changed this a moment ago. Here is the latest.",
   failed: "That didn't save. Please try again.",
   emptyNote: "Write a note first.",
 } as const;

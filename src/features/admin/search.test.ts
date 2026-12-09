@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { normaliseRef, parseFilter, parseSearch } from "./search";
+import {
+  normaliseEnquiryRef,
+  normaliseRef,
+  parseEnquiryFilter,
+  parseEnquirySearch,
+  parseFilter,
+  parseSearch,
+} from "./search";
 
 describe("parseFilter", () => {
   it("takes a known tab and defaults the rest to open", () => {
@@ -40,5 +47,24 @@ describe("parseSearch", () => {
     expect(parseSearch("   ")).toBeNull();
     expect(parseSearch(undefined)).toBeNull();
     expect(parseSearch(["a"])).toBeNull();
+  });
+});
+
+describe("enquiries", () => {
+  it("reads the tab, defaulting to open", () => {
+    expect(parseEnquiryFilter("replied")).toBe("replied");
+    expect(parseEnquiryFilter("confirmed")).toBe("open");
+  });
+
+  it("reads an enquiry ref however it is typed", () => {
+    expect(normaliseEnquiryRef("enq 7k3m")).toBe("ENQ-7K3M");
+    expect(normaliseEnquiryRef(" ENQ-7K3M ")).toBe("ENQ-7K3M");
+    expect(normaliseEnquiryRef("ruhi-7k3m")).toBeNull();
+  });
+
+  it("finds a ref exactly, anything else by words", () => {
+    expect(parseEnquirySearch("enq-7k3m")).toEqual({ ref: "ENQ-7K3M" });
+    expect(parseEnquirySearch("Anjali")).toEqual({ text: "Anjali" });
+    expect(parseEnquirySearch("  ")).toBeNull();
   });
 });

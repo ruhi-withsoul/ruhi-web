@@ -25,6 +25,7 @@ test.describe("header", () => {
       await expect(nav.getByRole("link")).toHaveText([
         "Shop",
         "Collections",
+        "Weddings",
         "Our Story",
         "Contact",
       ]);
@@ -132,13 +133,14 @@ test("every header and footer link resolves", async ({ page, request }) => {
     .locator("header a[href^='/'], footer a[href^='/']")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   const unique = [...new Set(hrefs)];
-  // Seeded: home, 4 menu links, 3 categories, Our Story, Contact, and
+  // Seeded: home, 5 menu links, 3 categories, Our Story, Contact, and
   // the policy pages under Help (drafts, which the fixture CMS shows).
   expect(unique).toEqual(
     expect.arrayContaining([
       "/",
       "/shop",
       "/collections",
+      "/enquire",
       "/our-story",
       "/contact",
       "/shop/gifting/thank-you-pouches",

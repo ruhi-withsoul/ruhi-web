@@ -14,13 +14,25 @@ function Spacer({ text }: { text: string }) {
  * and rows, each sized as DeskView sizes it (padding and lines, not fixed
  * heights), so the swap doesn't shift it at any width.
  */
-export function DeskSkeleton() {
+export function DeskSkeleton({
+  label = "Loading orders…",
+  overview = true,
+}: {
+  label?: string;
+  /** The orders desk has the overview strip; enquiries don't. */
+  overview?: boolean;
+} = {}) {
   return (
-    <LoadingStatus label="Loading orders…">
+    <LoadingStatus label={label}>
       <div className="space-y-6">
         <SkeletonLine text="text-h2" className="w-56" />
         {/* OverviewStrip: label, number, detail. */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-3 lg:grid-cols-4",
+            !overview && "hidden",
+          )}
+        >
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} block className="px-4 py-3 sm:px-5 sm:py-4">
               <Spacer text="text-label" />

@@ -14,6 +14,7 @@ import {
 import {
   getAdmin,
   getCurrentAccount,
+  getEnquiryCounts,
   getOrder,
   getOrderOverview,
   listOrders,
@@ -66,10 +67,11 @@ async function Desk({
     (search && "ref" in search ? search.ref : null);
   const today = todayInKolkata();
 
-  const [overview, list, order] = await Promise.all([
+  const [overview, list, order, enquiries] = await Promise.all([
     getOrderOverview(today, DUE_SOON_DAYS),
     listOrders(filter, search),
     openRef ? getOrder(openRef) : null,
+    getEnquiryCounts(),
   ]);
   return (
     <DeskView
@@ -82,6 +84,7 @@ async function Desk({
       overview={overview}
       list={list}
       order={order}
+      newEnquiries={enquiries?.new ?? 0}
     />
   );
 }
